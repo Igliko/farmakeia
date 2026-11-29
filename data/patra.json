@@ -1,25 +1,7 @@
 {
- "updated": "2026-11-29T00:00",
+ "updated": "2026-11-29T02:04",
  "source": "https://www.vrisko.gr/efimeries-farmakeion/patra/",
  "pharmacies": [
-  {
-   "id": "47ac7kabcd431gagbe407e261d16aaai",
-   "name": "Θεοδωρακοπούλου Δήμητρα Θ.",
-   "address": "Ηρώων Πολυτεχνείου 44-46 & Πέντε Πηγαδιών 2",
-   "area": "Μαρίνα",
-   "zip": "26441",
-   "phone": "2610452474",
-   "mapUrl": "https://www.vrisko.gr/details/map/47ac7kabcd431gagbe407e261d16aaai",
-   "slots": [
-    {
-     "from": "2026-11-28T21:00",
-     "to": "2026-11-29T02:00",
-     "type": "duty"
-    }
-   ],
-   "lat": 38.259481,
-   "lng": 21.738681
-  },
   {
    "id": "2g630j_721_d_e246777_d1a306ac51b",
    "name": "Σταυροπούλου Αικατερίνη Β.",
