@@ -1,25 +1,7 @@
 {
- "updated": "2026-11-29T02:04",
+ "updated": "2026-11-29T08:13",
  "source": "https://www.vrisko.gr/efimeries-farmakeion/patra/",
  "pharmacies": [
-  {
-   "id": "2g630j_721_d_e246777_d1a306ac51b",
-   "name": "Σταυροπούλου Αικατερίνη Β.",
-   "address": "Εγλυκάδος 92",
-   "area": "Πάτρα",
-   "zip": "26335",
-   "phone": "2610622990",
-   "mapUrl": "https://www.vrisko.gr/details/map/2g630j_721_d_e246777_d1a306ac51b",
-   "slots": [
-    {
-     "from": "2026-11-28T21:00",
-     "to": "2026-11-29T08:00",
-     "type": "duty"
-    }
-   ],
-   "lat": 38.234255,
-   "lng": 21.753729
-  },
   {
    "id": "b52jbh0i34adbk70d_0cde1e3i1d1f6g",
    "name": "Κονίδα Δήμητρα Κ.",
