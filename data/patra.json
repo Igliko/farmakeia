@@ -1,25 +1,7 @@
 {
- "updated": "2026-11-30T02:02",
+ "updated": "2026-11-30T08:07",
  "source": "https://www.vrisko.gr/efimeries-farmakeion/patra/",
  "pharmacies": [
-  {
-   "id": "116bbe_i0_121dak_12aa1c_621e4iag",
-   "name": "Μπότση Αγγελική",
-   "address": "Ναυαρίνου 26-28",
-   "area": "Πάτρα",
-   "zip": "26222",
-   "phone": "2610336312",
-   "mapUrl": "https://www.vrisko.gr/details/map/116bbe_i0_121dak_12aa1c_621e4iag",
-   "slots": [
-    {
-     "from": "2026-11-29T21:00",
-     "to": "2026-11-30T08:00",
-     "type": "duty"
-    }
-   ],
-   "lat": 38.239518,
-   "lng": 21.729662
-  },
   {
    "id": "d51f3dcd4_b2622gdfdac4d2cd404624",
    "name": "Ζωγράφος Φώτιος",
