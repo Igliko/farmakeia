@@ -583,7 +583,7 @@ const COLORS = { open: '#07794D', later: '#A3A9B2', off: '#A3A9B2' }; // πρά�
 function geojson(list) {
   return { type: 'FeatureCollection', features: list.filter(p => p.lat != null).map(p => {
     const st = status(p);
-    return { type: 'Feature', id: p.n, geometry: { type: 'Point', coordinates: [p.lng, p.lat] }, properties: { i: p.n, k: st.k, sel: p === state.sel ? 1 : 0, u: st.k === 'open' && st.slot ? 'ως ' + hhmm(st.slot.to) : '' } };
+    return { type: 'Feature', id: p.n, geometry: { type: 'Point', coordinates: [p.lng, p.lat] }, properties: { i: p.n, k: st.k, sel: p === state.sel ? 1 : 0, u: st.k === 'open' && st.slot ? 'ανοιχτό ως ' + hhmm(st.slot.to) : '' } };
   }) };
 }
 let layerEvents = false;
@@ -594,7 +594,7 @@ function setupLayers() {
     }
   }
   const img = new Image(48, 48);
-  img.onload = () => { if (!map.hasImage('cross')) map.addImage('cross', img, { pixelRatio: 2 }); };
+  img.onload = () => { if (!map.hasImage('ph-plus')) map.addImage('ph-plus', img, { pixelRatio: 2 }); };
   img.src = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 18 18"><path d="M6.5 1h5v5.5H17v5h-5.5V17h-5v-5.5H1v-5h5.5z" fill="#fff" transform="translate(4.5 4.5) scale(.5)"/></svg>');
   const sat = styleKey === 'doryforos'; // στον δορυφόρο οι κουκίδες θέλουν ανοιχτό χρώμα και λευκό περίγραμμα για να φαίνονται
   map.addSource('reg', { type: 'geojson', data: regGeojson() });
@@ -615,7 +615,7 @@ function setupLayers() {
       'circle-color': ['match', ['get', 'k'], 'open', COLORS.open, 'later', sat ? '#C9CED4' : COLORS.later, sat ? '#C9CED4' : COLORS.off],
       'circle-stroke-color': sat ? '#ffffff' : STROKE, 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 6, 0.5, 12, 2, 16, 2.5] } });
   map.addLayer({ id: 'ph-cross', type: 'symbol', source: 'ph', minzoom: 11.5,
-    layout: { 'icon-image': 'cross', 'icon-size': ['interpolate', ['linear'], ['zoom'], 11.5, 0.45, 16, 0.85], 'icon-allow-overlap': true } });
+    layout: { 'icon-image': 'ph-plus', 'icon-size': ['interpolate', ['linear'], ['zoom'], 11.5, 0.45, 16, 0.85], 'icon-allow-overlap': true } });
   // ώρα κλεισίματος δίπλα σε κάθε ανοιχτό (όταν ζουμάρεις· όσες χωράνε χωρίς να πέφτουν η μία πάνω στην άλλη)
   map.addLayer({ id: 'ph-label', type: 'symbol', source: 'ph', minzoom: 13, filter: ['all', ['==', ['get', 'k'], 'open'], ['!=', ['get', 'u'], '']],
     layout: { 'text-field': ['get', 'u'], 'text-font': ['Noto Sans Regular'], 'text-size': ['interpolate', ['linear'], ['zoom'], 13, 11, 16, 13],
