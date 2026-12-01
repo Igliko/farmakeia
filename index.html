@@ -583,7 +583,7 @@ const COLORS = { open: '#07794D', later: '#A3A9B2', off: '#A3A9B2' }; // πρά�
 function geojson(list) {
   return { type: 'FeatureCollection', features: list.filter(p => p.lat != null).map(p => {
     const st = status(p);
-    return { type: 'Feature', id: p.n, geometry: { type: 'Point', coordinates: [p.lng, p.lat] }, properties: { i: p.n, k: st.k, sel: p === state.sel ? 1 : 0, u: st.k === 'open' && st.slot ? 'ανοιχτό ως ' + hhmm(st.slot.to) : '' } };
+    return { type: 'Feature', id: p.n, geometry: { type: 'Point', coordinates: [p.lng, p.lat] }, properties: { i: p.n, k: st.k, sel: p === state.sel ? 1 : 0 } };
   }) };
 }
 let layerEvents = false;
@@ -616,11 +616,6 @@ function setupLayers() {
       'circle-stroke-color': sat ? '#ffffff' : STROKE, 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 6, 0.5, 12, 2, 16, 2.5] } });
   map.addLayer({ id: 'ph-cross', type: 'symbol', source: 'ph', minzoom: 11.5,
     layout: { 'icon-image': 'ph-plus', 'icon-size': ['interpolate', ['linear'], ['zoom'], 11.5, 0.45, 16, 0.85], 'icon-allow-overlap': true } });
-  // ώρα κλεισίματος δίπλα σε κάθε ανοιχτό (όταν ζουμάρεις· όσες χωράνε χωρίς να πέφτουν η μία πάνω στην άλλη)
-  map.addLayer({ id: 'ph-label', type: 'symbol', source: 'ph', minzoom: 13, filter: ['all', ['==', ['get', 'k'], 'open'], ['!=', ['get', 'u'], '']],
-    layout: { 'text-field': ['get', 'u'], 'text-font': ['Noto Sans Regular'], 'text-size': ['interpolate', ['linear'], ['zoom'], 13, 11, 16, 13],
-      'text-anchor': 'left', 'text-offset': ['interpolate', ['linear'], ['zoom'], 13, ['literal', [1.1, 0]], 16, ['literal', [1.6, 0]]], 'text-optional': true, 'text-padding': 4 },
-    paint: { 'text-color': sat ? '#FFFFFF' : '#4ADE80', 'text-halo-color': '#0B0C0E', 'text-halo-width': 1.6 } });
   if (!layerEvents) { layerEvents = true; map.on('click', 'ph-dot', e => { const f = e.features && e.features[0]; if (f) { e.originalEvent.cancelBubble = true; clickedPin = true; select(byN[f.properties.i], false); } });
   map.on('mouseenter', 'ph-dot', () => map.getCanvas().style.cursor = 'pointer');
   map.on('mouseleave', 'ph-dot', () => map.getCanvas().style.cursor = '');
