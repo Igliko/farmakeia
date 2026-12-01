@@ -1,0 +1,77 @@
+// Ζωντανές εφημερίες για τη σελίδα μιας περιοχής (/efimeries/<περιοχή>/).
+// Ίδια δεδομένα με τον χάρτη: data/patra.json (Πάτρα, κάθε 15') ή data/greece.json (υπόλοιπη Ελλάδα).
+(() => {
+  const slug = document.body.dataset.slug;
+  const box = document.getElementById('live');
+  if (!slug || !box) return;
+  const ATH = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Athens', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+  const nowStr = () => { const o = {}; for (const p of ATH.formatToParts(new Date())) o[p.type] = p.value; return `${o.year}-${o.month}-${o.day}T${o.hour}:${o.minute}`; };
+  const addDay = (d, n) => { const t = new Date(d + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
+  const dayName = (d) => new Date(d + 'T12:00:00Z').toLocaleDateString('el-GR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const hm = (s) => s.slice(11, 16);
+  const hours = (s) => `${hm(s.from)} – ${hm(s.to)}${s.to.slice(0, 10) > s.from.slice(0, 10) ? ' (επόμενης)' : ''}`;
+  const kind = (t) => (t === 'duty' ? 'Εφημερία' : 'Διευρυμένο ωράριο');
+  const phoneFmt = (t) => { const d = (t || '').replace(/\D/g, ''); return d.length === 10 ? d.slice(0, 4) + ' ' + d.slice(4) : t || ''; };
+  const dir = (p) => 'https://www.google.com/maps/dir/?api=1&destination=' + (p.lat != null ? p.lat + ',' + p.lng : encodeURIComponent(p.address + ', ' + (p.zip || '') + ' ' + (p.town || '')));
+
+  function item(p, slots, now) {
+    const open = slots.find((s) => s.from <= now && now < s.to);
+    const next = slots.filter((s) => s.from > now).sort((a, b) => a.from.localeCompare(b.from))[0];
+    const st = open ? `<span class="st open">Ανοιχτό ως ${hm(open.to)}</span>`
+      : next ? `<span class="st">Ανοίγει ${next.from.slice(0, 10) > now.slice(0, 10) ? dayName(next.from.slice(0, 10)).split(' ')[0] + ' ' : ''}${hm(next.from)}</span>`
+      : '<span class="st">Έκλεισε</span>';
+    const addr = [p.address, p.area].filter(Boolean).join(', ');
+    return `<li class="ph"><div class="t"><b>${esc(p.name)}</b>${st}</div>
+<div class="a">${esc(addr)}</div>
+<div class="m">${slots.map((s) => `${kind(s.type)} ${hours(s)}`).join(' · ')}${p.phone ? ` · <a href="tel:${esc(p.phone.replace(/[^\d+]/g, ''))}">${esc(phoneFmt(p.phone))}</a>` : ''} · <a href="${esc(dir(p))}" target="_blank" rel="noopener">Οδηγίες</a></div></li>`;
+  }
+
+  function render(data) {
+    const now = nowStr(), today = now.slice(0, 10), tmrw = addDay(today, 1);
+    const ps = (data.pharmacies || []).filter((p) => slug === 'patra' || p.r === slug);
+    const groups = { open: [], duty: [], ext: [], tduty: [], text: [] };
+    for (const p of ps) {
+      const slots = (p.slots || []).filter((s) => s.to > now);
+      const openNow = slots.filter((s) => s.from <= now);
+      const tod = slots.filter((s) => s.from.slice(0, 10) === today && s.from > now);
+      const tom = slots.filter((s) => s.from.slice(0, 10) === tmrw);
+      if (openNow.length) groups.open.push([p, [...openNow, ...tod]]);
+      else if (tod.length) (tod.some((s) => s.type === 'duty') ? groups.duty : groups.ext).push([p, tod]);
+      if (tom.length) (tom.some((s) => s.type === 'duty') ? groups.tduty : groups.text).push([p, tom]);
+    }
+    const by = (k) => (a, b) => (a[1][0][k] || '').localeCompare(b[1][0][k] || '') || a[0].name.localeCompare(b[0].name, 'el');
+    // Μεγάλες λίστες (π.χ. Αθήνα): τα πρώτα 25 και κουμπί «Δες και τα άλλα»
+    const sec = (title, arr, sortKey) => arr.length ? `<h3>${title} <span class="n">${arr.length}</span></h3><ul class="phs">${arr.sort(by(sortKey)).map(([p, s], i) => item(p, s, now).replace('<li class="ph">', i < 25 ? '<li class="ph">' : '<li class="ph" hidden>')).join('')}</ul>${arr.length > 25 ? `<button type="button" class="more">Δες και τα άλλα ${arr.length - 25}</button>` : ''}` : '';
+    const upd = data.updated ? `Τελευταία ενημέρωση: ${dayName(data.updated.slice(0, 10))}, ${hm(data.updated)}.` : '';
+    let html = `<h2>Σήμερα, ${dayName(today)}</h2>`;
+    const todayHtml = sec('Ανοιχτά τώρα', groups.open, 'to') + sec('Εφημερεύουν αργότερα σήμερα', groups.duty, 'from') + sec('Διευρυμένο ωράριο αργότερα σήμερα', groups.ext, 'from');
+    html += todayHtml || '<p class="muted">Δεν έχουμε ακόμα εφημερίες για σήμερα σε αυτή την περιοχή. Δες στον <a href="' + esc(document.querySelector('.cta')?.getAttribute('href') || '/') + '">χάρτη</a> τα πιο κοντινά ανοιχτά φαρμακεία.</p>';
+    const tomHtml = sec('Εφημερεύουν', groups.tduty, 'from') + sec('Διευρυμένο ωράριο', groups.text, 'from');
+    if (tomHtml) html += `<h2>Αύριο, ${dayName(tmrw)}</h2>` + tomHtml;
+    html += `<p class="muted small">${upd} Πάρε τηλέφωνο πριν πας: οι εφημερίες αλλάζουν καμιά φορά τελευταία στιγμή.</p>`;
+    const open = new Set([...box.querySelectorAll('.more[data-done]')].map((b) => b.previousElementSibling.previousElementSibling.textContent));
+    box.innerHTML = html;
+    box.querySelectorAll('.more').forEach((b) => {
+      const show = () => { b.previousElementSibling.querySelectorAll('[hidden]').forEach((li) => (li.hidden = false)); b.hidden = true; b.dataset.done = 1; };
+      b.onclick = show;
+      if (open.has(b.previousElementSibling.previousElementSibling.textContent)) show(); // μένει ανοιχτό μετά την ανανέωση
+    });
+  }
+
+  let last = null;
+  async function load() {
+    try {
+      const u = slug === 'patra' ? '/data/patra.json' : '/data/greece.json';
+      const r = await fetch(u + '?t=' + Math.floor(Date.now() / 60000), { cache: 'no-store' });
+      if (!r.ok) throw new Error(r.status);
+      last = await r.json();
+      render(last);
+    } catch (e) {
+      if (!last) box.innerHTML = '<p class="muted">Δεν φόρτωσαν οι εφημερίες. Έλεγξε τη σύνδεση ή άνοιξε τον <a href="/">χάρτη</a>.</p>';
+    }
+  }
+  load();
+  setInterval(() => last && render(last), 60000); // «ανοιχτό τώρα» σωστό κάθε λεπτό
+  setInterval(load, 10 * 60000);
+})();

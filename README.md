@@ -11,12 +11,16 @@
 | `scripts/update.mjs` | Εφημερίες Πάτρας από το vrisko.gr → `data/patra.json` (κάθε 15′). |
 | `scripts/greece.mjs` | Εφημερίες υπόλοιπης Ελλάδας από το vrisko.gr → `data/greece.json`, `data/towns.json` (κάθε ~2 ώρες, 120 περιοχές τη φορά). |
 | `scripts/osm.mjs`, `scripts/overture.py`, `scripts/merge.mjs` | Όλα τα φαρμακεία (και όσα δεν εφημερεύουν) από OpenStreetMap + Overture Maps → `data/all.json` (μία φορά την εβδομάδα). |
+| `efimeries/`, `scripts/seo.mjs` | Μία σελίδα για κάθε περιοχή (`/efimeries/patra/` κ.λπ.) για να βρίσκει το σάιτ η Google. Οι εφημερίες της ημέρας φορτώνονται ζωντανά (`efimeries/area.js`). Ξαναγράφει και το `sitemap.xml`. |
+| `scripts/pages.py` | Σελίδες κειμένου (Σχετικά, Απόρρητο, Οδηγός) με το email από τη μεταβλητή `CONTACT_EMAIL`. |
 | `bot/` | Το Telegram bot (Cloudflare Worker). Διαβάζει τα `data/*.json` από το σάιτ. |
 
 ## Αυτόματες εργασίες (καρτέλα Actions)
 
 - **Αυτόματη ενημέρωση (συνεχής)** (`loop.yml`): τρέχει ~5 ώρες και στο τέλος ξεκινάει την επόμενη. Κάνει όλες τις ενημερώσεις. Αν σταματήσει, πάτα **Run workflow**.
 - **Όλα τα φαρμακεία (OpenStreetMap / Overture Maps)**: χειροκίνητη ανανέωση της μεγάλης λίστας.
+- **Σελίδες περιοχών (για τη Google)** (`seo.yml`): μία φορά την εβδομάδα, ή όταν αλλάζει το `scripts/seo.mjs`.
+- **Σελίδες κειμένου** (`pages-text.yml`): όταν αλλάζει το `scripts/pages.py`.
 - **Telegram bot**: ξαναστήνει το bot όταν αλλάζει κάτι στο `bot/`. Θέλει τα secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `TELEGRAM_TOKEN`.
 
 ## Πηγές

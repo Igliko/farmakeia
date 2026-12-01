@@ -22,3 +22,32 @@ li{margin:4px 0}
 .mail{font-weight:600;user-select:all;word-break:break-all}
 footer{max-width:720px;margin:0 auto;padding:20px max(18px,env(safe-area-inset-right,0px)) calc(30px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px));border-top:1px solid var(--line);color:var(--muted);font-size:14px;display:flex;flex-wrap:wrap;gap:6px 16px}
 footer a{color:var(--muted)}
+
+/* Σελίδες περιοχών (/efimeries/) */
+.crumbs{font-size:14px;color:var(--muted);margin:0 0 10px}
+.crumbs a{color:var(--muted)}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+.cta{display:inline-block;margin:0 0 8px;padding:11px 18px;border-radius:10px;background:var(--green);color:#04140A;text-decoration:none;font-weight:700}
+#live{margin-top:18px}
+#live h2{margin-top:26px}
+#live h3{font-size:15px;margin:20px 0 8px;color:var(--fg);display:flex;align-items:center;gap:8px}
+#live h3 .n{font-size:12px;font-weight:600;color:var(--muted);background:var(--card);border:1px solid var(--line);border-radius:99px;padding:1px 8px}
+.phs{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.ph{margin:0;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:0}
+.ph .t{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.ph .t b{color:var(--fg);font-weight:600;line-height:1.35;min-width:0;overflow-wrap:anywhere}
+.st{flex:none;font-size:12.5px;font-weight:600;line-height:1.2;padding:4px 8px;border-radius:6px;background:#1A1C20;color:#A3A9B2;white-space:nowrap}
+.st.open{background:rgba(74,222,128,.12);color:var(--green)}
+.ph .a{color:#D5D7DB;font-size:15px;margin-top:3px}
+.ph .m{color:var(--muted);font-size:14px;margin-top:4px}
+.ph .m a{white-space:nowrap}
+.shops{padding-left:18px}
+.shops li{font-size:15px;overflow-wrap:anywhere}
+.shops b{color:var(--fg);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chips a{padding:6px 12px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--fg);text-decoration:none;font-size:15px}
+.chips a:hover{border-color:var(--green)}
+.pref h2{margin-top:26px}
+.more{margin:10px 0 0;width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--green);font:inherit;font-weight:600;cursor:pointer}
+.more[hidden]{display:none}

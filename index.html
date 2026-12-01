@@ -255,7 +255,7 @@ html[data-d="dark"] .btns .share{width:42px;height:38px;border-radius:7px;border
       <div><b>Βάλ' το στην αρχική οθόνη</b><span>Ανοίγει σαν εφαρμογή, για να το βρίσκεις αμέσως όταν το χρειαστείς.</span><span class="how" id="installHow" hidden></span></div>
       <div class="ibtns"><button type="button" id="installBtn">Πρόσθεσέ το</button><button type="button" id="installX" aria-label="Όχι τώρα">✕</button></div>
     </div>
-    <p class="note">Πηγή: <a href="https://www.vrisko.gr/efimeries-farmakeion/" target="_blank" rel="noopener">vrisko.gr</a> (Φαρμακευτικοί Σύλλογοι) · όλα τα φαρμακεία: © OpenStreetMap, © Overture Maps · τελευταία αλλαγή <span id="upd">–</span>.<br>Οι εφημερίες αλλάζουν καμιά φορά τελευταία στιγμή. Πάρε τηλέφωνο πριν πας.<br><a href="odigos.html">Οδηγός εφημεριών</a> · <a href="about.html">Σχετικά &amp; επικοινωνία</a> · <a href="privacy.html">Πολιτική απορρήτου</a></p>
+    <p class="note">Πηγή: <a href="https://www.vrisko.gr/efimeries-farmakeion/" target="_blank" rel="noopener">vrisko.gr</a> (Φαρμακευτικοί Σύλλογοι) · όλα τα φαρμακεία: © OpenStreetMap, © Overture Maps · τελευταία αλλαγή <span id="upd">–</span>.<br>Οι εφημερίες αλλάζουν καμιά φορά τελευταία στιγμή. Πάρε τηλέφωνο πριν πας.<br><a href="efimeries/">Εφημερίες ανά περιοχή</a> · <a href="odigos.html">Οδηγός εφημεριών</a> · <a href="about.html">Σχετικά &amp; επικοινωνία</a> · <a href="privacy.html">Πολιτική απορρήτου</a></p>
   </div>
 </section>
 
@@ -559,6 +559,9 @@ function renderList0() {
 // ---- χάρτης ----
 let start = { center: [21.7346, 38.2466], zoom: 12.6 };
 try { const v = JSON.parse(localStorage.getItem('view') || 'null'); if (v && v.center && v.zoom) start = v; } catch (e) {}
+// Σύνδεσμος από σελίδα περιοχής: /?c=38.2466,21.7346 -> ο χάρτης ανοίγει εκεί
+const deepC = (() => { const m = /^(-?\d{1,2}\.\d+),(-?\d{1,3}\.\d+)$/.exec(new URLSearchParams(location.search).get('c') || ''); return m ? [+m[1], +m[2]] : null; })();
+if (deepC) { start = { center: [deepC[1], deepC[0]], zoom: 13 }; history.replaceState(null, '', location.pathname); }
 const OFM = 'https://tiles.openfreemap.org/styles/';
 const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/';
 const satellite = {
@@ -732,7 +735,8 @@ async function load(first) {
   if (state.sel) state.sel = (state.sel.reg ? state.reg : list).find(p => p.id === state.sel.id) || null;
   render();
   let hasView = null; try { hasView = localStorage.getItem('view'); } catch (e) {}
-  if (first && !hasView) { if (mapReady) fitAll(); else map.once('style.load', () => setTimeout(fitAll, 50)); }
+  const fit0 = deepC ? () => fitAllNear(deepC) : fitAll;
+  if (first && (deepC || !hasView)) { if (mapReady) fit0(); else map.once('style.load', () => setTimeout(fit0, 50)); }
 }
 
 function clock() { const d = new Date(); $('clock').textContent = d.toLocaleDateString('el-GR', { weekday: 'long', day: '2-digit', month: '2-digit', timeZone: 'Europe/Athens' }) + ' · ' + d.toLocaleTimeString('el-GR', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Europe/Athens' }); }
@@ -852,7 +856,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
 })();
 
 clock(); load(true);
-try { if (localStorage.getItem('loc-ok')) locate(!localStorage.getItem('view')); } catch (e) {}
+try { if (localStorage.getItem('loc-ok')) locate(!deepC && !localStorage.getItem('view')); } catch (e) {}
 setInterval(() => { clock(); render(); }, 30000);
 setInterval(() => load(false), 10 * 60000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { clock(); load(false); } });

@@ -35,7 +35,7 @@ def page(fn, title, desc, body):
 <main>
 {body}
 </main>
-<footer><a href="./">Χάρτης</a><a href="odigos.html">Οδηγός εφημεριών</a><a href="about.html">Σχετικά &amp; επικοινωνία</a><a href="privacy.html">Πολιτική απορρήτου</a><span>© 2026 anoixtafarmakeia.gr</span></footer>
+<footer><a href="./">Χάρτης</a><a href="efimeries/">Εφημερίες ανά περιοχή</a><a href="odigos.html">Οδηγός εφημεριών</a><a href="about.html">Σχετικά &amp; επικοινωνία</a><a href="privacy.html">Πολιτική απορρήτου</a><span>© 2026 anoixtafarmakeia.gr</span></footer>
 <!-- Cloudflare Web Analytics: πόσοι μπαίνουν (χωρίς cookies) --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{{"token": "{TOKEN}"}}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
