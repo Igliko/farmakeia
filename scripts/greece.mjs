@@ -5,6 +5,7 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { get, sleep, athensNow } from './net.mjs';
 import { parseList, parseCoords, merge, clean } from './parse.mjs';
 import { geocode } from './geocode.mjs';
+import { buildTowns, CITY } from './towns.mjs';
 
 const BASE = 'https://www.vrisko.gr';
 const f = (p) => new URL('../data/' + p, import.meta.url);
@@ -35,13 +36,14 @@ if (!areas || !areas.items?.length || Date.now() - new Date(areas.built).getTime
   // Νομοί με μία μόνο περιοχή: το vrisko δίνει κατευθείαν link στην περιοχή (π.χ. ΙΩΑΝΝΙΝΩΝ -> /ioannina/)
   for (const m of home.matchAll(/<li><a href=["']?(?:https:\/\/www\.vrisko\.gr)?\/efimeries-farmakeion\/([a-z0-9-]+)\/?["']?>([^<]+)<\/a><\/li>/g)) {
     const pref = clean(m[2]);
-    if (!items.some((x) => x.slug === m[1])) items.push({ slug: m[1], name: pref.charAt(0) + pref.slice(1).toLowerCase(), pref });
+    if (!items.some((x) => x.slug === m[1])) items.push({ slug: m[1], name: CITY[m[1]] || pref.charAt(0) + pref.slice(1).toLowerCase(), pref });
   }
   if (items.length < 50) throw new Error('Βρέθηκαν μόνο ' + items.length + ' περιοχές: μάλλον άλλαξε το vrisko.');
   areas = { built: new Date().toISOString(), items };
   await save('areas.json', areas);
   console.log('Περιοχές:', items.length, 'σε', prefs.length, 'νομούς');
 }
+for (const a of areas.items) if (CITY[a.slug]) a.name = CITY[a.slug]; // «Φθιωτιδας» -> «Λαμία» κ.λπ.
 
 // 2) Συντεταγμένες ΠΡΩΤΑ, όσο το vrisko είναι «φρέσκο» (μετά από πολλές σελίδες σταματάει να τις δίνει).
 //    Για φαρμακεία που ξέρουμε από την προηγούμενη φορά· τα καινούργια παίρνουν θέση στην επόμενη.
@@ -136,12 +138,7 @@ const pharmacies = [...all.values()]
   .filter((p) => p.slots.length);
 await save('greece.json', { updated: now, source: BASE + '/efimeries-farmakeion/', pharmacies });
 
-// Κέντρο κάθε περιοχής, για την αναζήτηση πόλης
-const sums = {};
-for (const p of pharmacies) if (p.lat) { const s = (sums[p.r] ||= [0, 0, 0]); s[0] += p.lat; s[1] += p.lng; s[2]++; }
-const towns = areas.items.filter((a) => sums[a.slug]).map((a) => ({ n: a.name, p: a.pref, c: [+(sums[a.slug][0] / sums[a.slug][2]).toFixed(4), +(sums[a.slug][1] / sums[a.slug][2]).toFixed(4)] }));
-if (!towns.some((t) => t.n === 'Πάτρα')) towns.push({ n: 'Πάτρα', p: 'ΑΧΑΪΑΣ', c: [38.2466, 21.7346] });
-const prevTowns = await readJson('towns.json', []);
-for (const t of prevTowns) if (!towns.some((x) => x.n === t.n && x.p === t.p)) towns.push(t);
-await save('towns.json', towns.sort((a, b) => a.n.localeCompare(b.n, 'el')));
+// Λίστα πόλεων για την αναζήτηση (σάιτ + bot)
+const towns = await buildTowns(areas.items, pharmacies);
+await save('towns.json', towns);
 console.log(`OK: ${pharmacies.length} φαρμακεία, ${pharmacies.filter((p) => p.lat).length} με θέση, ${found} νέες θέσεις, ${towns.length} πόλεις.`);

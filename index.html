@@ -582,11 +582,17 @@ function fitAll() {
   const r = ref();
   const cand = state.data.pharmacies.filter(inView).filter(p => p.lat != null && (state.view !== 'now' || status(p).k === 'open'))
     .map(p => [km(r, [p.lat, p.lng]), p]).sort((a, b) => a[0] - b[0]).slice(0, 6).filter(x => x[0] < 40).map(x => [x[1].lng, x[1].lat]);
-  if (state.me) cand.push([state.me[1], state.me[0]]);
-  if (!cand.length) return;
-  const b = cand.reduce((b, c) => b.extend(c), new maplibregl.LngLatBounds(cand[0], cand[0]));
+  const me = state.me ? [[state.me[1], state.me[0]]] : [];
+  if (!cand.length && !me.length) return;
   const wide = innerWidth >= 860;
-  map.fitBounds(b, { padding: { top: 140, bottom: wide ? 60 : sheetH() + 30, left: wide ? 440 : 40, right: 70 }, maxZoom: 15.5, duration: 600 });
+  const padding = { top: 140, bottom: wide ? 60 : sheetH() + 30, left: wide ? 440 : 40, right: 70 };
+  const camFor = pts => { const b = pts.reduce((b, c) => b.extend(c), new maplibregl.LngLatBounds(pts[0], pts[0])); return map.cameraForBounds(b, { padding, maxZoom: 15.5 }); };
+  // Τη νύχτα τα ανοιχτά είναι μακριά μεταξύ τους: πετάμε τα πιο μακρινά ώσπου ο χάρτης να μη χρειάζεται τόσο μικρό ζουμ
+  let cam = camFor([...cand, ...me]);
+  while (cam && cam.zoom < 11 && cand.length > 2) { cand.pop(); cam = camFor([...cand, ...me]); }
+  if (!cam) return;
+  // ποτέ τόσο μακριά που να κρύβεται η λίστα («Μεγάλωσε τον χάρτη»)
+  map.easeTo({ center: cam.center, zoom: Math.max(cam.zoom, MIN_ZOOM_LIST + 0.3), bearing: 0, duration: 600 });
 }
 
 // ---- θέση χρήστη ----
