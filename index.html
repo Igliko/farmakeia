@@ -216,7 +216,7 @@ html[data-d="dark"] .btns .share{width:42px;height:38px;border-radius:7px;border
 
 <div class="legend" aria-label="Υπόμνημα">
   <span><i style="background:#07794D"></i>Ανοιχτό τώρα</span>
-  <span><i id="lgOff" style="background:#7D8C85"></i>Κλειστό τώρα</span>
+  <span><i id="lgOff" style="background:#A3A9B2"></i>Κλειστό τώρα</span>
 </div>
 
 <section class="sheet" id="sheet" aria-label="Φαρμακεία">
@@ -579,7 +579,7 @@ const map = new maplibregl.Map({
 let mapReady = false;
 map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right');
 
-const COLORS = { open: '#07794D', later: '#7D8C85', off: '#7D8C85' }; // πράσινο = ανοιχτό τώρα, γκρι = κλειστό τώρα
+const COLORS = { open: '#07794D', later: '#A3A9B2', off: '#A3A9B2' }; // πράσινο = ανοιχτό τώρα, γκρι = κλειστό τώρα
 function geojson(list) {
   return { type: 'FeatureCollection', features: list.filter(p => p.lat != null).map(p => {
     const st = status(p);
@@ -598,13 +598,13 @@ function setupLayers() {
   img.src = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 18 18"><path d="M6.5 1h5v5.5H17v5h-5.5V17h-5v-5.5H1v-5h5.5z" fill="#fff" transform="translate(4.5 4.5) scale(.5)"/></svg>');
   const sat = styleKey === 'doryforos'; // στον δορυφόρο οι κουκίδες θέλουν ανοιχτό χρώμα και λευκό περίγραμμα για να φαίνονται
   map.addSource('reg', { type: 'geojson', data: regGeojson() });
-  $('lgOff').style.background = sat ? '#C9CED4' : '#7D8C85';
-  map.addLayer({ id: 'reg-dot', type: 'circle', source: 'reg', minzoom: 10,
-    paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, sat ? 2.5 : 1.5, 14, sat ? 5 : 4, 17, sat ? 8 : 7],
-      'circle-color': ['case', ['==', ['get', 'o'], 1], '#12A464', sat ? '#C9CED4' : '#6B6F76'],
-      'circle-stroke-color': sat ? '#ffffff' : '#0B0C0E', 'circle-stroke-width': sat ? ['interpolate', ['linear'], ['zoom'], 10, 0.8, 15, 1.5] : ['interpolate', ['linear'], ['zoom'], 12, 0, 15, 1],
-      // κλειστά (π.χ. τη νύχτα): πιο αχνά, για να ξεχωρίζουν τα ανοιχτά
-      'circle-opacity': ['case', ['==', ['get', 'o'], 1], 1, sat ? 0.7 : 0.45], 'circle-stroke-opacity': ['case', ['==', ['get', 'o'], 1], 1, sat ? 0.7 : 0.45] } });
+  $('lgOff').style.background = sat ? '#D5D9DE' : '#A3A9B2';
+  map.addLayer({ id: 'reg-dot', type: 'circle', source: 'reg', minzoom: 9.5,
+    paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 9.5, 2.2, 12, 3.6, 14, 5, 17, 8],
+      'circle-color': ['case', ['==', ['get', 'o'], 1], '#12A464', sat ? '#D5D9DE' : '#A3A9B2'],
+      'circle-stroke-color': sat ? '#ffffff' : '#0B0C0E', 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 10, sat ? 0.8 : 0.6, 15, 1.5],
+      // κλειστά (π.χ. τη νύχτα): λίγο πιο αχνά από τα ανοιχτά, αλλά να φαίνονται καθαρά
+      'circle-opacity': ['case', ['==', ['get', 'o'], 1], 1, 0.85] } });
   map.addSource('ph', { type: 'geojson', data: geojson([]) });
   map.addLayer({ id: 'ph-halo', type: 'circle', source: 'ph', filter: ['==', ['get', 'k'], 'open'],
     paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 6, STYLES[styleKey].glow ? 8 : 4, 12, STYLES[styleKey].glow ? 24 : 13, 16, STYLES[styleKey].glow ? 36 : 22],
