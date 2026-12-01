@@ -30,6 +30,7 @@ jobs:
         run: |
           git config user.name "farmakeia-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ ! -f about.html ]; then echo "Δεν φτιάχτηκαν σελίδες (λείπει το CONTACT_EMAIL)."; exit 0; fi
           git add about.html privacy.html odigos.html
           if git diff --cached --quiet; then echo "Καμία αλλαγή."; exit 0; fi
           git commit -q -m "Σελίδες κειμένου: ενημέρωση"
