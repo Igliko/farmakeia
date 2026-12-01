@@ -2,7 +2,9 @@
 // Παίρνει τα δεδομένα από το σάιτ (GitHub Pages), δεν διαβάζει ποτέ το vrisko.
 // Αποθηκεύει (KV) μόνο: τελευταία τοποθεσία (για «Ειδοποίησέ με») και τη συνδρομή στις βραδινές ειδοποιήσεις.
 
-const SITE = 'https://igliko.github.io/farmakeia/';
+const SITE = 'https://anoixtafarmakeia.gr/';
+// Τα δεδομένα κατευθείαν από το GitHub (δουλεύει πάντα, ανεξάρτητα από το domain)
+const DATA = 'https://raw.githubusercontent.com/Igliko/farmakeia/main/data/';
 const BTN_LOC = '📍 Στείλε τοποθεσία';
 const BTN_SUB = '🔔 Ειδοποίησέ με κάθε βράδυ';
 const BTN_UNSUB = '🔕 Σταμάτα τις ειδοποιήσεις';
@@ -33,7 +35,7 @@ const norm = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().rep
 
 // ---------- δεδομένα από το σάιτ ----------
 async function getJson(name) {
-  const r = await fetch(SITE + 'data/' + name, { cf: { cacheTtl: 300, cacheEverything: true } });
+  const r = await fetch(DATA + name, { cf: { cacheTtl: 300, cacheEverything: true } });
   if (!r.ok) throw new Error(name + ' ' + r.status);
   return r.json();
 }
