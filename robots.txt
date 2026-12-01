@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://anoixtafarmakeia.gr/sitemap.xml
