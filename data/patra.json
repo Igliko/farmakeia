@@ -1,25 +1,7 @@
 {
- "updated": "2026-12-01T02:14",
+ "updated": "2026-12-01T08:34",
  "source": "https://www.vrisko.gr/efimeries-farmakeion/patra/",
  "pharmacies": [
-  {
-   "id": "4g10d61i6a0j__bj4j001jc3bcd_b14e",
-   "name": "Κολιού Αγγελική Π.",
-   "address": "Μαιζώνος 94",
-   "area": "Πλατεία Βασιλέως Γεωργίου Α",
-   "zip": "26221",
-   "phone": "2610272028",
-   "mapUrl": "https://www.vrisko.gr/details/map/4g10d61i6a0j__bj4j001jc3bcd_b14e",
-   "slots": [
-    {
-     "from": "2026-11-30T21:00",
-     "to": "2026-12-01T08:30",
-     "type": "duty"
-    }
-   ],
-   "lat": 38.246268,
-   "lng": 21.734331
-  },
   {
    "id": "a_cb_1660b14c3deaebb4h6ad7_f73be",
    "name": "ΝΙΚΟΛΑΟΣ ΠΑΠΑΝΙΚΟΛΑΟΥ ΚΑΙ ΣΙΑ ΟΕ",
