@@ -17,7 +17,7 @@
 /* --sheet = πόσο ψηλά φτάνει η λίστα στο κινητό (χαμηλά / μέση / ψηλά) */
 :root{--sheet:max(46vh,300px)}
 :root:has(.sheet.low){--sheet:min(175px,30vh)}
-:root:has(.sheet.tall){--sheet:82vh}
+:root:has(.sheet.tall){--sheet:min(82vh,calc(100vh - 200px));--sheet:min(82dvh,calc(100dvh - 200px))}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{height:100%;margin:0}
@@ -39,28 +39,28 @@ h1{margin:0;font:700 19px/1.1 var(--display);letter-spacing:.2px}
 .fab[aria-pressed="true"]{background:var(--green)!important;color:var(--onGreen)}
 
 .sheet{position:fixed;z-index:5;left:0;right:0;bottom:0;height:var(--sheet);display:flex;flex-direction:column;background:var(--card);border-radius:22px 22px 0 0;box-shadow:0 -10px 30px var(--shadow);transition:height .25s ease}
-.handle{flex:none;border:0;background:none;padding:14px 0 10px;cursor:grab;display:grid;place-items:center;touch-action:none}
+.handle{flex:none;border:0;background:none;padding:10px 0 6px;cursor:grab;display:grid;place-items:center;touch-action:none}
 .sheet .head{touch-action:none}
 .handle i{width:38px;height:4px;border-radius:2px;background:var(--line);display:block}
 .head{flex:none;padding:0 max(18px,env(safe-area-inset-right,0px)) 8px max(18px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:12px}
-.search{position:relative;display:flex;align-items:center;gap:8px;height:44px;padding:0 12px;border-radius:12px;background:var(--soft);color:var(--muted)}
+.search{position:relative;display:flex;align-items:center;gap:8px;height:40px;padding:0 12px;border-radius:12px;background:var(--soft);color:var(--muted)}
 .search input{flex:1;min-width:0;height:100%;border:0;background:transparent;color:var(--fg);font:500 16px/1 var(--body);outline:none}
 .search:focus-within{outline:3px solid var(--blue);outline-offset:1px}
-.results{position:absolute;left:0;right:0;top:48px;z-index:10;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px var(--shadow);overflow:hidden}
+.results{position:absolute;left:0;right:0;top:44px;z-index:10;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px var(--shadow);overflow:hidden}
 .results button{display:flex;justify-content:space-between;align-items:baseline;gap:10px;width:100%;padding:12px 14px;border:0;border-top:1px solid var(--line);background:none;text-align:left;cursor:pointer}
 .results button:first-child{border-top:0}
 .results button:hover,.results button:focus-visible{background:var(--soft)}
 .results b{font:600 15px/1.2 var(--body)}
 .results span{font:500 12.5px/1.2 var(--body);color:var(--muted)}
 .nores{margin:0;padding:12px 14px;font:500 14px/1.3 var(--body);color:var(--muted)}
-.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;background:var(--soft);border-radius:12px}
+.tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;padding:4px;background:var(--soft);border-radius:12px}
 .tabs button{height:36px;border:0;border-radius:9px;background:transparent;color:var(--muted);font:600 14.5px/1 var(--body);cursor:pointer}
 .tabs button[aria-selected="true"]{background:var(--card);color:var(--fg);box-shadow:0 1px 3px var(--shadow)}
-.sum{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.sum{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sumtext{flex:1;min-width:0}
 .big{margin:0;font:700 26px/1.05 var(--display)}
-.small{margin:4px 0 0;font:500 14px/1.3 var(--body);color:var(--muted)}
-.live{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:var(--greenSoft);color:var(--green);font:600 12px/1 var(--body);white-space:nowrap}
-.live i{width:7px;height:7px;border-radius:50%;background:var(--green)}
+.small{margin:3px 0 0;font:500 13.5px/1.3 var(--body);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.livedot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--green);margin:0 6px 1px 0;vertical-align:middle;box-shadow:0 0 6px var(--green)}
 .scroll{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:0 max(18px,env(safe-area-inset-right,0px)) calc(18px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px))}
 .group{margin:14px 0 2px;font:600 11.5px/1 var(--body);letter-spacing:1.2px;text-transform:uppercase;color:var(--muted)}
 
@@ -70,16 +70,19 @@ h1{margin:0;font:700 19px/1.1 var(--display);letter-spacing:.2px}
 .ic path{fill:var(--onGreen)}
 .ic.later{background:var(--soft)} .ic.later path{fill:var(--muted)}
 .ic.off{background:var(--soft)} .ic.off path{fill:var(--muted)}
-.mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .name{font:600 16px/1.25 var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .st{font:600 13.5px/1.25 var(--body)}
+.l2{font:500 13px/1.3 var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.l2 .kind{font:inherit;font-weight:500}
 .kind{font:500 12.5px/1.2 var(--body);color:var(--muted)}
 .dist{flex:none;text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
 .dist b{font:700 18px/1 var(--display);font-variant-numeric:tabular-nums}
-.dist span{font:500 12px/1.2 var(--body);color:var(--muted)}
+.dist span{font:500 12px/1.2 var(--body);color:var(--muted);white-space:nowrap}
+.dist span.ok{color:var(--green)}
 .more{display:none;flex-direction:column;gap:10px;padding:10px 0 0 44px}
 .item.on .more{display:flex}
-.addr{margin:0;font:500 14px/1.45 var(--body);color:var(--muted)}
+.addr,.kfull{margin:0;font:500 14px/1.45 var(--body);color:var(--muted)}
 .btns{display:flex;gap:8px}
 .btns a{flex:1;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:8px;font:600 15px/1 var(--body);text-decoration:none}
 .call{background:var(--green);color:var(--onGreen)}
@@ -116,22 +119,24 @@ h1{margin:0;font:700 19px/1.1 var(--display);letter-spacing:.2px}
   html[data-d] .fabs{position:fixed;top:16px;right:max(16px,env(safe-area-inset-right,0px))}
   html[data-d] .sheet,html[data-d] .sheet.tall,html[data-d] .sheet.low{top:67px;left:0;bottom:0;width:420px;border-radius:0;box-shadow:none;border-right:1px solid var(--line)}
 }
-html[data-d] .head{gap:10px}
+html[data-d] .head{gap:8px}
 html[data-d] .tabs{background:none;border-radius:0;padding:0;gap:0;border-bottom:1px solid var(--line)}
-html[data-d] .tabs button{border-radius:0;height:42px;background:none;box-shadow:none}
+html[data-d] .tabs button{border-radius:0;height:38px;background:none;box-shadow:none}
 html[data-d] .tabs button[aria-selected="true"]{background:none;box-shadow:inset 0 -2px 0 var(--fg);color:var(--fg)}
-html[data-d] .live{background:none;padding:0}
 html[data-d] .ic{width:10px;height:10px;border-radius:50%;margin:0 4px}
 html[data-d] .ic svg{display:none}
 html[data-d] .ic.later{background:var(--line)} html[data-d] .ic.off{background:var(--line)}
 html[data-d] .item .more{padding-left:26px}
-html[data-d] .item{padding:14px 0}
+html[data-d] .item{padding:11px 0}
+/* το πρώτο ανοιχτό φαρμακείο: Κλήση και Οδηγίες χωρίς να το πατήσεις */
+.item.quick .more{display:flex}
+.item.quick:not(.on) .addr,.item.quick:not(.on) .kfull,.item.quick:not(.on) .phone{display:none}
 
 html[data-d="dark"]{--bg:#0B0C0E;--card:#111214;--fg:#EDEDEF;--muted:#8A8F98;--line:#222428;--soft:#17181B;--green:#4ADE80;--greenSoft:rgba(74,222,128,.1);--bar:#2F8F57;--amber:#F5A524;--amberSoft:rgba(245,165,36,.12);--blue:#7AA2FF;--onGreen:#04140A;--shadow:rgba(0,0,0,.5);
   --display:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--body:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color-scheme:dark}
 html[data-d="dark"] h1{font:600 16px/1.2 var(--body);letter-spacing:-.1px}
 html[data-d="dark"] .logo{width:26px;height:26px;border-radius:7px;background:linear-gradient(180deg,#5BE58F,#2FB96A)}
-html[data-d="dark"] .big{font:600 26px/1.15 var(--body);letter-spacing:-.4px}
+html[data-d="dark"] .big{font:600 22px/1.15 var(--body);letter-spacing:-.3px}
 html[data-d="dark"] .name{font:500 15px/1.3 var(--body)}
 html[data-d="dark"] .st{font:500 13px/1.3 var(--body)}
 html[data-d="dark"] .dist b{font:500 15px/1 var(--body)}
@@ -149,16 +154,19 @@ html[data-d="dark"] .maplibregl-ctrl-group button+button{border-top-color:var(--
 html[data-d="dark"] .maplibregl-ctrl-group .maplibregl-ctrl-icon{filter:invert(1) brightness(.9)}
 html[data-d="dark"] .maplibregl-ctrl-attrib{background:rgba(17,18,20,.8);color:var(--muted)}
 html[data-d="dark"] .maplibregl-ctrl-attrib a{color:var(--muted)}
-.legend{position:fixed;z-index:4;right:56px;bottom:calc(var(--sheet) + 10px);transition:bottom .25s ease;display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:8px;background:rgba(17,18,20,.88);border:1px solid var(--line);color:var(--muted);font:500 12px/1.2 var(--body)}
-.legend span{display:flex;align-items:center;gap:8px}
-.legend i{width:11px;height:11px;border-radius:50%;border:1.5px solid #0B0C0E;display:inline-block;flex:none}
-@media (min-width:860px){.legend{bottom:20px;right:60px}}
+.legend{position:fixed;z-index:4;left:max(12px,env(safe-area-inset-left,0px));bottom:calc(var(--sheet) + 10px);transition:bottom .25s ease;display:flex;gap:12px;padding:6px 10px;border-radius:999px;background:rgba(17,18,20,.88);border:1px solid var(--line);color:var(--muted);font:500 12px/1.2 var(--body)}
+.legend span{display:flex;align-items:center;gap:6px}
+:root:has(.sheet.tall) .legend{display:none}
+@media (max-width:859px){.maplibregl-ctrl-bottom-right .maplibregl-ctrl-group{display:none}}
+.legend i{width:9px;height:9px;border-radius:50%;border:1.5px solid #0B0C0E;display:inline-block;flex:none}
+@media (min-width:860px){.legend{bottom:20px;left:auto;right:60px}}
 .reach{font:600 12.5px/1.3 var(--body)}
 .reach.ok{color:var(--green)}
 .reach.no{color:#F87171}
-.mode{display:flex;gap:6px}
-.mode button{flex:1;height:32px;border-radius:7px;border:1px solid var(--line);background:transparent;color:var(--muted);font:500 13px/1 var(--body);cursor:pointer}
-.mode button[aria-pressed="true"]{background:var(--soft);color:var(--fg);border-color:var(--muted)}
+.mode{flex:none;display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.mode button{height:30px;padding:0 11px;border:0;background:transparent;color:var(--muted);font:500 12.5px/1 var(--body);cursor:pointer}
+.mode button+button{border-left:1px solid var(--line)}
+.mode button[aria-pressed="true"]{background:var(--soft);color:var(--fg)}
 </style>
 </head>
 <body>
@@ -167,7 +175,7 @@ html[data-d="dark"] .maplibregl-ctrl-attrib a{color:var(--muted)}
 <div class="top">
   <div class="brand">
     <div class="logo"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.5 1h5v5.5H17v5h-5.5V17h-5v-5.5H1v-5h5.5z"/></svg></div>
-    <div><h1>Εφημερίες Φαρμακείων</h1><p class="sub" id="clock">&nbsp;</p></div>
+    <div><h1>Εφημερίες Φαρμακείων</h1><p class="sub"><i class="livedot" title="Ζωντανά"></i><span id="clock">&nbsp;</span></p></div>
   </div>
   <div class="fabs">
     <button class="fab loc" id="locate" aria-label="Η θέση μου"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg></button>
@@ -195,12 +203,11 @@ html[data-d="dark"] .maplibregl-ctrl-attrib a{color:var(--muted)}
       <button role="tab" data-view="tomorrow" aria-selected="false">Αύριο</button>
     </div>
     <div class="sum">
-      <div><p class="big" id="big">Φόρτωση…</p><p class="small" id="small">&nbsp;</p></div>
-      <span class="live" id="live"><i></i>Ζωντανά</span>
-    </div>
-    <div class="mode" id="mode" role="group" aria-label="Πώς θα πας" hidden>
-      <button type="button" data-m="walk">Με τα πόδια</button>
-      <button type="button" data-m="car">Με αμάξι</button>
+      <div class="sumtext"><p class="big" id="big">Φόρτωση…</p><p class="small" id="small">&nbsp;</p></div>
+      <div class="mode" id="mode" role="group" aria-label="Πώς θα πας (αν δεν διαλέξεις: με τα πόδια ως 2 χλμ, μετά με αμάξι)" hidden>
+        <button type="button" data-m="walk" aria-label="Με τα πόδια">Πόδια</button>
+        <button type="button" data-m="car" aria-label="Με αμάξι">Αμάξι</button>
+      </div>
     </div>
   </div>
   <div class="scroll" id="scroll">
@@ -290,12 +297,16 @@ function km(a, b) { const R = 6371, t = x => x * Math.PI / 180, dl = t(b[0] - a[
 function dist(p) {
   if (!state.me || p.lat == null) return null;
   const d = km(state.me, [p.lat, p.lng]) * 1.3; // περίπου, με τους δρόμους
-  return { d, text: d < 1 ? Math.round(d * 100) * 10 + ' μ.' : d.toFixed(1).replace('.', ',') + ' χλμ', walk: mode === 'walk' ? Math.max(1, Math.ceil(d * 1000 / 80)) + '′ με τα πόδια' : Math.max(3, Math.ceil(d * 2.4 + 2)) + '′ με αμάξι' };
+  const m = modeFor(d), t = tmin(d, m);
+  return { d, m, t, text: d < 1 ? Math.round(d * 100) * 10 + ' μ.' : d.toFixed(1).replace('.', ',') + ' χλμ', walk: dur(t) + (m === 'walk' ? ' με τα πόδια' : ' με αμάξι') };
 }
+// Πόδια ή αμάξι: αν δεν διάλεξε ο χρήστης, με τα πόδια ως 2 χλμ και με αμάξι πιο μακριά
+let modePref = null;
+try { const m = localStorage.getItem('travel'); if (m === 'walk' || m === 'car') modePref = m; } catch (e) {}
+const modeFor = d => modePref || (d > 2 ? 'car' : 'walk');
+const tmin = (d, m) => m === 'walk' ? Math.max(1, Math.ceil(d * 1000 / 80)) : Math.max(3, Math.ceil(d * 2.4 + 2));
 // «Θα το προλάβω;» — πόσο θες να φτάσεις και αν θα είναι ακόμα ανοιχτό
-let mode = 'walk';
-try { if (localStorage.getItem('mode') === 'car') mode = 'car'; } catch (e) {}
-function travelMin(p) { const d = dist(p); if (!d) return null; return mode === 'walk' ? Math.max(1, Math.ceil(d.d * 1000 / 80)) : Math.max(3, Math.ceil(d.d * 2.4 + 2)); }
+function travelMin(p) { const d = dist(p); return d ? d.t : null; }
 function reach(p, st) {
   if (!state.me || !st || st.k !== 'open' || st.left == null) return null;
   const t = travelMin(p); if (t == null) return null;
@@ -309,15 +320,15 @@ function card(p, st, extra) {
   const d = dist(p);
   const el = document.createElement('article');
   el.className = 'item' + (p === state.sel ? ' on' : '');
-  el.dataset.id = p.id;
+  el.dataset.id = p.id; el.dataset.k = st.k;
   const ic = st.k === 'open' ? '' : st.k === 'later' ? ' later' : ' off';
   el.innerHTML = `<button class="row" aria-expanded="${p === state.sel}">
       <span class="ic${ic}">${CROSS(15)}</span>
-      <span class="mid"><span class="name"></span><span class="st" style="color:${st.color}"></span><span class="reach" hidden></span><span class="kind"></span></span>
+      <span class="mid"><span class="name"></span><span class="l2"><span class="st" style="color:${st.color}"></span><span class="kind"></span></span><span class="reach" hidden></span></span>
       <span class="dist"><b>${d ? d.text : ''}</b><span>${d ? d.walk : ''}</span></span>
     </button>
     ${extra || ''}
-    <div class="more"><p class="addr"></p>
+    <div class="more"><p class="kfull"></p><p class="addr"></p>
       <div class="btns">
         <a class="call" href="tel:+30${p.phone}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.8 2z"/></svg>Κλήση</a>
         <a class="dir" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${p.lat != null ? p.lat + ',' + p.lng : encodeURIComponent(p.address + ', ' + p.zip + ' ' + (p.town || ''))}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 14 20 9 15 4"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg>Οδηγίες</a>
@@ -326,12 +337,12 @@ function card(p, st, extra) {
     </div>`;
   el.querySelector('.name').textContent = p.name;
   el.querySelector('.st').textContent = st.text;
+  // Προλαβαίνεις: πράσινος ο χρόνος δεξιά. Δεν προλαβαίνεις: μία γραμμή προειδοποίηση.
   const r = reach(p, st), re = el.querySelector('.reach');
-  if (r) {
-    re.hidden = false; re.className = 'reach ' + (r.ok ? 'ok' : 'no');
-    re.textContent = r.ok ? `✓ Προλαβαίνεις · φτάνεις ${r.arrive}, σε ${r.t}′` : `✕ Δεν προλαβαίνεις · φτάνεις σε ${r.t}′, κλείνει σε ${r.left}′`;
-  }
-  el.querySelector('.kind').textContent = p.reg ? 'Κανονικό ωράριο (το συνηθισμένο, όχι επιβεβαιωμένο)' : kindOf(st.slot) + (st.slot ? ' · ' + slotLabel(st.slot) : '');
+  if (r && r.ok) { const t = el.querySelector('.dist span'); t.classList.add('ok'); t.textContent = '✓ ' + t.textContent; }
+  if (r && !r.ok) { re.hidden = false; re.className = 'reach no'; re.textContent = `✕ Δεν προλαβαίνεις · κλείνει σε ${r.left}′`; }
+  el.querySelector('.kind').textContent = ' · ' + (p.reg ? 'Κανονικό ωράριο' : st.slot && st.slot.type === 'extended' ? 'Διευρυμένο' : 'Εφημερία');
+  el.querySelector('.kfull').textContent = p.reg ? 'Κανονικό ωράριο (το συνηθισμένο, όχι επιβεβαιωμένο)' : kindOf(st.slot) + (st.slot ? ' · ' + slotLabel(st.slot) : '');
   el.querySelector('.addr').textContent = [p.address, p.area && p.area !== p.town ? p.area : '', (p.zip ? p.zip + ' ' : '') + (p.town || '')].filter(Boolean).join(', ') + (p.ap ? ' · θέση στον χάρτη κατά προσέγγιση' : '');
   el.querySelector('.phone').textContent = p.phone ? 'Τηλ. ' + p.phone.replace(/^(\d{4})(\d+)/, '$1 $2') : 'Δεν υπάρχει τηλέφωνο';
   if (!p.phone) el.querySelector('.call').remove();
@@ -399,11 +410,16 @@ function renderList0() {
   const data = state.data; if (!data) return;
   const n = nowStr(), today = n.slice(0, 10), tm = addDays(today, 1);
   const list = $('list'); list.innerHTML = '';
+  // «Αύριο» φαίνεται μόνο όταν έχει βγει πρόγραμμα για αύριο
+  const tk = state.ver + '|' + tm;
+  if (renderList0.tk !== tk) { renderList0.tk = tk; renderList0.hasTm = data.pharmacies.some(p => p.slots.some(s => s.from.slice(0, 10) === tm)); }
+  const tmBtn = document.querySelector('.tabs [data-view="tomorrow"]');
+  tmBtn.hidden = !renderList0.hasTm;
+  if (!renderList0.hasTm && state.view === 'tomorrow') { state.view = 'now'; document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-selected', x.dataset.view === 'now')); }
   const all = data.pharmacies.filter(inView);
   const ph = nearby(all);
-  $('live').hidden = state.view !== 'now';
   $('mode').hidden = !state.me || state.view !== 'now';
-  document.querySelectorAll('#mode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === mode));
+  document.querySelectorAll('#mode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === modePref));
   const where = placeName();
   paintMarkers(all);
   $('upd').textContent = data.updated ? data.updated.slice(8, 10) + '/' + data.updated.slice(5, 7) + ' ' + hhmm(data.updated) : '–';
@@ -422,8 +438,8 @@ function renderList0() {
     $('big').textContent = (open.length === 1 ? '1 ανοιχτό τώρα' : open.length + ' ανοιχτά τώρα');
     const near = open[0], d = near && dist(near), nr = near && reach(near, status(near));
     $('small').textContent = !open.length ? (later[0] ? 'Το επόμενο εδώ ανοίγει ' + hhmm(status(later[0]).slot.from) : 'Κανένα σε αυτό το σημείο του χάρτη')
-      : nr ? (nr.ok ? `Προλαβαίνεις: ${short(near.name)} · φτάνεις σε ${nr.t}′` : 'Κανένα ανοιχτό εδώ δεν προλαβαίνεις · δες «Ανοίγουν αργότερα»')
-      : d ? 'Πιο κοντινό: ' + short(near.name) + ' · ' + d.text : (where ? 'Στην περιοχή: ' + where + ' · πάτα το βελάκι για να δεις αν προλαβαίνεις' : 'Πάτα το βελάκι για να δεις αν προλαβαίνεις');
+      : nr ? (nr.ok ? `Πιο κοντινό: ${short(near.name)} · ${nr.t}′` : 'Δεν προλαβαίνεις κανένα ανοιχτό · δες «Ανοίγουν αργότερα»')
+      : d ? 'Πιο κοντινό: ' + short(near.name) + ' · ' + d.text : (where ? where + ' · πάτα το βελάκι για απόσταση' : 'Πάτα το βελάκι για απόσταση και χρόνο');
     open.slice(0, MAX_ITEMS).forEach(p => list.appendChild(card(p, status(p))));
     const regNear = nearby(state.reg) || [];
     if (regStatus().k === 'open' && regNear.length) {
@@ -436,6 +452,8 @@ function renderList0() {
       const g = document.createElement('p'); g.className = 'group'; g.textContent = 'Ανοίγουν αργότερα'; list.appendChild(g);
       later.slice(0, 12).forEach(p => list.appendChild(card(p, status(p))));
     }
+    const first = list.querySelector('.item');
+    if (first && first.dataset.k === 'open') first.classList.add('quick');
     if (!open.length && !later.length && !(regStatus().k === 'open' && (nearby(state.reg) || []).length)) list.innerHTML = '<div class="empty"><b>Δεν βρέθηκαν φαρμακεία εδώ</b>Μίκρυνε λίγο τον χάρτη ή ψάξε άλλη πόλη.</div>';
   } else {
     const day = state.view === 'today' ? today : tm;
@@ -585,7 +603,7 @@ function fitAll() {
   const me = state.me ? [[state.me[1], state.me[0]]] : [];
   if (!cand.length && !me.length) return;
   const wide = innerWidth >= 860;
-  const padding = { top: 140, bottom: wide ? 60 : sheetH() + 30, left: wide ? 440 : 40, right: 70 };
+  const padding = { top: 140, bottom: wide ? 60 : sheetH() + 60, left: wide ? 440 : 40, right: 70 }; // +60: να μη κρύβει το υπόμνημα κουκίδα
   const camFor = pts => { const b = pts.reduce((b, c) => b.extend(c), new maplibregl.LngLatBounds(pts[0], pts[0])); return map.cameraForBounds(b, { padding, maxZoom: 15.5 }); };
   // Τη νύχτα τα ανοιχτά είναι μακριά μεταξύ τους: πετάμε τα πιο μακρινά ώσπου ο χάρτης να μη χρειάζεται τόσο μικρό ζουμ
   let cam = camFor([...cand, ...me]);
@@ -675,7 +693,12 @@ document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
   $('scroll').scrollTop = 0; render();
 });
 $('locate').onclick = () => locate(true);
-document.querySelectorAll('#mode button').forEach(b => b.onclick = () => { mode = b.dataset.m; try { localStorage.setItem('mode', mode); } catch (e) {} render(); });
+// πάτημα: διαλέγεις πόδια ή αμάξι· ξανά πάτημα στο ίδιο: πάλι αυτόματα
+document.querySelectorAll('#mode button').forEach(b => b.onclick = () => {
+  modePref = modePref === b.dataset.m ? null : b.dataset.m;
+  try { modePref ? localStorage.setItem('travel', modePref) : localStorage.removeItem('travel'); } catch (e) {}
+  render();
+});
 $('fit').onclick = fitAll;
 $('sat').setAttribute('aria-pressed', satOn);
 $('sat').onclick = () => {
@@ -687,7 +710,7 @@ $('sat').onclick = () => {
 (() => {
   const sh = $('sheet'), zones = [$('handle'), document.querySelector('#sheet .head')];
   let y0 = 0, h0 = 0, dragging = false, moved = false, lastY = 0, lastT = 0, vel = 0;
-  const snaps = () => [Math.min(175, innerHeight * .3), Math.max(300, innerHeight * .46), innerHeight * .82];
+  const snaps = () => [Math.min(175, innerHeight * .3), Math.max(300, innerHeight * .46), Math.min(innerHeight * .82, innerHeight - 200)];
   const setState = s => { sh.classList.toggle('low', s === 0); sh.classList.toggle('tall', s === 2); };
   const cur = () => sh.classList.contains('tall') ? 2 : sh.classList.contains('low') ? 0 : 1;
   const down = e => {
@@ -702,7 +725,7 @@ $('sat').onclick = () => {
     if (!moved && Math.abs(dy) < 6) return;
     if (!moved) { moved = true; sh.style.transition = 'none'; sh.style.minHeight = '0'; }
     const t = performance.now(); vel = (e.clientY - lastY) / Math.max(1, t - lastT); lastY = e.clientY; lastT = t;
-    sh.style.height = Math.max(120, Math.min(innerHeight * .9, h0 - dy)) + 'px';
+    sh.style.height = Math.max(120, Math.min(innerHeight - 190, h0 - dy)) + 'px';
     e.preventDefault();
   };
   const up = () => {
