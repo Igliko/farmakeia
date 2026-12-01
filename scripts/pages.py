@@ -10,6 +10,7 @@ if '@' not in MAIL:
     raise SystemExit(0)
 P = "M6.5 1h5v5.5H17v5h-5.5V17h-5v-5.5H1v-5h5.5z"
 TOKEN = "8d05bf1d312e4c21b231c05e9d08e3b6"  # Cloudflare Web Analytics (δημόσιο)
+ADS = "ca-pub-9034108335136717"  # Google AdSense (δημόσιο)
 
 
 def page(fn, title, desc, body):
@@ -23,6 +24,7 @@ def page(fn, title, desc, body):
 <meta name="theme-color" content="#0B0C0E">
 <link rel="canonical" href="https://anoixtafarmakeia.gr/{fn}">
 <link rel="icon" href="icons/icon-192.png">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={ADS}" crossorigin="anonymous"></script>
 <link rel="stylesheet" href="pages.css">
 </head>
 <body>
