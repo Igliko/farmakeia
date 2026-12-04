@@ -1,25 +1,7 @@
 {
- "updated": "2026-12-04T00:09",
+ "updated": "2026-12-04T02:01",
  "source": "https://www.vrisko.gr/efimeries-farmakeion/patra/",
  "pharmacies": [
-  {
-   "id": "2bdb6j_a5aac4e6h57b537c55e5j516a",
-   "name": "Παπαθανασόπουλος Στέφανος Γ.",
-   "address": "Μαιζώνος 52 & Αγίου Νικολάου",
-   "area": "Πάτρα",
-   "zip": "26221",
-   "phone": "2610273429",
-   "mapUrl": "https://www.vrisko.gr/details/map/2bdb6j_a5aac4e6h57b537c55e5j516a",
-   "slots": [
-    {
-     "from": "2026-12-03T21:00",
-     "to": "2026-12-04T02:00",
-     "type": "duty"
-    }
-   ],
-   "lat": 38.247707,
-   "lng": 21.736296
-  },
   {
    "id": "3e13237i4k7ca152a4537b7_6d041g32",
    "name": "Φετινίδου Χρυσάνθη Α.",
