@@ -1,25 +1,7 @@
 {
- "updated": "2026-12-04T02:01",
+ "updated": "2026-12-04T08:34",
  "source": "https://www.vrisko.gr/efimeries-farmakeion/patra/",
  "pharmacies": [
-  {
-   "id": "3e13237i4k7ca152a4537b7_6d041g32",
-   "name": "Φετινίδου Χρυσάνθη Α.",
-   "address": "Υψηλάντη Αλεξάνδου 213, Πλησίον Ιερού Ναού Παντάνασσας",
-   "area": "Πάτρα",
-   "zip": "26225",
-   "phone": "2610270411",
-   "mapUrl": "https://www.vrisko.gr/details/map/3e13237i4k7ca152a4537b7_6d041g32",
-   "slots": [
-    {
-     "from": "2026-12-03T21:00",
-     "to": "2026-12-04T08:30",
-     "type": "duty"
-    }
-   ],
-   "lat": 38.243001,
-   "lng": 21.734582
-  },
   {
    "id": "a_cb_1660b14c3deaebb4h6ad7_f73be",
    "name": "ΝΙΚΟΛΑΟΣ ΠΑΠΑΝΙΚΟΛΑΟΥ ΚΑΙ ΣΙΑ ΟΕ",
