@@ -1,25 +1,7 @@
 {
- "updated": "2026-12-05T02:06",
+ "updated": "2026-12-05T08:14",
  "source": "https://www.vrisko.gr/efimeries-farmakeion/patra/",
  "pharmacies": [
-  {
-   "id": "0i6jdbc20k5j0ccb1_a1567k1g43bj_i",
-   "name": "Κανελλοπούλου Ειρήνη - Δήμητρα",
-   "address": "Ρήγα Φεραίου 24",
-   "area": "Πάτρα",
-   "zip": "26223",
-   "phone": "2610225382",
-   "mapUrl": "https://www.vrisko.gr/details/map/0i6jdbc20k5j0ccb1_a1567k1g43bj_i",
-   "slots": [
-    {
-     "from": "2026-12-04T21:00",
-     "to": "2026-12-05T08:00",
-     "type": "duty"
-    }
-   ],
-   "lat": 38.250525,
-   "lng": 21.738408
-  },
   {
    "id": "01c1bbb22c23aedg23_206dca34h_e65",
    "name": "Θανοπούλου Αθηνά Η.",
