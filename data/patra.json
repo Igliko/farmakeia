@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-05T15:07",
+ "updated": "2026-12-05T17:13",
  "source": "https://www.vrisko.gr/efimeries-farmakeion/patra/",
  "pharmacies": [
   {
@@ -222,24 +222,6 @@
    ],
    "lat": 38.259481,
    "lng": 21.738681
-  },
-  {
-   "id": "5f55ae_66a7c_41b3c6c626dc_2h3621",
-   "name": "Καρακάση Δήμητρα Α.",
-   "address": "Γούναρη Δημητρίου 35 & Κανακάρη 184",
-   "area": "Πάτρα",
-   "zip": "",
-   "phone": "2610226863",
-   "mapUrl": "https://www.vrisko.gr/details/map/5f55ae_66a7c_41b3c6c626dc_2h3621",
-   "slots": [
-    {
-     "from": "2026-12-05T09:00",
-     "to": "2026-12-05T17:00",
-     "type": "extended"
-    }
-   ],
-   "lat": 38.243488,
-   "lng": 21.733375
   },
   {
    "id": "266b4g50d3413fb14f335i5d2g6_dfb3",
