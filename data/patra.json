@@ -1,25 +1,7 @@
 {
- "updated": "2026-12-06T02:05",
+ "updated": "2026-12-06T08:11",
  "source": "https://www.vrisko.gr/efimeries-farmakeion/patra/",
  "pharmacies": [
-  {
-   "id": "2e0g05bb4g423e4kcjc6d4daa_53473_",
-   "name": "ΧΡΗΣΤΟΣ ΘΕΟΦΙΛΑΤΟΣ ΘΕΟΔΩΡΟΣ ΜΠΟΜΠΑΣ ΟΕ",
-   "address": "Βορείου Ηπείρου 119 & Ναυαρίνου",
-   "area": "Πάτρα",
-   "zip": "26333",
-   "phone": "2610336960",
-   "mapUrl": "https://www.vrisko.gr/details/map/2e0g05bb4g423e4kcjc6d4daa_53473_",
-   "slots": [
-    {
-     "from": "2026-12-05T21:00",
-     "to": "2026-12-06T08:00",
-     "type": "duty"
-    }
-   ],
-   "lat": 38.233281,
-   "lng": 21.728844
-  },
   {
    "id": "4j64216g2f2j116g0bda4j6f06607k11",
    "name": "Μουστάκη Διονυσία Κ.",
