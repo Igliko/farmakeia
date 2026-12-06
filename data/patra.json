@@ -1,25 +1,7 @@
 {
- "updated": "2026-12-06T00:01",
+ "updated": "2026-12-06T02:05",
  "source": "https://www.vrisko.gr/efimeries-farmakeion/patra/",
  "pharmacies": [
-  {
-   "id": "0f5ab_ck_6_a03bh_d0ba4c75acb0c2k",
-   "name": "ΣΥΣΤΕΓΑΣΜΕΝΑ ΦΑΡΜΑΚΕΙΑ ΠΡΑΠΑΣ ΧΡΗΣΤΟΣ ΚΑΙ ΠΡΑΠΑ ΙΩΑΝΝΑ ΟΕ",
-   "address": "Γούναρη Δημητρίου 189 & Βότσαρη",
-   "area": "Πάτρα",
-   "zip": "26331",
-   "phone": "2610273271",
-   "mapUrl": "https://www.vrisko.gr/details/map/0f5ab_ck_6_a03bh_d0ba4c75acb0c2k",
-   "slots": [
-    {
-     "from": "2026-12-05T21:00",
-     "to": "2026-12-06T02:00",
-     "type": "duty"
-    }
-   ],
-   "lat": 38.239812,
-   "lng": 21.741811
-  },
   {
    "id": "2e0g05bb4g423e4kcjc6d4daa_53473_",
    "name": "ΧΡΗΣΤΟΣ ΘΕΟΦΙΛΑΤΟΣ ΘΕΟΔΩΡΟΣ ΜΠΟΜΠΑΣ ΟΕ",
