@@ -1,14 +1,12 @@
 <!doctype html>
-<html lang="el" data-d="light">
+<html lang="el" data-d="dark">
 <head>
 <meta charset="utf-8">
 <base href="/">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Χάρτης ανοιχτών φαρμακείων | Ανοιχτά Φαρμακεία</title>
 <meta name="description" content="Ποια φαρμακεία είναι ανοιχτά τώρα σε όλη την Ελλάδα: εφημερεύοντα και διευρυμένου ωραρίου, σε χάρτη.">
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="#FFFFFF">
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0E1513">
-<script>/* μέρα ή νύχτα: ακολουθεί τη ρύθμιση του κινητού */try{if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.d='dark'}catch(e){}</script>
+<meta name="theme-color" content="#0E1513">
 <link rel="preload" href="/fonts/commissioner-greek.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="canonical" href="https://anoixtafarmakeia.gr/xartis/">
 <!-- Google Analytics (μετά τη συγκατάθεση) -->
@@ -78,6 +76,9 @@ h1{margin:0;font:700 19px/1.1 var(--display);letter-spacing:.2px}
 .results button:hover,.results button:focus-visible{background:var(--soft)}
 .results b{font:600 15px/1.2 var(--body)}
 .results span{font:500 12.5px/1.2 var(--body);color:var(--muted)}
+.results .addr-h{display:block;padding:8px 14px 4px;font:600 11.5px/1 var(--body);color:var(--muted);text-transform:uppercase;letter-spacing:.04em;border-top:1px solid var(--line)}
+.results b{overflow:hidden;text-overflow:ellipsis}
+.pin{width:14px;height:14px;border-radius:50%;background:#F59E0B;border:3px solid #fff;box-shadow:0 0 0 10px rgba(245,158,11,.18)}
 .nores{margin:0;padding:12px 14px;font:500 14px/1.3 var(--body);color:var(--muted)}
 .tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;padding:4px;background:var(--soft);border-radius:12px}
 .tabs button{height:36px;border:0;border-radius:9px;background:transparent;color:var(--muted);font:600 14.5px/1 var(--body);cursor:pointer}
@@ -188,6 +189,7 @@ html[data-d] .logo path{fill:var(--cross)}
 html[data-d] .big{font:720 23px/1.15 var(--body);letter-spacing:-.02em}
 html[data-d] .name{font:620 15.5px/1.3 var(--body)}
 html[data-d] .st{font:600 13.5px/1.3 var(--body);font-variant-numeric:tabular-nums}
+.st.soon{display:inline-block;color:#FBBF24!important;background:rgba(245,158,11,.16);border:1px solid rgba(245,158,11,.35);padding:2px 8px;border-radius:99px;font-weight:700}
 html[data-d] .dist b{font:650 15px/1 var(--body);font-variant-numeric:tabular-nums}
 html[data-d] .search{background:var(--soft);border:1px solid var(--line);border-radius:10px;height:42px}
 html[data-d] .item.hov,html[data-d] .item:hover{background:color-mix(in srgb,var(--soft) 45%,transparent)}
@@ -260,7 +262,7 @@ html[data-d] .btns .share{width:44px;height:42px;border-radius:9px;border:1px so
   <div class="head">
     <form class="search" id="search" role="search">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-      <input id="q" type="search" placeholder="Ψάξε πόλη, π.χ. Αίγιο" autocomplete="off" aria-label="Ψάξε πόλη">
+      <input id="q" type="search" placeholder="Ψάξε πόλη ή διεύθυνση" autocomplete="off" aria-label="Ψάξε πόλη ή διεύθυνση">
       <div class="results" id="results" hidden></div>
     </form>
     <div class="tabs" role="tablist" aria-label="Πότε">
@@ -373,8 +375,9 @@ function regStatus0() {
 // ---- απόσταση ----
 function km(a, b) { const R = 6371, t = x => x * Math.PI / 180, dl = t(b[0] - a[0]), dn = t(b[1] - a[1]); const h = Math.sin(dl / 2) ** 2 + Math.cos(t(a[0])) * Math.cos(t(b[0])) * Math.sin(dn / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); }
 function dist(p) {
-  if (!state.me || p.lat == null) return null;
-  const d = km(state.me, [p.lat, p.lng]) * 1.3; // περίπου, με τους δρόμους
+  const o = state.me || state.pin; // η θέση σου, αλλιώς η διεύθυνση που έψαξες
+  if (!o || p.lat == null) return null;
+  const d = km(o, [p.lat, p.lng]) * 1.3; // περίπου, με τους δρόμους
   const m = modeFor(d), t = tmin(d, m);
   return { d, m, t, text: d < 1 ? Math.round(d * 100) * 10 + ' μ.' : d.toFixed(1).replace('.', ',') + ' χλμ', walk: dur(t) + (m === 'walk' ? ' με τα πόδια' : ' με αμάξι') };
 }
@@ -417,6 +420,7 @@ function card(p, st, extra) {
     </div>`;
   el.querySelector('.name').textContent = p.name;
   el.querySelector('.st').textContent = st.text;
+  if (st.k === 'open' && st.left <= 60) el.querySelector('.st').classList.add('soon');
   // Προλαβαίνεις: πράσινος ο χρόνος δεξιά. Δεν προλαβαίνεις: μία γραμμή προειδοποίηση.
   const r = reach(p, st), re = el.querySelector('.reach');
   if (r && r.ok) { const t = el.querySelector('.dist span'); t.classList.add('ok'); t.textContent = '✓ ' + t.textContent; }
@@ -474,7 +478,7 @@ function inView(p) {
 function inToday(s, n) { return s.from.slice(0, 10) === n.slice(0, 10) || (s.from <= n && n < s.to); }
 
 // Σημείο αναφοράς για τις αποστάσεις: η θέση μου, αλλιώς το κέντρο του χάρτη
-function ref() { if (state.me) return state.me; const c = map.getCenter(); return [c.lat, c.lng]; }
+function ref() { if (state.me) return state.me; if (state.pin) return state.pin; const c = map.getCenter(); return [c.lat, c.lng]; }
 let _ref = null;
 function sortKey(p) { if (p.lat == null) return 1e9; const r = _ref || ref(); return km(r, [p.lat, p.lng]); }
 
@@ -909,21 +913,48 @@ function clock() {
 
 // ---- αναζήτηση πόλης ----
 const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/ς/g, 'σ');
+let addrSeq = 0, addrT = null, pinMarker = null;
+function townButton(n, sub, onclick) {
+  const b = document.createElement('button'); b.type = 'button';
+  b.innerHTML = '<b></b><span></span>';
+  b.querySelector('b').textContent = n; b.querySelector('span').textContent = sub;
+  b.onclick = () => { $('q').value = ''; $('results').hidden = true; $('q').blur(); state.sel = null; onclick(); };
+  return b;
+}
 function searchTowns() {
-  const q = norm($('q').value.trim()), box = $('results');
-  box.innerHTML = '';
+  const raw = $('q').value.trim(), q = norm(raw), box = $('results');
+  box.innerHTML = ''; clearTimeout(addrT); const seq = ++addrSeq;
   if (!q) { box.hidden = true; return; }
-  const hits = state.towns.filter(t => norm(t.n).includes(q)).sort((a, b) => norm(a.n).indexOf(q) - norm(b.n).indexOf(q)).slice(0, 8);
-  if (!hits.length) { box.innerHTML = '<p class="nores">Δεν βρέθηκε πόλη με αυτό το όνομα</p>'; box.hidden = false; return; }
-  for (const t of hits) {
-    const b = document.createElement('button'); b.type = 'button';
-    b.innerHTML = '<b></b><span></span>';
-    b.querySelector('b').textContent = t.n;
-    b.querySelector('span').textContent = t.p.charAt(0) + t.p.slice(1).toLowerCase().replace(/ς$/, 'ς');
-    b.onclick = () => { $('q').value = ''; box.hidden = true; $('q').blur(); state.sel = null; map.jumpTo({ center: [t.c[1], t.c[0]], zoom: 13 }); fitAllNear(t.c); };
-    box.appendChild(b);
-  }
+  const hits = state.towns.filter(t => norm(t.n).includes(q)).sort((a, b) => norm(a.n).indexOf(q) - norm(b.n).indexOf(q)).slice(0, 6);
+  for (const t of hits) box.appendChild(townButton(t.n, t.p.charAt(0) + t.p.slice(1).toLowerCase(), () => { if (pinMarker) { pinMarker.remove(); pinMarker = null; } state.pin = null; map.jumpTo({ center: [t.c[1], t.c[0]], zoom: 13 }); fitAllNear(t.c); }));
+  const wait = document.createElement('p'); wait.className = 'nores';
+  wait.textContent = raw.length >= 4 ? 'Ψάχνω και διευθύνσεις…' : hits.length ? '' : 'Γράψε λίγο ακόμα, π.χ. «Κορίνθου 20 Πάτρα»';
+  if (wait.textContent) box.appendChild(wait);
   box.hidden = false;
+  if (raw.length < 4) return;
+  // Διευθύνσεις και περιοχές από το OpenStreetMap (Photon), μόνο μέσα στην Ελλάδα
+  addrT = setTimeout(() => {
+    fetch('https://photon.komoot.io/api/?limit=6&bbox=19.3,34.7,29.7,41.8&q=' + encodeURIComponent(raw)).then(r => r.json()).then(d => {
+      if (seq !== addrSeq) return;
+      wait.remove();
+      const seen = new Set(), fs = (d.features || []).filter(f => (f.properties.countrycode || 'GR') === 'GR');
+      const rows = [];
+      for (const f of fs) {
+        const P = f.properties, street = P.street ? P.street + (P.housenumber ? ' ' + P.housenumber : '') : '';
+        const title = P.name && P.name !== P.street ? P.name + (street ? ', ' + street : '') : street || P.name;
+        const sub = [P.district || P.locality, P.city || P.county, P.postcode].filter(Boolean).join(', ');
+        const k = title + '|' + sub; if (!title || seen.has(k)) continue; seen.add(k);
+        rows.push(townButton(title, sub, () => goAddr([f.geometry.coordinates[1], f.geometry.coordinates[0]])));
+      }
+      if (rows.length) { const h = document.createElement('span'); h.className = 'addr-h'; h.textContent = 'Διευθύνσεις'; box.appendChild(h); rows.forEach(r => box.appendChild(r)); }
+      else if (!hits.length) { const p = document.createElement('p'); p.className = 'nores'; p.textContent = 'Δεν βρέθηκε. Δοκίμασε οδό και πόλη, π.χ. «Κορίνθου 20 Πάτρα»'; box.appendChild(p); }
+    }).catch(() => { if (seq !== addrSeq) return; wait.textContent = hits.length ? '' : 'Δεν βρέθηκε πόλη με αυτό το όνομα'; if (!wait.textContent) wait.remove(); });
+  }, 350);
+}
+// Πήγαινε σε διεύθυνση: πορτοκαλί καρφίτσα εκεί και τα πιο κοντινά ανοιχτά φαρμακεία γύρω της
+function goAddr(c) {
+  if (hasMap) { if (!pinMarker) { const d = document.createElement('div'); d.className = 'pin'; pinMarker = new maplibregl.Marker({ element: d }); } pinMarker.setLngLat([c[1], c[0]]).addTo(map); }
+  state.pin = c; fitAllNear(c);
 }
 function fitAllNear(c) { const keep = state.me; state.me = null; map.jumpTo({ center: [c[1], c[0]], zoom: 13 }); fitAll(); state.me = keep; render(); }
 $('q').addEventListener('input', searchTowns);
@@ -951,7 +982,6 @@ $('sat').onclick = () => {
   setStyleKey(satOn ? 'doryforos' : baseKey());
 };
 // Αν το κινητό αλλάξει από μέρα σε νύχτα (ή ανάποδα) με τη σελίδα ανοιχτή
-try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => { document.documentElement.dataset.d = e.matches ? 'dark' : 'light'; if (!satOn) setStyleKey(baseKey()); }); } catch (e) {}
 // Σύρσιμο της λίστας πάνω/κάτω με το δάχτυλο (κινητό): 3 θέσεις — χαμηλά, μέση, ψηλά
 (() => {
   const sh = $('sheet'), zones = [$('handle'), document.querySelector('#sheet .head')];

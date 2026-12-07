@@ -20,9 +20,9 @@
   /* παλιά ονόματα, για όσες σελίδες τα χρησιμοποιούν ακόμα */
   --bg:var(--paper);--card:var(--wash);--fg:var(--ink);--muted:var(--ink2);--line:var(--rule);
   --font:"Commissioner",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
-  color-scheme:light;
+  color-scheme:dark;
 }
-@media (prefers-color-scheme:dark){:root{
+@media all{/* πάντα σκούρο */:root{
   --paper:#0E1513;--wash:#16201C;--ink:#E7EFEB;--ink2:#9DB0A7;--rule:#26332D;
   --cross:#2FCB7A;--green:#3CCB83;--green-ink:#06140D;--blue:#7DB3EC;--red:#FF8A7A;--amber:#F2B54A;--tint:#163024;
   color-scheme:dark;
@@ -81,7 +81,7 @@ li{margin:5px 0}
 .ph .t b{color:var(--ink);font-weight:650;line-height:1.35;min-width:0;overflow-wrap:anywhere}
 .st{flex:none;font-size:15px;font-weight:650;line-height:1.3;padding:0;border-radius:0;background:none;color:var(--ink2);white-space:nowrap;font-variant-numeric:tabular-nums}
 .st.open{background:none;color:var(--green)}
-.st.soon{color:var(--amber)}
+.st.soon{color:var(--amber);background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.35);padding:1px 7px;border-radius:99px;font-weight:700}
 .ph .a{color:var(--ink);font-size:16px;margin-top:2px}
 .ph .m{color:var(--ink2);font-size:15px;margin-top:4px}
 .ph .m a{white-space:nowrap}

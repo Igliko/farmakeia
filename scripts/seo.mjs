@@ -154,8 +154,7 @@ const head = ({ title, desc, path, jsonld, jsonld2, noindex, lang = 'el', alt })
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="#FFFFFF">
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0E1513">
+<meta name="theme-color" content="#0E1513">
 <link rel="preload" href="/fonts/commissioner-${lang === 'en' ? 'latin' : 'greek'}.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="canonical" href="${SITE}${path}">${noindex ? '\n<meta name="robots" content="noindex,follow">' : ''}${alt ? `\n<link rel="alternate" hreflang="el" href="${SITE}${alt.el}">\n<link rel="alternate" hreflang="en" href="${SITE}${alt.en}">\n<link rel="alternate" hreflang="x-default" href="${SITE}${alt.el}">` : ''}
 <meta property="og:type" content="website">
