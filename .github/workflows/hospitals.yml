@@ -1,0 +1,38 @@
+name: Εφημερεύοντα νοσοκομεία (χειροκίνητα)
+
+# Κανονικά τα νοσοκομεία ενημερώνονται μέσα από το loop.yml κάθε ~3 ώρες.
+# Αυτό εδώ τα φέρνει αμέσως (π.χ. μετά από αλλαγή στο scripts/hospitals.mjs) και ξαναφτιάχνει τις σελίδες.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["scripts/hospitals.mjs", ".github/workflows/hospitals.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: hospitals
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - name: Νοσοκομεία
+        env:
+          FORCE: "1"
+        run: node scripts/hospitals.mjs
+      - name: Σελίδες
+        run: node scripts/seo.mjs
+      - name: Αποθήκευσε
+        run: |
+          git config user.name "farmakeia-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A data/hospitals.json efimeries odigoi nosokomeia sitemap.xml
+          if git diff --cached --quiet; then echo "Καμία αλλαγή."; exit 0; fi
+          git commit -q -m "Νοσοκομεία: ενημέρωση"
+          for i in 1 2 3 4 5; do git pull -q --rebase -X theirs origin main && git push -q && exit 0; sleep 7; done
+          exit 1
