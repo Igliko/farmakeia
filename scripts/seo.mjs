@@ -119,7 +119,7 @@ const top = (mapHref) => `<header><div class="bar">
   <a class="home" href="/"><i><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="${P}" stroke="#4ADE80" stroke-width="1.35"/><path d="${P}" stroke="#E6FFEF" stroke-width=".45"/></svg></i>Ανοιχτά Φαρμακεία</a>
   <a class="map" href="${mapHref}">Χάρτης</a>
 </div></header>`;
-const foot = `<footer><a href="/">Αρχική</a><a href="/xartis/">Χάρτης</a><a href="/efimeries/">Εφημερίες ανά περιοχή</a><a href="/odigoi/">Οδηγοί</a><a href="/about.html">Σχετικά &amp; επικοινωνία</a><a href="/privacy.html">Πολιτική απορρήτου</a><span>© 2026 anoixtafarmakeia.gr</span></footer>
+const foot = `<footer><a href="/">Αρχική</a><a href="/xartis/">Χάρτης</a><a href="/efimeries/">Εφημερίες ανά περιοχή</a><a href="/nosokomeia/">Νοσοκομεία</a><a href="/odigoi/">Οδηγοί</a><a href="/about.html">Σχετικά &amp; επικοινωνία</a><a href="/privacy.html">Πολιτική απορρήτου</a><span>© 2026 anoixtafarmakeia.gr</span></footer>
 <!-- Cloudflare Web Analytics: πόσοι μπαίνουν (χωρίς cookies) --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "${CF}"}'></script><!-- End Cloudflare Web Analytics -->`;
 const crumbs = (items) => ({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: items.map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE + path })) });
 const mapLink = (a) => a.c ? `/xartis/?c=${a.c[0].toFixed(4)},${a.c[1].toFixed(4)}` : '/xartis/';
@@ -150,6 +150,7 @@ ${top(mapLink(a))}
 <noscript><p>Για να δεις τις σημερινές εφημερίες άνοιξε τον <a href="${mapLink(a)}">χάρτη</a>.</p></noscript>
 </section>
 
+${['athina', 'thessaloniki', 'patra', 'irakleio', 'larisa', 'ioannina'].includes(a.slug) ? `<p class="box">Χρειάζεσαι γιατρό; Δες τα <a href="/nosokomeia/${a.slug}/">εφημερεύοντα νοσοκομεία ${esc(a.name)} σήμερα</a>. Σε επείγον: <b>166</b>.</p>` : ''}
 <h2>Πώς λειτουργούν οι εφημερίες εδώ</h2>
 <p>Το πρόγραμμα των εφημεριών για την περιοχή ${esc(a.name)} το ορίζει ο τοπικός Φαρμακευτικός Σύλλογος. Κάθε μέρα μερικά φαρμακεία μένουν ανοιχτά και μετά το κανονικό ωράριο (εφημερία), και κάποια από αυτά όλη τη νύχτα (διανυκτερεύοντα), ενώ κάποια άλλα έχουν <b>διευρυμένο ωράριο</b>, δηλαδή ανοιχτά συνεχόμενα από το πρωί ως το βράδυ. Η λίστα πιο πάνω ενημερώνεται αυτόματα πολλές φορές την ημέρα. Επειδή το πρόγραμμα αλλάζει καμιά φορά τελευταία στιγμή, καλό είναι να τηλεφωνείς πριν πας. Περισσότερα στον <a href="/odigos.html">οδηγό εφημεριών</a>.</p>
 ${a.roster.length ? `
@@ -237,6 +238,48 @@ ${foot}
 `;
 }
 
+
+// ---- εφημερεύοντα νοσοκομεία (/nosokomeia/) ----
+const HCITY = { '': ['', ''], athina: ['athina', 'Αθήνα'], thessalonikh: ['thessaloniki', 'Θεσσαλονίκη'], patra: ['patra', 'Πάτρα'], hrakleio: ['irakleio', 'Ηράκλειο'], larisa: ['larisa', 'Λάρισα'], iwannina: ['ioannina', 'Ιωάννινα'], argolida: ['argolida', 'Αργολίδα'] };
+const hdata = await readJson('data/hospitals.json', { hospitals: [] });
+function hospPage(vk) {
+  const [slug, name] = HCITY[vk];
+  const path = vk ? `/nosokomeia/${slug}/` : '/nosokomeia/';
+  const hs = (hdata.hospitals || []).filter((h) => !vk || h.city === vk);
+  const clin = [...new Set(hs.flatMap((h) => h.slots.flatMap((x) => x.clinics)))].sort((a, b) => a.localeCompare(b, 'el'));
+  const title = vk ? `Εφημερεύοντα νοσοκομεία ${name} – ${dayTag} | κλινικές, ώρες, τηλέφωνα` : `Εφημερεύοντα νοσοκομεία σήμερα – ${dayTag} | Αθήνα, Θεσσαλονίκη, Πάτρα`;
+  const desc = vk ? `Ποια νοσοκομεία εφημερεύουν σήμερα στην ${name}: κλινικές (παθολογική, χειρουργική, παιδιατρική κ.ά.), ώρες, διεύθυνση, τηλέφωνο και οδηγίες. Ενημερώνεται αυτόματα.` : 'Ποια νοσοκομεία εφημερεύουν σήμερα σε Αθήνα, Θεσσαλονίκη, Πάτρα, Ηράκλειο, Λάρισα, Ιωάννινα και Αργολίδα, ανά κλινική, με ώρες και τηλέφωνα.';
+  const others = Object.entries(HCITY).filter(([k]) => k && k !== vk).map(([, [sl, n]]) => `<a href="/nosokomeia/${sl}/">${esc(n)}</a>`).join('');
+  const area = vk && list.find((a) => a.slug === slug);
+  const ld = hs.length ? { '@context': 'https://schema.org', '@type': 'ItemList', name: title, itemListElement: hs.slice(0, 60).map((h, i) => ({ '@type': 'ListItem', position: i + 1, item: { '@type': 'Hospital', name: h.name, ...(h.phone ? { telephone: '+30' + h.phone } : {}), address: { '@type': 'PostalAddress', streetAddress: h.address, addressLocality: h.town, addressCountry: 'GR' }, ...(h.lat != null ? { geo: { '@type': 'GeoCoordinates', latitude: h.lat, longitude: h.lng } } : {}) } })) } : null;
+  return `${head({ title, desc, path, jsonld: crumbs([['Ανοιχτά Φαρμακεία', '/'], ['Εφημερεύοντα νοσοκομεία', '/nosokomeia/'], ...(vk ? [[name, path]] : [])]), jsonld2: ld })}
+<body${vk ? ` data-city="${vk}"` : ''}>
+${top('/xartis/')}
+<main>
+${vk ? '<nav class="crumbs"><a href="/nosokomeia/">Εφημερεύοντα νοσοκομεία</a></nav>' : ''}
+<h1>Εφημερεύοντα νοσοκομεία ${vk ? esc(name) : 'σήμερα'}</h1>
+<p class="lead">${vk ? `Ποια νοσοκομεία εφημερεύουν σήμερα στην ${esc(name)} και για ποιες κλινικές, με ώρες, τηλέφωνο και οδηγίες.` : 'Ποια νοσοκομεία εφημερεύουν σήμερα, για ποιες κλινικές και ως τι ώρα.'} Διάλεξε κλινική για να δεις μόνο όσα σε αφορούν.</p>
+<div class="box"><b>Σε επείγον μην ψάχνεις: πάρε 166 (ΕΚΑΒ) ή 112.</b> Για δηλητηρίαση: 210 7793777.</div>
+<section id="live" aria-live="polite">
+<p class="muted">Εδώ εμφανίζονται αυτόματα τα νοσοκομεία που εφημερεύουν σήμερα${vk ? ' στην ' + esc(name) : ''}, ανά κλινική και ώρα.</p>
+<noscript><p>Η λίστα θέλει JavaScript για να δείξει τη σημερινή εφημερία.</p></noscript>
+</section>
+${hs.length ? `<h2>Νοσοκομεία με εφημερίες${vk ? ' ' + esc(name) : ''} (${hs.length})</h2>
+<ul class="shops">${hs.map((h) => `<li><b>${esc(h.name)}</b>${h.address ? ' — ' + esc(h.address) : ''}${h.phone ? ` · <a href="tel:${esc(h.phone)}">${esc(phoneFmt(h.phone))}</a>` : ''}</li>`).join('\n')}</ul>` : ''}
+${clin.length ? `<h2>Κλινικές που εφημερεύουν</h2><p>${esc(clin.join(', '))}.</p>` : ''}
+<h2>Πώς λειτουργούν οι εφημερίες νοσοκομείων</h2>
+<p>Κάθε μέρα ορισμένα νοσοκομεία «εφημερεύουν»: δέχονται έκτακτα περιστατικά για συγκεκριμένες κλινικές, συνήθως από τις 08:00 ως τις 08:00 της επόμενης μέρας. Δεν εφημερεύουν όλα για όλες τις ειδικότητες, γι' αυτό διάλεξε την κλινική που χρειάζεσαι. Το πρόγραμμα αλλάζει καμιά φορά, οπότε καλό είναι να τηλεφωνείς. Για κάτι σοβαρό, κάλεσε το <b>166</b>.</p>
+${area ? `<p>Χρειάζεσαι και φαρμακείο; Δες τα <a href="/efimeries/${area.slug}/">εφημερεύοντα φαρμακεία ${esc(area.name)}</a>.</p>` : '<p>Χρειάζεσαι φαρμακείο; Δες τα <a href="/">ανοιχτά φαρμακεία κοντά σου</a>.</p>'}
+<h2>${vk ? 'Άλλες πόλεις' : 'Πόλεις'}</h2>
+<div class="chips">${others}</div>
+</main>
+${foot}
+<script src="/nosokomeia/hosp.js" defer></script>
+</body>
+</html>
+`;
+}
+
 // ---- οδηγοί (/odigoi/) ----
 const GUIDES = [
   { slug: 'farmakeio-spitiou', title: 'Τι να έχεις στο φαρμακείο του σπιτιού', desc: 'Μια απλή λίστα με τα βασικά που καλό είναι να υπάρχουν σε κάθε σπίτι για μικροτραυματισμούς, πυρετό και πρώτες βοήθειες.', read: 3, body: `
@@ -315,6 +358,7 @@ await mkdir(out, { recursive: true });
 await writeFile(new URL('index.html', out), indexPage());
 const keep = new Set(list.map((a) => a.slug));
 for (const a of list) { await mkdir(new URL(a.slug + '/', out), { recursive: true }); await writeFile(new URL(a.slug + '/index.html', out), areaPage(a)); }
+for (const vk of Object.keys(HCITY)) { const dir = vk ? `nosokomeia/${HCITY[vk][0]}/` : 'nosokomeia/'; await mkdir(new URL(dir, ROOT), { recursive: true }); await writeFile(new URL(dir + 'index.html', ROOT), hospPage(vk)); }
 for (const g of GUIDES) { await mkdir(new URL(`odigoi/${g.slug}/`, ROOT), { recursive: true }); await writeFile(new URL(`odigoi/${g.slug}/index.html`, ROOT), guidePage(g)); }
 await writeFile(new URL('odigoi/index.html', ROOT), guidesIndex());
 // Σελίδες περιοχών δεν σβήνονται ποτέ: μπορεί να είναι ήδη στη Google.
@@ -322,7 +366,7 @@ const prefs = new Map();
 for (const a of list) { if (!prefs.has(a.pref)) prefs.set(a.pref, []); prefs.get(a.pref).push(a); }
 for (const [p, as] of prefs) { await mkdir(new URL(prefSlug(p) + '/', out), { recursive: true }); await writeFile(new URL(prefSlug(p) + '/index.html', out), prefPage(p, as)); }
 
-const urls = ['/', '/xartis/', '/efimeries/', ...[...new Set(list.map((a) => a.pref))].map((p) => `/efimeries/${prefSlug(p)}/`), ...list.filter((a) => !a.thin).map((a) => `/efimeries/${a.slug}/`), '/odigoi/', ...GUIDES.map((g) => `/odigoi/${g.slug}/`), '/odigos.html', '/about.html', '/privacy.html'];
+const urls = ['/', '/xartis/', '/efimeries/', ...[...new Set(list.map((a) => a.pref))].map((p) => `/efimeries/${prefSlug(p)}/`), ...list.filter((a) => !a.thin).map((a) => `/efimeries/${a.slug}/`), ...Object.keys(HCITY).map((k) => (k ? `/nosokomeia/${HCITY[k][0]}/` : '/nosokomeia/')), '/odigoi/', ...GUIDES.map((g) => `/odigoi/${g.slug}/`), '/odigos.html', '/about.html', '/privacy.html'];
 const freq = (u) => (u === '/' || u === '/xartis/' || u.startsWith('/efimeries/') ? 'daily' : 'monthly');
 await writeFile(new URL('sitemap.xml', ROOT), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

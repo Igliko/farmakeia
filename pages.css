@@ -51,3 +51,5 @@ footer a{color:var(--muted)}
 .pref h2{margin-top:26px}
 .more{margin:10px 0 0;width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--green);font:inherit;font-weight:600;cursor:pointer}
 .more[hidden]{display:none}
+.chips.clin button{padding:6px 12px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--fg);font:inherit;font-size:14px;cursor:pointer}
+.chips.clin button.on{background:var(--green);border-color:var(--green);color:#04140A;font-weight:600}
