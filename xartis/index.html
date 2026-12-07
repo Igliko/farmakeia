@@ -96,6 +96,11 @@ h1{margin:0;font:700 19px/1.1 var(--display);letter-spacing:.2px}
 .hpop .on{color:var(--blue);font-weight:700}
 .hpop .cl{color:var(--muted);margin:4px 0}
 .hpop a{color:var(--green);font-weight:650;text-decoration:none;margin-right:12px}
+.tip .maplibregl-popup-content{pointer-events:none;padding:10px 12px;max-width:260px}
+.tip b{display:block;font-size:14.5px;margin-bottom:2px}
+.tip .s{font-weight:700}
+.tip .m{color:var(--muted);font-size:13px;margin-top:3px}
+.tip .h{font-size:12px;color:var(--muted);margin-top:5px}
 .big{margin:0;font:700 26px/1.05 var(--display)}
 .small{margin:3px 0 0;font:500 13.5px/1.3 var(--body);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .livedot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--green);margin:0 6px 1px 0;vertical-align:middle}
@@ -722,7 +727,12 @@ function setupLayers() {
   map.on('mouseleave', 'ph-dot', () => map.getCanvas().style.cursor = '');
   map.on('click', 'reg-dot', e => { const f = e.features && e.features[0]; if (f && !clickedPin) { clickedPin = true; select(state.reg[f.properties.i], false); } });
   map.on('mouseenter', 'reg-dot', () => map.getCanvas().style.cursor = 'pointer');
-  map.on('mouseleave', 'reg-dot', () => map.getCanvas().style.cursor = ''); }
+  map.on('mouseleave', 'reg-dot', () => map.getCanvas().style.cursor = '');
+  // Με το ποντίκι πάνω σε φαρμακείο: μικρό καρτελάκι με τα στοιχεία του
+  if (matchMedia('(hover: hover)').matches) {
+    const hov = (lay, get) => { map.on('mousemove', lay, e => { const f = e.features && e.features[0]; if (f) hoverTip(get(f.properties.i), e.lngLat); }); map.on('mouseleave', lay, () => hoverTip(null)); };
+    hov('ph-dot', i => byN[i]); hov('reg-dot', i => state.reg[i]);
+  } }
   regPainted = state.regVer + '|' + regStatus().k; // η πηγή 'reg' μόλις γέμισε με τα τωρινά δεδομένα
   mapReady = true;
   render();
@@ -737,6 +747,20 @@ function paintHosp() {
   const k = state.hosp.length + '|' + nowStr().slice(0, 15);
   if (k === hospPainted) return; hospPainted = k;
   map.getSource('hosp').setData(hospGeojson());
+}
+let tip = null, tipP = null;
+function hoverTip(p, ll) {
+  if (!hasMap) return;
+  if (!p) { if (tip) tip.remove(); tip = tipP = null; return; }
+  if (p === tipP && tip) return;
+  tipP = p;
+  const st = status(p), d = dist(p), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const kind = p.reg ? 'Κανονικό ωράριο' : kindOf(st.slot) + (st.slot ? ', ' + slotLabel(st.slot) : '');
+  const addr = [...new Set([p.address, p.area, p.town].join(',').split(',').map(x => x.trim()).filter(Boolean))].join(', ');
+  const html = `<b>${esc(p.name)}</b><div class="s" style="color:${st.color}">${esc(st.text)}</div><div class="m">${esc(kind)}</div>${addr ? `<div class="m">${esc(addr)}</div>` : ''}${p.phone ? `<div class="m">Τηλ. ${esc(p.phone.replace(/^(\d{4})(\d+)/, '$1 $2'))}</div>` : ''}${d ? `<div class="m">${esc(d.text)} · ${esc(d.walk)}</div>` : ''}<div class="h">Κλικ για κλήση και οδηγίες</div>`;
+  const pt = p.lat != null ? [p.lng, p.lat] : ll;
+  if (!tip) tip = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 16, className: 'tip', maxWidth: '260px' });
+  tip.setLngLat(pt).setHTML(html).addTo(map);
 }
 let hpop = null;
 function hospPopup(h, ll) {
