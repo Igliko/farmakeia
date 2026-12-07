@@ -6,6 +6,7 @@ import { get, sleep, athensNow } from './net.mjs';
 import { parseList, parseCoords, merge, clean } from './parse.mjs';
 import { geocode } from './geocode.mjs';
 import { buildTowns, CITY } from './towns.mjs';
+import { addToRoster } from './roster.mjs';
 
 const BASE = 'https://www.vrisko.gr';
 const f = (p) => new URL('../data/' + p, import.meta.url);
@@ -39,6 +40,9 @@ if (!areas || !areas.items?.length || Date.now() - new Date(areas.built).getTime
     if (!items.some((x) => x.slug === m[1])) items.push({ slug: m[1], name: CITY[m[1]] || pref.charAt(0) + pref.slice(1).toLowerCase(), pref });
   }
   if (items.length < 50) throw new Error('Βρέθηκαν μόνο ' + items.length + ' περιοχές: μάλλον άλλαξε το vrisko.');
+  // Περιοχές που το vrisko δεν έδειξε αυτή τη φορά (π.χ. γιατί δεν έχουν εφημερίες αυτή την εβδομάδα) δεν τις πετάμε:
+  // έχουν σελίδα στο σάιτ και στη Google.
+  for (const o of areas?.items || []) if (!items.some((x) => x.slug === o.slug)) items.push(o);
   areas = { built: new Date().toISOString(), items };
   await save('areas.json', areas);
   console.log('Περιοχές:', items.length, 'σε', prefs.length, 'νομούς');
@@ -137,6 +141,7 @@ const pharmacies = [...all.values()]
   })
   .filter((p) => p.slots.length);
 await save('greece.json', { updated: now, source: BASE + '/efimeries-farmakeion/', pharmacies });
+console.log('Φαρμακεία στις εφημερίες (roster):', await addToRoster(pharmacies, now));
 
 // Λίστα πόλεων για την αναζήτηση (σάιτ + bot)
 const towns = await buildTowns(areas.items, pharmacies);

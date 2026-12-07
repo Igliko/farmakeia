@@ -1,3 +1,4 @@
+import { addToRoster } from './roster.mjs';
 // Τρέχει στο GitHub Actions: διαβάζει το vrisko.gr και γράφει το data/patra.json
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { get, athensNow } from './net.mjs';
@@ -43,4 +44,5 @@ const out = { updated: strip(old) === strip({ pharmacies }) ? old.updated || now
 await mkdir(new URL('../data/', import.meta.url), { recursive: true });
 await writeFile(DATA, JSON.stringify(out, null, 1) + '\n');
 await writeFile(GEO, JSON.stringify(geo, null, 1) + '\n');
+await addToRoster(pharmacies.map((p) => ({ ...p, r: 'patra' })), now);
 console.log(`OK: ${pharmacies.length} φαρμακεία, ${pharmacies.filter((p) => p.lat).length} με θέση.`);

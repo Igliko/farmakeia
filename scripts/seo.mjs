@@ -38,6 +38,9 @@ const greece = (await readJson('data/greece.json', { pharmacies: [] })).pharmaci
 const patra = (await readJson('data/patra.json', { pharmacies: [] })).pharmacies.map((p) => ({ ...p, r: 'patra' }));
 const all = (await readJson('data/all.json', { items: [] })).items;
 const towns = await readJson('data/towns.json', []);
+const roster = await readJson('data/roster.json', {});
+const rosterBy = {};
+for (const [id, o] of Object.entries(roster)) (rosterBy[o.r] ||= []).push({ id, ...o });
 
 // Κέντρο κάθε περιοχής: ο «μέσος» των φαρμακείων της που εφημερεύουν· αλλιώς από τη λίστα πόλεων
 const pts = {};
@@ -65,16 +68,20 @@ for (const [lat, lng, name, street, town, phone] of all) {
   if (!best || bd > best.rad) continue;
   const n = fixSigma((name || '').trim()), s = fixSigma((street || '').trim());
   if (!s && /^φαρμακ/i.test(norm(n))) continue; // σκέτο «Φαρμακείο» χωρίς διεύθυνση: δεν λέει τίποτα
-  best.shops.push({ n: n || 'Φαρμακείο', s, t: fixSigma((town || '').trim()), ph: phone, d: bd });
+  best.shops.push({ n: n || 'Φαρμακείο', s, t: fixSigma((town || '').trim()), ph: phone, d: bd, lat, lng });
 }
 for (const a of list) {
+  a.roster = (rosterBy[a.slug] || []).sort((x, y) => x.n.localeCompare(y.n, 'el'));
+  const rp = a.roster.filter((o) => o.lat != null), rph = new Set(a.roster.map((o) => (o.ph || '').replace(/\D/g, '')).filter(Boolean));
+  // ό,τι είναι ήδη στη λίστα των εφημεριών δεν ξαναμπαίνει στη λίστα «άλλα φαρμακεία»
+  a.shops = a.shops.filter((s) => !(s.ph && rph.has(s.ph.replace(/\D/g, ''))) && !rp.some((o) => km([o.lat, o.lng], [s.lat, s.lng]) < 0.06));
   a.total = a.shops.length;
   a.shops = a.shops.sort((x, y) => x.d - y.d).slice(0, 150).sort((x, y) => x.n.localeCompare(y.n, 'el'));
   a.near = a.c ? withC.filter((b) => b !== a).map((b) => [km(a.c, b.c), b]).filter((x) => x[0] < 60).sort((x, y) => x[0] - y[0]).slice(0, 8).map((x) => x[1]) : [];
 }
 
 // ---- κοινά κομμάτια ----
-const head = ({ title, desc, path, jsonld }) => `<!doctype html>
+const head = ({ title, desc, path, jsonld, jsonld2, noindex }) => `<!doctype html>
 <html lang="el">
 <head>
 <meta charset="utf-8">
@@ -82,13 +89,14 @@ const head = ({ title, desc, path, jsonld }) => `<!doctype html>
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 <meta name="theme-color" content="#0B0C0E">
-<link rel="canonical" href="${SITE}${path}">
+<link rel="canonical" href="${SITE}${path}">${noindex ? '\n<meta name="robots" content="noindex,follow">' : ''}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Ανοιχτά Φαρμακεία">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${SITE}${path}">
-<meta property="og:image" content="${SITE}/icons/icon-512.png">
+<meta property="og:image" content="${SITE}/icons/og.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/icons/favicon-96.png" type="image/png" sizes="96x96">
@@ -98,7 +106,7 @@ const head = ({ title, desc, path, jsonld }) => `<!doctype html>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',wait_for_update:500});gtag('js',new Date());gtag('config','G-FSMVCGVBW1');</script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADS}" crossorigin="anonymous"></script>
 <link rel="stylesheet" href="/pages.css">
-${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld)}</script>\n` : ''}</head>`;
+${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld)}</script>\n` : ''}${jsonld2 ? `<script type="application/ld+json">${JSON.stringify(jsonld2).replace(/</g, '\\u003c')}</script>\n` : ''}</head>`;
 const top = (mapHref) => `<header><div class="bar">
   <a class="home" href="/"><i><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="${P}" stroke="#4ADE80" stroke-width="1.35"/><path d="${P}" stroke="#E6FFEF" stroke-width=".45"/></svg></i>Ανοιχτά Φαρμακεία</a>
   <a class="map" href="${mapHref}">Χάρτης</a>
@@ -112,10 +120,15 @@ const mapLink = (a) => a.c ? `/xartis/?c=${a.c[0].toFixed(4)},${a.c[1].toFixed(4
 function areaPage(a) {
   const path = `/efimeries/${a.slug}/`;
   const title = `Εφημερεύοντα φαρμακεία ${a.name} σήμερα – ανοιχτά τώρα`;
-  const desc = `Ποια φαρμακεία εφημερεύουν σήμερα και αύριο στην περιοχή ${a.name} (νομός ${a.pref2}) και ποια είναι ανοιχτά τώρα: διευθύνσεις, τηλέφωνα, ωράρια και χάρτης.`;
+  const nAll = a.roster.length + a.total;
+  const desc = `Εφημερεύοντα φαρμακεία ${a.name} σήμερα και αύριο: ποια είναι ανοιχτά τώρα και ως τι ώρα, με διεύθυνση, τηλέφωνο και οδηγίες${nAll > 3 ? ` για ${nAll} φαρμακεία της περιοχής` : ''}. Ενημερώνεται αυτόματα κάθε μέρα.`;
+  const kinds = (o) => o.k.includes('d') && o.k.includes('e') ? 'εφημερίες και διευρυμένο ωράριο' : o.k.includes('d') ? 'εφημερίες' : 'διευρυμένο ωράριο';
+  const rost = a.roster.map((o) => `<li><b>${esc(o.n)}</b>${o.a ? ' — ' + esc(o.a) : ''}${o.ar && !o.a.includes(o.ar) ? ', ' + esc(o.ar) : ''}${o.ph ? ` · <a href="tel:${esc(o.ph.replace(/[^\d+]/g, ''))}">${esc(phoneFmt(o.ph))}</a>` : ''} <span class="muted small">(${kinds(o)})</span></li>`).join('\n');
+  const ldList = a.roster.length ? { '@context': 'https://schema.org', '@type': 'ItemList', name: `Φαρμακεία με εφημερίες: ${a.name}`, itemListElement: a.roster.slice(0, 100).map((o, i) => ({ '@type': 'ListItem', position: i + 1, item: { '@type': 'Pharmacy', name: o.n, ...(o.ph ? { telephone: '+30' + o.ph.replace(/\D/g, '') } : {}), address: { '@type': 'PostalAddress', streetAddress: o.a, addressLocality: o.ar || a.name, addressCountry: 'GR' }, ...(o.lat != null ? { geo: { '@type': 'GeoCoordinates', latitude: o.lat, longitude: o.lng } } : {}) } })) } : null;
+  a.thin = !a.roster.length && a.total < 3;
   const shops = a.shops.map((s) => `<li><b>${esc(s.n)}</b>${s.s ? ' — ' + esc(s.s) : ''}${s.t && norm(s.t) !== norm(a.name) ? ', ' + esc(s.t) : ''}${s.ph ? ` · <a href="tel:${esc(s.ph.replace(/[^\d+]/g, ''))}">${esc(phoneFmt(s.ph))}</a>` : ''}</li>`).join('\n');
   const near = a.near.map((b) => `<a href="/efimeries/${b.slug}/">${esc(b.name)}</a>`).join('');
-  return `${head({ title: title + ' | Ανοιχτά Φαρμακεία', desc, path, jsonld: crumbs([['Ανοιχτά Φαρμακεία', '/'], ['Εφημερίες ανά περιοχή', '/efimeries/'], [a.name, path]]) })}
+  return `${head({ title: title + ' | Ανοιχτά Φαρμακεία', desc, path, jsonld: crumbs([['Ανοιχτά Φαρμακεία', '/'], ['Εφημερίες ανά περιοχή', '/efimeries/'], [a.name, path]]), jsonld2: ldList, noindex: a.thin })}
 <body data-slug="${esc(a.slug)}">
 ${top(mapLink(a))}
 <main>
@@ -125,15 +138,21 @@ ${top(mapLink(a))}
 <a class="cta" href="${mapLink(a)}">Δες τα στον χάρτη</a>
 
 <section id="live" aria-live="polite">
-<p class="muted" id="live-msg">Φόρτωση των εφημεριών…</p>
+<p class="muted" id="live-msg">Εδώ εμφανίζονται αυτόματα τα φαρμακεία που εφημερεύουν σήμερα και αύριο στην περιοχή ${esc(a.name)}, με το ωράριό τους και αν είναι ανοιχτά αυτή τη στιγμή.</p>
 <noscript><p>Για να δεις τις σημερινές εφημερίες άνοιξε τον <a href="${mapLink(a)}">χάρτη</a>.</p></noscript>
 </section>
 
 <h2>Πώς λειτουργούν οι εφημερίες εδώ</h2>
 <p>Το πρόγραμμα των εφημεριών για την περιοχή ${esc(a.name)} το ορίζει ο τοπικός Φαρμακευτικός Σύλλογος. Κάθε μέρα μερικά φαρμακεία μένουν ανοιχτά και μετά το κανονικό ωράριο (εφημερία), ενώ κάποια άλλα έχουν <b>διευρυμένο ωράριο</b>, δηλαδή ανοιχτά συνεχόμενα από το πρωί ως το βράδυ. Η λίστα πιο πάνω ενημερώνεται αυτόματα πολλές φορές την ημέρα. Επειδή το πρόγραμμα αλλάζει καμιά φορά τελευταία στιγμή, καλό είναι να τηλεφωνείς πριν πας. Περισσότερα στον <a href="/odigos.html">οδηγό εφημεριών</a>.</p>
+${a.roster.length ? `
+<h2>Φαρμακεία με εφημερίες: ${esc(a.name)} (${a.roster.length})</h2>
+<p class="muted">Τα φαρμακεία της περιοχής που παίρνουν μέρος στο πρόγραμμα εφημεριών ή έχουν διευρυμένο ωράριο, σύμφωνα με τα προγράμματα του Φαρμακευτικού Συλλόγου. Ποια εφημερεύουν σήμερα το βλέπεις πιο πάνω.</p>
+<ul class="shops">
+${rost}
+</ul>` : ''}
 ${a.shops.length ? `
-<h2>Φαρμακεία της περιοχής${a.total > 3 ? ` (${a.total})` : ''}</h2>
-<p class="muted">Όλα τα φαρμακεία που ξέρουμε στην περιοχή ${esc(a.name)}, από το OpenStreetMap και το Overture Maps. Δεν είναι όλα ανοιχτά τώρα: δες πιο πάνω ποια εφημερεύουν${a.total > a.shops.length ? `. Εδώ φαίνονται τα ${a.shops.length} πιο κοντινά στο κέντρο` : ''}.</p>
+<h2>${a.roster.length ? 'Άλλα φαρμακεία της περιοχής' : 'Φαρμακεία της περιοχής'}${a.total > 3 ? ` (${a.total})` : ''}</h2>
+<p class="muted">Φαρμακεία στην περιοχή ${esc(a.name)} από το OpenStreetMap και το Overture Maps, με το κανονικό τους ωράριο. Δεν είναι όλα ανοιχτά τώρα: δες πιο πάνω ποια εφημερεύουν${a.total > a.shops.length ? `. Εδώ φαίνονται τα ${a.shops.length} πιο κοντινά στο κέντρο` : ''}.</p>
 <ul class="shops">
 ${shops}
 </ul>` : ''}
@@ -256,14 +275,14 @@ const keep = new Set(list.map((a) => a.slug));
 for (const a of list) { await mkdir(new URL(a.slug + '/', out), { recursive: true }); await writeFile(new URL(a.slug + '/index.html', out), areaPage(a)); }
 for (const g of GUIDES) { await mkdir(new URL(`odigoi/${g.slug}/`, ROOT), { recursive: true }); await writeFile(new URL(`odigoi/${g.slug}/index.html`, ROOT), guidePage(g)); }
 await writeFile(new URL('odigoi/index.html', ROOT), guidesIndex());
-// περιοχές που δεν υπάρχουν πια
-for (const d of await readdir(out, { withFileTypes: true })) if (d.isDirectory() && !keep.has(d.name)) await rm(new URL(d.name + '/', out), { recursive: true });
+// Σελίδες περιοχών δεν σβήνονται ποτέ: μπορεί να είναι ήδη στη Google.
 
-const urls = ['/', '/xartis/', '/efimeries/', ...list.map((a) => `/efimeries/${a.slug}/`), '/odigoi/', ...GUIDES.map((g) => `/odigoi/${g.slug}/`), '/odigos.html', '/about.html', '/privacy.html'];
+const urls = ['/', '/xartis/', '/efimeries/', ...list.filter((a) => !a.thin).map((a) => `/efimeries/${a.slug}/`), '/odigoi/', ...GUIDES.map((g) => `/odigoi/${g.slug}/`), '/odigos.html', '/about.html', '/privacy.html'];
 const freq = (u) => (u === '/' || u === '/xartis/' || u.startsWith('/efimeries/') ? 'daily' : 'monthly');
 await writeFile(new URL('sitemap.xml', ROOT), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map((u) => `  <url><loc>${SITE}${u}</loc><changefreq>${freq(u)}</changefreq>${u === '/' ? '<priority>1.0</priority>' : ''}</url>`).join('\n')}
 </urlset>
 `);
+console.log(`Χωρίς περιεχόμενο (noindex): ${list.filter((a) => a.thin).length}`);
 console.log(`OK: ${list.length} σελίδες περιοχών (${withC.length} με θέση, ${list.reduce((s, a) => s + a.shops.length, 0)} φαρμακεία στις λίστες) + /efimeries/ + sitemap.xml`);
