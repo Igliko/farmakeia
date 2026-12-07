@@ -17,7 +17,8 @@
   const dir = (h) => 'https://www.google.com/maps/dir/?api=1&destination=' + (h.lat != null ? h.lat + ',' + h.lng : encodeURIComponent(h.name + ', ' + h.address + ', ' + h.town));
   const norm = (x) => (x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   // «ΠΑΤΡΑ» -> «Πάτρα» (με τόνο) όταν είναι η πόλη της σελίδας
-  const townName = (h) => { if (EN) return latin((h.town || '').split('-')[0]); const c = data.cities && data.cities[h.city]; return c && norm(c) === norm(h.town) ? c : h.town ? h.town.charAt(0) + h.town.slice(1).toLowerCase() : ''; };
+  const TOWN_EN = { πατρα: 'Patras', αθηνα: 'Athens', θεσσαλονικη: 'Thessaloniki', ηρακλειο: 'Heraklion', πειραιας: 'Piraeus', κερκυρα: 'Corfu', ροδος: 'Rhodes', χανια: 'Chania', λαρισα: 'Larissa', ιωαννινα: 'Ioannina', κορινθος: 'Corinth', σπαρτη: 'Sparta', βολος: 'Volos' };
+  const townName = (h) => { if (EN) { const t = norm((h.town || '').split('-')[0]).trim(); return TOWN_EN[t] || latin(t); } const c = data.cities && data.cities[h.city]; return c && norm(c) === norm(h.town) ? c : h.town ? h.town.charAt(0) + h.town.slice(1).toLowerCase() : ''; };
   // Σελίδα κλινικής (/nosokomeia/<πόλη>/<κλινική>/): data-clinic="Παιδιατρική" -> μόνο αυτή, χωρίς κουμπιά κλινικών
   const FIX = { 'Ορθοπεδική': 'Ορθοπαιδική', 'Παιδιατρικό': 'Παιδιατρική', 'Παιδοψυχιατρικό': 'Παιδοψυχιατρική', 'Διαβητολογικό Κέντρο': 'Διαβητολογική' };
   const cn = (c) => FIX[c] || c;
