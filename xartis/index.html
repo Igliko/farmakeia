@@ -78,7 +78,15 @@ h1{margin:0;font:700 19px/1.1 var(--display);letter-spacing:.2px}
 .results span{font:500 12.5px/1.2 var(--body);color:var(--muted)}
 .results .addr-h{display:block;padding:8px 14px 4px;font:600 11.5px/1 var(--body);color:var(--muted);text-transform:uppercase;letter-spacing:.04em;border-top:1px solid var(--line)}
 .results b{overflow:hidden;text-overflow:ellipsis}
-.pin{width:14px;height:14px;border-radius:50%;background:#F59E0B;border:3px solid #fff;box-shadow:0 0 0 10px rgba(245,158,11,.18)}
+.pin{width:14px;height:14px;border-radius:50%;background:#8B5CF6;border:3px solid #fff;box-shadow:0 0 0 10px rgba(139,92,246,.2)}
+.near{display:flex;align-items:center;gap:8px;margin:8px 0 0;padding:7px 8px 7px 10px;background:var(--soft);border:1px solid var(--line);border-radius:10px;font:500 13.5px/1.3 var(--body);color:var(--muted)}
+.near[hidden]{display:none}
+.near .pdot{flex:none;width:10px;height:10px;border-radius:50%;background:#8B5CF6}
+.near span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.near b{color:var(--fg);font-weight:650}
+.near button{flex:none;border:0;background:none;color:var(--green);font:650 13.5px/1 var(--body);cursor:pointer;padding:4px}
+.near #nearX{color:var(--muted);font-size:19px;padding:0 4px}
+.near button.done{color:var(--muted)}
 .nores{margin:0;padding:12px 14px;font:500 14px/1.3 var(--body);color:var(--muted)}
 .tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;padding:4px;background:var(--soft);border-radius:12px}
 .tabs button{height:36px;border:0;border-radius:9px;background:transparent;color:var(--muted);font:600 14.5px/1 var(--body);cursor:pointer}
@@ -207,6 +215,8 @@ html[data-d="dark"] .maplibregl-ctrl-attrib a{color:var(--muted)}
 @media (max-width:859px){.maplibregl-ctrl-bottom-right .maplibregl-ctrl-group{display:none}}
 .legend i{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--card);box-shadow:0 0 0 1px var(--line);display:inline-block;flex:none}
 @media (min-width:860px){.legend{top:auto;bottom:20px;left:auto;right:60px}}
+.legend em{font-style:normal}
+@media (max-width:859px){.legend em{display:none}}
 .reach{font:600 12.5px/1.3 var(--body)}
 .reach.ok{color:var(--green)}
 .reach.no{color:var(--red)}
@@ -253,8 +263,9 @@ html[data-d] .btns .share{width:44px;height:42px;border-radius:9px;border:1px so
 </div>
 
 <div class="legend" aria-label="Υπόμνημα">
-  <span><i id="lgOn" style="background:#0A8A4B"></i>Ανοιχτό τώρα</span>
-  <span><i id="lgOff" style="background:#A3A9B2"></i>Κλειστό τώρα</span>
+  <span><i id="lgOn" style="background:#0A8A4B"></i>Ανοιχτό<em> τώρα</em></span>
+  <span><i id="lgSoon" style="background:#F59E0B"></i>Κλείνει<em> σε &lt;1 ώρα</em></span>
+  <span><i id="lgOff" style="background:#A3A9B2"></i>Κλειστό<em> τώρα</em></span>
 </div>
 
 <section class="sheet" id="sheet" aria-label="Φαρμακεία">
@@ -265,6 +276,7 @@ html[data-d] .btns .share{width:44px;height:42px;border-radius:9px;border:1px so
       <input id="q" type="search" placeholder="Ψάξε πόλη ή διεύθυνση" autocomplete="off" aria-label="Ψάξε πόλη ή διεύθυνση">
       <div class="results" id="results" hidden></div>
     </form>
+    <div class="near" id="near" hidden><i class="pdot"></i><span>Κοντά σε <b id="nearT"></b></span><button type="button" id="nearShare">Στείλε το link</button><button type="button" id="nearX" aria-label="Βγάλε τη διεύθυνση">×</button></div>
     <div class="tabs" role="tablist" aria-label="Πότε">
       <button role="tab" data-view="now" aria-selected="true">Τώρα</button>
       <button role="tab" data-view="today" aria-selected="false">Σήμερα</button>
@@ -357,6 +369,9 @@ function isHoliday(ymd) {
 const REG = { 1: [[480, 870]], 2: [[480, 840], [1050, 1260]], 3: [[480, 870]], 4: [[480, 840], [1050, 1260]], 5: [[480, 840], [1050, 1260]], 6: [], 0: [] };
 const fmt = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
 let _regSt = null, _regN = '';
+// κανονικό ωράριο: ανοιχτά (1), κλείνουν σε λιγότερο από ώρα (2) ή κλειστά (0)
+function regO() { const r = regStatus(); return r.k === 'open' ? (r.left <= 60 ? 2 : 1) : 0; }
+function regKey() { return state.regVer + '|' + regO(); }
 function regStatus() {
   if (_regSt && _regN === nowStr()) return _regSt;
   _regN = nowStr(); return _regSt = regStatus0();
@@ -626,8 +641,11 @@ function renderList0() {
 let start = { center: [21.7346, 38.2466], zoom: 12.6 };
 try { const v = JSON.parse(localStorage.getItem('view') || 'null'); if (v && v.center && v.zoom) start = v; } catch (e) {}
 // Σύνδεσμος από σελίδα περιοχής: /?c=38.2466,21.7346 -> ο χάρτης ανοίγει εκεί
-const deepC = (() => { const m = /^(-?\d{1,2}\.\d+),(-?\d{1,3}\.\d+)$/.exec(new URLSearchParams(location.search).get('c') || ''); return m ? [+m[1], +m[2]] : null; })();
-if (deepC) { start = { center: [deepC[1], deepC[0]], zoom: 13 }; history.replaceState(null, '', location.pathname); }
+const _qs = new URLSearchParams(location.search), _ll = v => { const m = /^(-?\d{1,2}\.\d+),(-?\d{1,3}\.\d+)$/.exec(v || ''); return m ? [+m[1], +m[2]] : null; };
+// ?a=lat,lng&t=… : link για διεύθυνση που έψαξε κάποιος (μένει στη γραμμή διευθύνσεων για να στέλνεται)
+const deepA = _ll(_qs.get('a')), deepAT = (_qs.get('t') || '').slice(0, 120) || 'σημείο στον χάρτη';
+const deepC = deepA || _ll(_qs.get('c'));
+if (deepC) { start = { center: [deepC[1], deepC[0]], zoom: 13 }; if (!deepA) history.replaceState(null, '', location.pathname); }
 const OFM = 'https://tiles.openfreemap.org/styles/';
 const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/';
 const satellite = {
@@ -648,9 +666,9 @@ const satellite = {
 const STYLES = { mera: { url: () => OFM + 'positron' }, nyxta: { url: () => OFM + 'dark' }, doryforos: { url: () => satellite } };
 // χρώματα για κάθε χάρτη: ανοιχτό τώρα / κλειστό / περίγραμμα / φωτοστέφανο
 const PAL = {
-  mera: { open: '#0A8A4B', off: '#A9B3AE', stroke: '#FFFFFF', halo: '#0A8A4B', haloOp: 0.16 },
-  nyxta: { open: '#1FA463', off: '#6F7C76', stroke: '#0E1513', halo: '#3CCB83', haloOp: 0.22 },
-  doryforos: { open: '#12A464', off: '#D5D9DE', stroke: '#FFFFFF', halo: '#12A464', haloOp: 0.22 }
+  mera: { open: '#0A8A4B', off: '#A9B3AE', stroke: '#FFFFFF', halo: '#0A8A4B', haloOp: 0.16, soon: '#E8930C' },
+  nyxta: { open: '#1FA463', off: '#6F7C76', stroke: '#0E1513', halo: '#3CCB83', haloOp: 0.22, soon: '#F59E0B' },
+  doryforos: { open: '#12A464', off: '#D5D9DE', stroke: '#FFFFFF', halo: '#12A464', haloOp: 0.22, soon: '#F59E0B' }
 };
 const darkUI = () => document.documentElement.dataset.d === 'dark';
 const baseKey = () => (darkUI() ? 'nyxta' : 'mera');
@@ -681,7 +699,7 @@ else { const m = document.getElementById('map'); if (m) m.innerHTML = '<p style=
 function geojson(list) {
   return { type: 'FeatureCollection', features: list.filter(p => p.lat != null).map(p => {
     const st = status(p);
-    return { type: 'Feature', id: p.n, geometry: { type: 'Point', coordinates: [p.lng, p.lat] }, properties: { i: p.n, k: st.k, sel: p === state.sel ? 1 : 0 } };
+    return { type: 'Feature', id: p.n, geometry: { type: 'Point', coordinates: [p.lng, p.lat] }, properties: { i: p.n, k: st.k, s: st.k === 'open' && st.left <= 60 ? 1 : 0, sel: p === state.sel ? 1 : 0 } };
   }) };
 }
 let layerEvents = false;
@@ -697,26 +715,26 @@ function setupLayers() {
   const P = PAL[styleKey] || PAL.mera; // στον δορυφόρο οι κουκίδες θέλουν ανοιχτό χρώμα και λευκό περίγραμμα για να φαίνονται
   const sat = styleKey === 'doryforos';
   map.addSource('reg', { type: 'geojson', data: regGeojson() });
-  $('lgOff').style.background = P.off; $('lgOn').style.background = P.open;
+  $('lgOff').style.background = P.off; $('lgOn').style.background = P.open; $('lgSoon').style.background = P.soon;
   map.addLayer({ id: 'reg-dot', type: 'circle', source: 'reg', minzoom: 9.5,
     paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 9.5, 2.2, 12, 3.6, 14, 5, 17, 8],
-      'circle-color': ['case', ['==', ['get', 'o'], 1], P.open, P.off],
+      'circle-color': ['match', ['get', 'o'], 1, P.open, 2, P.soon, P.off],
       'circle-stroke-color': P.stroke, 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 10, sat ? 0.8 : 0.6, 15, 1.5],
       // κλειστά (π.χ. τη νύχτα): λίγο πιο αχνά από τα ανοιχτά, αλλά να φαίνονται καθαρά
-      'circle-opacity': ['case', ['==', ['get', 'o'], 1], 1, 0.85] } });
+      'circle-opacity': ['case', ['==', ['get', 'o'], 0], 0.85, 1] } });
   // αόρατος μεγαλύτερος κύκλος γύρω από κάθε κουκίδα: πιο εύκολο να την πετύχεις με το ποντίκι
   map.addLayer({ id: 'reg-hit', type: 'circle', source: 'reg', minzoom: 9.5,
     paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 9.5, 7, 12, 9, 16, 14], 'circle-color': '#000', 'circle-opacity': 0 } });
   map.addSource('ph', { type: 'geojson', data: geojson([]) });
   map.addLayer({ id: 'ph-halo', type: 'circle', source: 'ph', filter: ['==', ['get', 'k'], 'open'],
     paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 6, 4, 12, 13, 16, 22],
-      'circle-color': P.halo, 'circle-opacity': P.haloOp, 'circle-blur': 0 } });
+      'circle-color': ['case', ['==', ['get', 's'], 1], P.soon, P.halo], 'circle-opacity': P.haloOp, 'circle-blur': 0 } });
   map.addLayer({ id: 'ph-dot', type: 'circle', source: 'ph',
     // τα ανοιχτά πάντα από πάνω (αν δύο φαρμακεία πέφτουν στο ίδιο σημείο, να μη σκεπάζει το γκρι το πράσινο)
     layout: { 'circle-sort-key': ['match', ['get', 'k'], 'open', 2, 'later', 1, 0] },
     paint: {
       'circle-radius': ['interpolate', ['linear'], ['zoom'], 6, ['match', ['get', 'k'], 'off', 1.5, 2.5], 12, ['case', ['==', ['get', 'sel'], 1], 14, ['match', ['get', 'k'], 'off', 6, 9]], 16, ['case', ['==', ['get', 'sel'], 1], 20, ['match', ['get', 'k'], 'off', 9, 15]]],
-      'circle-color': ['match', ['get', 'k'], 'open', P.open, P.off],
+      'circle-color': ['case', ['==', ['get', 's'], 1], P.soon, ['match', ['get', 'k'], 'open', P.open, P.off]],
       'circle-stroke-color': P.stroke, 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 6, 0.5, 12, 2, 16, 2.5] } });
   map.addLayer({ id: 'ph-cross', type: 'symbol', source: 'ph', minzoom: 11.5,
     layout: { 'symbol-sort-key': ['match', ['get', 'k'], 'open', 2, 'later', 1, 0], 'icon-image': 'ph-plus', 'icon-size': ['interpolate', ['linear'], ['zoom'], 11.5, 0.45, 16, 0.85], 'icon-allow-overlap': true } });
@@ -750,7 +768,7 @@ function setupLayers() {
     if (HOVER) { hoverTip(p, e.lngLat); hoverItem(p); hl(p); }
   });
   map.getCanvas().addEventListener('mouseleave', () => { hoverTip(null); hoverItem(null); hl(null); }); }
-  regPainted = state.regVer + '|' + regStatus().k; // η πηγή 'reg' μόλις γέμισε με τα τωρινά δεδομένα
+  regPainted = regKey(); // η πηγή 'reg' μόλις γέμισε με τα τωρινά δεδομένα
   mapReady = true;
   render();
 }
@@ -811,12 +829,12 @@ function setStyleKey(k) {
 
 let byN = [], clickedPin = false;
 function regGeojson() {
-  const o = regStatus().k === 'open' ? 1 : 0;
+  const o = regO();
   return { type: 'FeatureCollection', features: (state.reg || []).map((p, i) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [p.lng, p.lat] }, properties: { i, o } })) };
 }
 let regPainted = '';
 function paintMarkers(list) {
-  const rk = state.regVer + '|' + regStatus().k;
+  const rk = regKey();
   if (mapReady && map.getSource('reg') && regPainted !== rk) { map.getSource('reg').setData(regGeojson()); regPainted = rk; }
   if (!mapReady || !map.getSource('ph')) return;
   const key = state.ver + '|' + nowStr() + '|' + (state.sel ? state.sel.id : '') + '|' + list.length + '|' + (list[0] ? list[0].id : '') + '|' + (list.at(-1) ? list.at(-1).id : '');
@@ -900,6 +918,7 @@ async function load(first) {
   if (state.sel) state.sel = (state.sel.reg ? state.reg : list).find(p => p.id === state.sel.id) || null;
   render();
   let hasView = null; try { hasView = localStorage.getItem('view'); } catch (e) {}
+  if (first && deepA) setPin(deepA, deepAT, false);
   const fit0 = deepC ? () => fitAllNear(deepC) : fitAll;
   if (first && (deepC || !hasView)) { if (mapReady) fit0(); else map.once('style.load', () => setTimeout(fit0, 50)); }
 }
@@ -926,7 +945,7 @@ function searchTowns() {
   box.innerHTML = ''; clearTimeout(addrT); const seq = ++addrSeq;
   if (!q) { box.hidden = true; return; }
   const hits = state.towns.filter(t => norm(t.n).includes(q)).sort((a, b) => norm(a.n).indexOf(q) - norm(b.n).indexOf(q)).slice(0, 6);
-  for (const t of hits) box.appendChild(townButton(t.n, t.p.charAt(0) + t.p.slice(1).toLowerCase(), () => { if (pinMarker) { pinMarker.remove(); pinMarker = null; } state.pin = null; map.jumpTo({ center: [t.c[1], t.c[0]], zoom: 13 }); fitAllNear(t.c); }));
+  for (const t of hits) box.appendChild(townButton(t.n, t.p.charAt(0) + t.p.slice(1).toLowerCase(), () => { clearPin(false); map.jumpTo({ center: [t.c[1], t.c[0]], zoom: 13 }); fitAllNear(t.c); }));
   const wait = document.createElement('p'); wait.className = 'nores';
   wait.textContent = raw.length >= 4 ? 'Ψάχνω και διευθύνσεις…' : hits.length ? '' : 'Γράψε λίγο ακόμα, π.χ. «Κορίνθου 20 Πάτρα»';
   if (wait.textContent) box.appendChild(wait);
@@ -944,18 +963,37 @@ function searchTowns() {
         const title = P.name && P.name !== P.street ? P.name + (street ? ', ' + street : '') : street || P.name;
         const sub = [P.district || P.locality, P.city || P.county, P.postcode].filter(Boolean).join(', ');
         const k = title + '|' + sub; if (!title || seen.has(k)) continue; seen.add(k);
-        rows.push(townButton(title, sub, () => goAddr([f.geometry.coordinates[1], f.geometry.coordinates[0]])));
+        rows.push(townButton(title, sub, () => setPin([f.geometry.coordinates[1], f.geometry.coordinates[0]], [title, P.city || P.county].filter(Boolean).filter((x, j, a) => a.indexOf(x) === j).join(', '), true)));
       }
       if (rows.length) { const h = document.createElement('span'); h.className = 'addr-h'; h.textContent = 'Διευθύνσεις'; box.appendChild(h); rows.forEach(r => box.appendChild(r)); }
       else if (!hits.length) { const p = document.createElement('p'); p.className = 'nores'; p.textContent = 'Δεν βρέθηκε. Δοκίμασε οδό και πόλη, π.χ. «Κορίνθου 20 Πάτρα»'; box.appendChild(p); }
     }).catch(() => { if (seq !== addrSeq) return; wait.textContent = hits.length ? '' : 'Δεν βρέθηκε πόλη με αυτό το όνομα'; if (!wait.textContent) wait.remove(); });
   }, 350);
 }
-// Πήγαινε σε διεύθυνση: πορτοκαλί καρφίτσα εκεί και τα πιο κοντινά ανοιχτά φαρμακεία γύρω της
-function goAddr(c) {
+// Διεύθυνση: μωβ καρφίτσα εκεί, αποστάσεις από εκεί, και link που ανοίγει ξανά στο ίδιο σημείο
+function setPin(c, label, fit) {
+  state.pin = c;
   if (hasMap) { if (!pinMarker) { const d = document.createElement('div'); d.className = 'pin'; pinMarker = new maplibregl.Marker({ element: d }); } pinMarker.setLngLat([c[1], c[0]]).addTo(map); }
-  state.pin = c; fitAllNear(c);
+  $('nearT').textContent = label; $('near').hidden = false;
+  try { history.replaceState(null, '', location.pathname + '?a=' + c[0].toFixed(5) + ',' + c[1].toFixed(5) + '&t=' + encodeURIComponent(label)); } catch (e) {}
+  if (fit) fitAllNear(c);
 }
+function clearPin(re) {
+  if (pinMarker) { pinMarker.remove(); pinMarker = null; }
+  if (!state.pin) return;
+  state.pin = null; $('near').hidden = true;
+  try { history.replaceState(null, '', location.pathname); } catch (e) {}
+  if (re) render();
+}
+$('nearX').onclick = () => clearPin(true);
+$('nearShare').onclick = async e => {
+  const b = e.currentTarget, url = location.href, title = 'Ανοιχτά φαρμακεία κοντά σε ' + $('nearT').textContent;
+  try {
+    if (navigator.share) { await navigator.share({ title, url }); return; }
+    await navigator.clipboard.writeText(url);
+    b.classList.add('done'); b.textContent = 'Αντιγράφηκε'; setTimeout(() => { b.classList.remove('done'); b.textContent = 'Στείλε το link'; }, 1500);
+  } catch (err) { /* ακυρώθηκε */ }
+};
 function fitAllNear(c) { const keep = state.me; state.me = null; map.jumpTo({ center: [c[1], c[0]], zoom: 13 }); fitAll(); state.me = keep; render(); }
 $('q').addEventListener('input', searchTowns);
 $('q').addEventListener('keydown', e => { if (e.key === 'Enter') { const f = $('results').querySelector('button'); if (f) f.click(); } if (e.key === 'Escape') { $('q').value = ''; searchTowns(); } });
