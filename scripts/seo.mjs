@@ -260,6 +260,7 @@ ${vk ? '<nav class="crumbs"><a href="/nosokomeia/">Εφημερεύοντα νο
 <h1>Εφημερεύοντα νοσοκομεία ${vk ? esc(name) : 'σήμερα'}</h1>
 <p class="lead">${vk ? `Ποια νοσοκομεία εφημερεύουν σήμερα στην ${esc(name)} και για ποιες κλινικές, με ώρες, τηλέφωνο και οδηγίες.` : 'Ποια νοσοκομεία εφημερεύουν σήμερα, για ποιες κλινικές και ως τι ώρα.'} Διάλεξε κλινική για να δεις μόνο όσα σε αφορούν.</p>
 <div class="box"><b>Σε επείγον μην ψάχνεις: πάρε 166 (ΕΚΑΒ) ή 112.</b> Για δηλητηρίαση: 210 7793777.</div>
+<a class="cta" href="/nosokomeia/xartis/" style="margin-top:4px">Δες τα στον χάρτη νοσοκομείων</a>
 <section id="live" aria-live="polite">
 <p class="muted">Εδώ εμφανίζονται αυτόματα τα νοσοκομεία που εφημερεύουν σήμερα${vk ? ' στην ' + esc(name) : ''}, ανά κλινική και ώρα.</p>
 <noscript><p>Η λίστα θέλει JavaScript για να δείξει τη σημερινή εφημερία.</p></noscript>
@@ -366,7 +367,7 @@ const prefs = new Map();
 for (const a of list) { if (!prefs.has(a.pref)) prefs.set(a.pref, []); prefs.get(a.pref).push(a); }
 for (const [p, as] of prefs) { await mkdir(new URL(prefSlug(p) + '/', out), { recursive: true }); await writeFile(new URL(prefSlug(p) + '/index.html', out), prefPage(p, as)); }
 
-const urls = ['/', '/xartis/', '/efimeries/', ...[...new Set(list.map((a) => a.pref))].map((p) => `/efimeries/${prefSlug(p)}/`), ...list.filter((a) => !a.thin).map((a) => `/efimeries/${a.slug}/`), ...Object.keys(HCITY).map((k) => (k ? `/nosokomeia/${HCITY[k][0]}/` : '/nosokomeia/')), '/odigoi/', ...GUIDES.map((g) => `/odigoi/${g.slug}/`), '/odigos.html', '/about.html', '/privacy.html'];
+const urls = ['/', '/xartis/', '/efimeries/', ...[...new Set(list.map((a) => a.pref))].map((p) => `/efimeries/${prefSlug(p)}/`), ...list.filter((a) => !a.thin).map((a) => `/efimeries/${a.slug}/`), ...Object.keys(HCITY).map((k) => (k ? `/nosokomeia/${HCITY[k][0]}/` : '/nosokomeia/')), '/nosokomeia/xartis/', '/odigoi/', ...GUIDES.map((g) => `/odigoi/${g.slug}/`), '/odigos.html', '/about.html', '/privacy.html'];
 const freq = (u) => (u === '/' || u === '/xartis/' || u.startsWith('/efimeries/') ? 'daily' : 'monthly');
 await writeFile(new URL('sitemap.xml', ROOT), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

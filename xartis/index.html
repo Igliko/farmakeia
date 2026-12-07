@@ -82,6 +82,7 @@ h1{margin:0;font:700 19px/1.1 var(--display);letter-spacing:.2px}
 .chipsrow{display:flex;gap:6px;margin:8px 0 2px}
 .chipsrow button{height:30px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:none;color:var(--muted);font:600 13px/1 var(--body);cursor:pointer}
 .chipsrow button[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:var(--onGreen)}
+.chipsrow .hlink{display:inline-flex;align-items:center;height:30px;padding:0 12px;border-radius:99px;border:1px solid var(--line);color:var(--fg);font:600 13px/1 var(--body);text-decoration:none}
 .chipsrow .hicon{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:4px;background:#DC2626;color:#fff;font:800 11px/1 var(--body);margin-right:4px;vertical-align:-3px}
 .maplibregl-popup-content{background:#15171A;color:#EDEDEF;border:1px solid #2A2D31;border-radius:12px;padding:12px 14px;font:500 13.5px/1.45 var(--body);max-width:270px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 .maplibregl-popup-tip{border-top-color:#15171A!important;border-bottom-color:#15171A!important}
@@ -258,7 +259,7 @@ html[data-d="dark"] .btns .share{width:42px;height:38px;border-radius:7px;border
       <button role="tab" data-view="today" aria-selected="false">Σήμερα</button>
       <button role="tab" data-view="tomorrow" aria-selected="false">Αύριο</button>
     </div>
-    <div class="chipsrow"><button type="button" id="dutyOnly" aria-pressed="false">Μόνο εφημερίες</button><button type="button" id="hospBtn" aria-pressed="true"><span class="hicon">H</span> Νοσοκομεία</button></div>
+    <div class="chipsrow"><button type="button" id="dutyOnly" aria-pressed="false">Μόνο εφημερίες</button><a class="hlink" href="nosokomeia/xartis/"><span class="hicon">H</span> Νοσοκομεία →</a></div>
     <div class="sum">
       <div class="sumtext"><p class="big" id="big">Φόρτωση…</p><p class="small" id="small">&nbsp;</p></div>
       <div class="mode" id="mode" role="group" aria-label="Πώς θα πας (αν δεν διαλέξεις: με τα πόδια ως 2 χλμ, μετά με αμάξι)" hidden>
@@ -779,7 +780,6 @@ let lastLoad = 0;
 async function load(first) {
   if (!first && Date.now() - lastLoad < 120000) return; // όχι πιο συχνά από κάθε 2 λεπτά
   lastLoad = Date.now();
-  getJson('data/hospitals.json').then(d => { state.hosp = (d.hospitals || []).filter(h => h.lat != null); hospPainted = ''; paintHosp(); }).catch(() => {});
   const [pa, gr, tw, al] = await Promise.allSettled([getJson('data/patra.json'), getJson('data/greece.json'), state.towns.length ? Promise.resolve(state.towns) : getJson('data/towns.json', false), state.regRaw ? Promise.resolve(state.regRaw) : getJson('data/all.json', false)]);
   if (pa.status !== 'fulfilled' && gr.status !== 'fulfilled') {
     lastLoad = 0;
@@ -845,13 +845,6 @@ document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
   $('scroll').scrollTop = 0; render();
 });
 $('locate').onclick = () => locate(true);
-$('hospBtn').setAttribute('aria-pressed', state.showHosp);
-$('hospBtn').onclick = () => {
-  state.showHosp = !state.showHosp; $('hospBtn').setAttribute('aria-pressed', state.showHosp);
-  try { localStorage.setItem('hosp', state.showHosp ? '1' : '0'); } catch (e) {}
-  if (map.getLayer('hosp')) map.setLayoutProperty('hosp', 'visibility', state.showHosp ? 'visible' : 'none');
-  if (!state.showHosp && hpop) hpop.remove();
-};
 $('dutyOnly').onclick = () => { state.dutyOnly = !state.dutyOnly; try { localStorage.setItem('dutyOnly', state.dutyOnly ? '1' : '0'); } catch (e) {} state.sel = null; render(); };
 // πάτημα: διαλέγεις πόδια ή αμάξι· ξανά πάτημα στο ίδιο: πάλι αυτόματα
 document.querySelectorAll('#mode button').forEach(b => b.onclick = () => {
