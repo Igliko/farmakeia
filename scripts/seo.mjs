@@ -99,7 +99,7 @@ function todayList(slugs) {
   if (!ps.length) return '';
   const hm = (t) => t.slice(11, 16);
   ps.sort((a, b) => a[1][0].from.localeCompare(b[1][0].from) || a[0].name.localeCompare(b[0].name, 'el'));
-  const li = ([p, sl]) => `<li class="ph"><div class="t"><b>${esc(p.name)}</b></div><div class="a">${esc([p.address, p.area, slugs.length > 1 ? p.town : ''].filter(Boolean).join(', '))}</div><div class="m">${sl.map((x) => `<span class="kb ${x.type === 'duty' ? 'kd' : 'ke'}">${x.type === 'duty' ? 'Εφημερία' : 'Διευρυμένο'}</span> ${hm(x.from)} – ${hm(x.to)}`).join(' · ')}${p.phone ? ` · <a href="tel:${esc(p.phone.replace(/[^\d+]/g, ''))}">${esc(phoneFmt(p.phone))}</a>` : ''}</div></li>`;
+  const li = ([p, sl]) => `<li class="ph"><div class="t"><b>${esc(p.name)}</b></div><div class="a">${esc([p.address, p.area, slugs.length > 1 ? p.town : ''].filter(Boolean).join(', '))}</div><div class="m">${sl.map((x) => `<span class="kb ${x.type === 'duty' ? 'kd' : 'ke'}">${x.type === 'duty' ? 'Εφημερία' : 'Διευρυμένο'}</span> ${hm(x.from)} – ${hm(x.to)}`).join('<span class="sep"></span>')}${p.phone ? `<span class="sep"></span><a href="tel:${esc(p.phone.replace(/[^\d+]/g, ''))}">${esc(phoneFmt(p.phone))}</a>` : ''}</div></li>`;
   return `<h2>Πρόγραμμα σήμερα, ${dayTag}</h2><ul class="phs">${ps.slice(0, 60).map(li).join('')}</ul>${ps.length > 60 ? `<p class="muted small">και άλλα ${ps.length - 60} στον <a href="/xartis/">χάρτη</a>.</p>` : ''}`;
 }
 
@@ -114,7 +114,7 @@ const hcent = Object.entries((hdata.hospitals || []).reduce((m, h) => { if (h.la
 function hospBox(c) {
   const best = c ? hcent.map(([pg, cc]) => [km(c, cc), pg]).sort((a, b) => a[0] - b[0])[0] : null;
   const link = best && best[0] < 70 ? `<a href="/nosokomeia/${best[1][0]}/"><b>Εφημερεύοντα νοσοκομεία ${esc(best[1][1])} σήμερα</b></a>, ανά κλινική και ώρα` : `<a href="/nosokomeia/"><b>Εφημερεύοντα νοσοκομεία σήμερα</b></a> σε όλη την Ελλάδα`;
-  return `<p class="box hbox"><span class="hb">H</span><span>Χρειάζεσαι γιατρό; ${link} · <a href="/nosokomeia/xartis/">χάρτης νοσοκομείων</a>. Σε επείγον: <a href="tel:166"><b>166</b></a>.</span></p>`;
+  return `<p class="box hbox"><span class="hb">H</span><span>Χρειάζεσαι γιατρό; ${link}, ή δες τον <a href="/nosokomeia/xartis/">χάρτη νοσοκομείων</a>. Σε επείγον: <a href="tel:166"><b>166</b></a>.</span></p>`;
 }
 
 // ---- κοινά κομμάτια ----
@@ -125,7 +125,9 @@ const head = ({ title, desc, path, jsonld, jsonld2, noindex }) => `<!doctype htm
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
-<meta name="theme-color" content="#0B0C0E">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#FFFFFF">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0E1513">
+<link rel="preload" href="/fonts/commissioner-greek.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="canonical" href="${SITE}${path}">${noindex ? '\n<meta name="robots" content="noindex,follow">' : ''}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Ανοιχτά Φαρμακεία">
@@ -161,11 +163,11 @@ function areaPage(a) {
   const nAll = a.roster.length + a.total;
   const desc = `Εφημερεύοντα και διανυκτερεύοντα φαρμακεία ${a.name} σήμερα και αύριο: ποια είναι ανοιχτά τώρα και ως τι ώρα, με διεύθυνση, τηλέφωνο και οδηγίες${nAll > 3 ? ` για ${nAll} φαρμακεία της περιοχής` : ''}. Ενημερώνεται αυτόματα κάθε μέρα.`;
   const kinds = (o) => o.k.includes('d') && o.k.includes('e') ? 'εφημερίες και διευρυμένο ωράριο' : o.k.includes('d') ? 'εφημερίες' : 'διευρυμένο ωράριο';
-  const rost = a.roster.map((o) => `<li><b>${esc(o.n)}</b>${o.a ? ' — ' + esc(o.a) : ''}${o.ar && !o.a.includes(o.ar) ? ', ' + esc(o.ar) : ''}${o.ph ? ` · <a href="tel:${esc(o.ph.replace(/[^\d+]/g, ''))}">${esc(phoneFmt(o.ph))}</a>` : ''} <span class="kb ${o.k.includes('d') ? 'kd' : 'ke'}">${kinds(o)}</span></li>`).join('\n');
+  const rost = a.roster.map((o) => `<li><b>${esc(o.n)}</b>${o.a ? ' — ' + esc(o.a) : ''}${o.ar && !o.a.includes(o.ar) ? ', ' + esc(o.ar) : ''}${o.ph ? `<span class="sep"></span><a href="tel:${esc(o.ph.replace(/[^\d+]/g, ''))}">${esc(phoneFmt(o.ph))}</a>` : ''} <span class="kb ${o.k.includes('d') ? 'kd' : 'ke'}">${kinds(o)}</span></li>`).join('\n');
   const ldList = a.roster.length ? { '@context': 'https://schema.org', '@type': 'ItemList', name: `Φαρμακεία με εφημερίες: ${a.name}`, itemListElement: a.roster.slice(0, 100).map((o, i) => ({ '@type': 'ListItem', position: i + 1, item: { '@type': 'Pharmacy', name: o.n, ...(o.ph ? { telephone: '+30' + o.ph.replace(/\D/g, '') } : {}), address: { '@type': 'PostalAddress', streetAddress: o.a, addressLocality: o.ar || a.name, addressCountry: 'GR' }, ...(o.lat != null ? { geo: { '@type': 'GeoCoordinates', latitude: o.lat, longitude: o.lng } } : {}) } })) } : null;
   a.thin = !a.roster.length && a.total < 3;
   const full = a.shops.filter((s) => s.s || s.ph), bare = a.shops.filter((s) => !s.s && !s.ph);
-  const shops = full.map((s) => `<li><b>${esc(s.n)}</b>${s.s ? ' — ' + esc(s.s) : ''}${s.t && norm(s.t) !== norm(a.name) ? ', ' + esc(s.t) : ''}${s.ph ? ` · <a href="tel:${esc(s.ph.replace(/[^\d+]/g, ''))}">${esc(phoneFmt(s.ph))}</a>` : ''}</li>`).join('\n');
+  const shops = full.map((s) => `<li><b>${esc(s.n)}</b>${s.s ? ' — ' + esc(s.s) : ''}${s.t && norm(s.t) !== norm(a.name) ? ', ' + esc(s.t) : ''}${s.ph ? `<span class="sep"></span><a href="tel:${esc(s.ph.replace(/[^\d+]/g, ''))}">${esc(phoneFmt(s.ph))}</a>` : ''}</li>`).join('\n');
   const near = a.near.map((b) => `<a href="/efimeries/${b.slug}/">${esc(b.name)}</a>`).join('');
   return `${head({ title, desc, path, jsonld: crumbs([['Ανοιχτά Φαρμακεία', '/'], ['Εφημερίες ανά περιοχή', '/efimeries/'], [a.name, path]]), jsonld2: ldList, noindex: a.thin })}
 <body data-slug="${esc(a.slug)}">
@@ -293,13 +295,13 @@ ${vk ? '<nav class="crumbs"><a href="/nosokomeia/">Εφημερεύοντα νο
 <h1>Εφημερεύοντα νοσοκομεία ${vk ? esc(name) : 'σήμερα'}</h1>
 <p class="lead">${vk ? `Ποια νοσοκομεία εφημερεύουν σήμερα ${esc(inName)}${esc(tw)} και για ποιες κλινικές, με ώρες, τηλέφωνο και οδηγίες.` : 'Ποια νοσοκομεία εφημερεύουν σήμερα σε όλη την Ελλάδα, για ποιες κλινικές και ως τι ώρα.'} Διάλεξε κλινική για να δεις μόνο όσα σε αφορούν.</p>
 <div class="box"><b>Σε επείγον μην ψάχνεις: πάρε 166 (ΕΚΑΒ) ή 112.</b> Για δηλητηρίαση: 210 7793777.</div>
-<a class="cta" href="/nosokomeia/xartis/" style="margin-top:4px">Δες τα στον χάρτη νοσοκομείων</a>
+<a class="cta blue" href="/nosokomeia/xartis/" style="margin-top:4px">Δες τα στον χάρτη νοσοκομείων</a>
 <section id="live" aria-live="polite">
 <p class="muted">Εδώ εμφανίζονται αυτόματα τα νοσοκομεία που εφημερεύουν σήμερα${vk ? ' ' + esc(inName) : ''}, ανά κλινική και ώρα.</p>
 <noscript><p>Η λίστα θέλει JavaScript για να δείξει τη σημερινή εφημερία.</p></noscript>
 </section>
 ${hs.length ? `<h2>Νοσοκομεία με εφημερίες${vk ? ' ' + esc(name) : ''} (${hs.length})</h2>
-<ul class="shops">${hs.map((h) => `<li><b>${esc(h.name)}</b>${h.address ? ' — ' + esc(h.address) : ''}${h.phone ? ` · <a href="tel:${esc(h.phone)}">${esc(phoneFmt(h.phone))}</a>` : ''}</li>`).join('\n')}</ul>` : ''}
+<ul class="shops">${hs.map((h) => `<li><b>${esc(h.name)}</b>${h.address ? ' — ' + esc(h.address) : ''}${h.phone ? `<span class="sep"></span><a href="tel:${esc(h.phone)}">${esc(phoneFmt(h.phone))}</a>` : ''}</li>`).join('\n')}</ul>` : ''}
 ${clin.length ? `<h2>Κλινικές που εφημερεύουν</h2><p>${esc(clin.join(', '))}.</p>` : ''}
 <h2>Πώς λειτουργούν οι εφημερίες νοσοκομείων</h2>
 <p>Κάθε μέρα ορισμένα νοσοκομεία «εφημερεύουν»: δέχονται έκτακτα περιστατικά για συγκεκριμένες κλινικές, συνήθως από τις 08:00 ως τις 08:00 της επόμενης μέρας. Δεν εφημερεύουν όλα για όλες τις ειδικότητες, γι' αυτό διάλεξε την κλινική που χρειάζεσαι. Το πρόγραμμα αλλάζει καμιά φορά, οπότε καλό είναι να τηλεφωνείς. Για κάτι σοβαρό, κάλεσε το <b>166</b>.</p>
@@ -358,7 +360,7 @@ function guidePage(g) {
 <body>
 ${top('/xartis/')}
 <main>
-<nav class="crumbs"><a href="/odigoi/">Οδηγοί</a> · ${g.read}′ διάβασμα</nav>
+<nav class="crumbs"><a href="/odigoi/">Οδηγοί</a>, ${g.read} λεπτά διάβασμα</nav>
 <h1>${esc(g.title)}</h1>
 ${g.body}
 <a class="cta" href="/" style="margin-top:22px">Βρες ανοιχτό φαρμακείο κοντά σου</a>

@@ -26,7 +26,7 @@
     const addr = [p.address, p.area, many.length ? p.town : ''].filter(Boolean).reduce((a, x) => (a.includes(x) ? a : a ? a + ', ' + x : x), '');
     return `<li class="ph"><div class="t"><b>${esc(p.name)}</b>${st}</div>
 <div class="a">${esc(addr)}</div>
-<div class="m">${slots.map((s) => `<span class="kb ${s.type === 'duty' ? 'kd' : 'ke'}">${kind(s.type)}</span> ${hours(s)}`).join(' · ')}${p.phone ? ` · <a href="tel:${esc(p.phone.replace(/[^\d+]/g, ''))}">${esc(phoneFmt(p.phone))}</a>` : ''} · <a href="${esc(dir(p))}" target="_blank" rel="noopener">Οδηγίες</a></div></li>`;
+<div class="m">${slots.map((s) => `<span class="kb ${s.type === 'duty' ? 'kd' : 'ke'}">${kind(s.type)}</span> ${hours(s)}`).join('<span class="sep"></span>')}${p.phone ? `<span class="sep"></span><a href="tel:${esc(p.phone.replace(/[^\d+]/g, ''))}">${esc(phoneFmt(p.phone))}</a>` : ''}<span class="sep"></span><a href="${esc(dir(p))}" target="_blank" rel="noopener">Οδηγίες</a></div></li>`;
   }
 
   function render(data) {

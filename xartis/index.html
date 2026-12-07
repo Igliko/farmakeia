@@ -1,12 +1,15 @@
 <!doctype html>
-<html lang="el" data-d="dark">
+<html lang="el" data-d="light">
 <head>
 <meta charset="utf-8">
 <base href="/">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Χάρτης ανοιχτών φαρμακείων | Ανοιχτά Φαρμακεία</title>
 <meta name="description" content="Ποια φαρμακεία είναι ανοιχτά τώρα σε όλη την Ελλάδα: εφημερεύοντα και διευρυμένου ωραρίου, σε χάρτη.">
-<meta name="theme-color" content="#0B0C0E">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#FFFFFF">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0E1513">
+<script>/* μέρα ή νύχτα: ακολουθεί τη ρύθμιση του κινητού */try{if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.d='dark'}catch(e){}</script>
+<link rel="preload" href="/fonts/commissioner-greek.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="canonical" href="https://anoixtafarmakeia.gr/xartis/">
 <!-- Google Analytics (μετά τη συγκατάθεση) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-FSMVCGVBW1"></script>
@@ -23,7 +26,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Εφημερίες">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -31,10 +34,12 @@
 <link href="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.css" rel="stylesheet">
 <style>
 /* Χάρτης σε όλη την οθόνη, φύλλο με τη λίστα από κάτω (κινητό) ή αριστερά (υπολογιστής) */
+@font-face{font-family:"Commissioner";font-style:normal;font-display:swap;font-weight:100 900;src:url(/fonts/commissioner-greek.woff2) format("woff2");unicode-range:U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF,U+1F00-1FFF}
+@font-face{font-family:"Commissioner";font-style:normal;font-display:swap;font-weight:100 900;src:url(/fonts/commissioner-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 :root{
-  --bg:#E8ECE7;--card:#FFFFFF;--fg:#10241B;--muted:#52635B;--line:#E3E9E5;--soft:#EEF2EF;
-  --green:#07794D;--greenSoft:#E3F3EA;--bar:#5FB98C;--amber:#A35400;--amberSoft:#FBEEDD;--blue:#2563EB;--onGreen:#FFFFFF;
-  --shadow:rgba(16,36,27,.16);--display:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--body:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+  --bg:#FFFFFF;--card:#FFFFFF;--fg:#13201B;--muted:#4B5B54;--line:#D6E0DB;--soft:#EEF4F1;--cross:#00A651;
+  --green:#00733F;--greenSoft:#E2F2E9;--bar:#7FC3A0;--amber:#8A5300;--amberSoft:#FDF1DC;--blue:#0B4F8A;--red:#B42318;--onGreen:#FFFFFF;
+  --shadow:rgba(16,36,27,.14);--display:"Commissioner",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--body:"Commissioner",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color-scheme:light}
 /* --sheet = πόσο ψηλά φτάνει η λίστα στο κινητό (χαμηλά / μέση / ψηλά) */
 :root{--sheet:max(46vh,300px)}
 :root:has(.sheet.low){--sheet:min(175px,30vh)}
@@ -83,19 +88,19 @@ h1{margin:0;font:700 19px/1.1 var(--display);letter-spacing:.2px}
 .chipsrow button{height:30px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:none;color:var(--muted);font:600 13px/1 var(--body);cursor:pointer}
 .chipsrow button[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:var(--onGreen)}
 .chipsrow .hlink{display:inline-flex;align-items:center;height:30px;padding:0 12px;border-radius:99px;border:1px solid var(--line);color:var(--fg);font:600 13px/1 var(--body);text-decoration:none}
-.chipsrow .hicon{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:4px;background:#DC2626;color:#fff;font:800 11px/1 var(--body);margin-right:4px;vertical-align:-3px}
-.maplibregl-popup-content{background:#15171A;color:#EDEDEF;border:1px solid #2A2D31;border-radius:12px;padding:12px 14px;font:500 13.5px/1.45 var(--body);max-width:270px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
-.maplibregl-popup-tip{border-top-color:#15171A!important;border-bottom-color:#15171A!important}
-.maplibregl-popup-close-button{color:#A3A9B2;font-size:18px;padding:2px 7px}
+.chipsrow .hicon{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:4px;background:#0B4F8A;color:#fff;font:800 12px/1 var(--body);margin-right:6px;vertical-align:-4px;box-shadow:inset 0 0 0 1.5px #0B4F8A,inset 0 0 0 2.5px #fff}
+.maplibregl-popup-content{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:500 14px/1.45 var(--body);max-width:270px;box-shadow:0 10px 30px var(--shadow)}
+.maplibregl-popup-tip{border-top-color:var(--card)!important;border-bottom-color:var(--card)!important}
+.maplibregl-popup-close-button{color:var(--muted);font-size:18px;padding:2px 7px}
 .hpop b{display:block;font-size:14.5px;margin:0 18px 3px 0}
-.hpop .on{color:#F87171;font-weight:700}
-.hpop .cl{color:#A3A9B2;margin:4px 0}
-.hpop a{color:#4ADE80;font-weight:600;text-decoration:none;margin-right:12px}
+.hpop .on{color:var(--blue);font-weight:700}
+.hpop .cl{color:var(--muted);margin:4px 0}
+.hpop a{color:var(--green);font-weight:650;text-decoration:none;margin-right:12px}
 .big{margin:0;font:700 26px/1.05 var(--display)}
 .small{margin:3px 0 0;font:500 13.5px/1.3 var(--body);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.livedot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--green);margin:0 6px 1px 0;vertical-align:middle;box-shadow:0 0 6px var(--green)}
+.livedot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--green);margin:0 6px 1px 0;vertical-align:middle}
 .scroll{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:0 max(18px,env(safe-area-inset-right,0px)) calc(18px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px))}
-.group{margin:14px 0 2px;font:600 11.5px/1 var(--body);letter-spacing:1.2px;text-transform:uppercase;color:var(--muted)}
+.group{margin:16px 0 4px;font:650 13.5px/1.2 var(--body);color:var(--muted)}
 
 .item{border-top:1px solid var(--line);padding:12px 0}
 .row{display:flex;align-items:center;gap:12px;width:100%;padding:0;border:0;background:none;text-align:left;cursor:pointer}
@@ -136,6 +141,8 @@ h1{margin:0;font:700 19px/1.1 var(--display);letter-spacing:.2px}
 .empty b{display:block;color:var(--fg);font:600 16px/1.3 var(--body);margin-bottom:6px}
 .note{margin:16px 0 0;font:500 12.5px/1.5 var(--body);color:var(--muted)}
 .note a{color:inherit}
+.note.links{display:flex;flex-wrap:wrap;gap:4px 14px}
+.l2 .kind::before{content:"";display:inline-block;width:1px;height:.8em;background:var(--line);margin:0 7px;vertical-align:-1px}
 
 .me{width:16px;height:16px;border-radius:50%;background:#2563EB;border:3px solid #fff;box-shadow:0 0 0 12px rgba(37,99,235,.15)}
 .maplibregl-ctrl-attrib{font-size:10px}
@@ -168,44 +175,34 @@ html[data-d] .item{padding:11px 0}
 .item.quick .more{display:flex}
 .item.quick:not(.on) .addr,.item.quick:not(.on) .kfull,.item.quick:not(.on) .phone{display:none}
 
-html[data-d="dark"]{--bg:#0B0C0E;--card:#111214;--fg:#EDEDEF;--muted:#8A8F98;--line:#222428;--soft:#17181B;--green:#4ADE80;--greenSoft:rgba(74,222,128,.1);--bar:#2F8F57;--amber:#F5A524;--amberSoft:rgba(245,165,36,.12);--blue:#7AA2FF;--onGreen:#04140A;--shadow:rgba(0,0,0,.5);
-  --display:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--body:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color-scheme:dark}
-html[data-d="dark"] h1{font:600 16px/1.2 var(--body);letter-spacing:-.1px}
-html[data-d="dark"] .logo{width:30px;height:30px;border-radius:8px;background:#0B0C0E;box-shadow:inset 0 0 0 1px #1D2A22}
-/* Λογότυπο: πράσινος σταυρός νέον, σαν την ταμπέλα του φαρμακείου τη νύχτα.
-   Ανάβει τρεμοπαίζοντας όταν ανοίγει η σελίδα και μετά, κάθε λίγα δευτερόλεπτα, τρεμοπαίζει για μια στιγμή. */
-.logo.neon svg{overflow:visible;filter:drop-shadow(0 0 1.5px #4ADE80) drop-shadow(0 0 5px rgba(74,222,128,.75));animation:neon-on 1.4s linear both,neon 8s 1.4s linear infinite}
-.logo.neon .tube{fill:none;stroke:#4ADE80;stroke-width:1.35;stroke-linejoin:round}
-.logo.neon .core{fill:none;stroke:#E6FFEF;stroke-width:.45;stroke-linejoin:round}
-@keyframes neon-on{0%{opacity:.08;filter:none}10%{opacity:.9}14%{opacity:.15;filter:none}24%{opacity:.85}28%{opacity:.25;filter:none}46%{opacity:1}52%{opacity:.5}60%,100%{opacity:1}}
-@keyframes neon{0%,86%,100%{opacity:1}87%{opacity:.3;filter:none}88%{opacity:1}90%{opacity:.45;filter:none}91.5%{opacity:1}}
-@media (prefers-reduced-motion:reduce){.logo.neon svg{animation:none}}
-html[data-d="dark"] .big{font:600 22px/1.15 var(--body);letter-spacing:-.3px}
-html[data-d="dark"] .name{font:500 15px/1.3 var(--body)}
-html[data-d="dark"] .st{font:500 13px/1.3 var(--body)}
-html[data-d="dark"] .dist b{font:500 15px/1 var(--body)}
-html[data-d="dark"] .ic{box-shadow:0 0 10px var(--green)}
-html[data-d="dark"] .ic.later,html[data-d="dark"] .ic.off{box-shadow:none}
-html[data-d="dark"] .search{background:var(--soft);border:1px solid var(--line);border-radius:8px}
-html[data-d="dark"] .item{border-top-color:var(--line)}
-html[data-d="dark"] .item:hover{background:rgba(255,255,255,.02)}
-html[data-d="dark"] .btns a{border-radius:7px;height:38px;font:500 14px/1 var(--body)}
-html[data-d="dark"] .dir{border:1px solid var(--line)}
-html[data-d="dark"] .fab{border-radius:8px;background:var(--card);box-shadow:0 0 0 1px var(--line)}
+html[data-d="dark"]{--bg:#0E1513;--card:#121B17;--fg:#E7EFEB;--muted:#9DB0A7;--line:#26332D;--soft:#18231E;--cross:#2FCB7A;--green:#3CCB83;--greenSoft:rgba(60,203,131,.12);--bar:#2F8F57;--amber:#F2B54A;--amberSoft:rgba(242,181,74,.12);--blue:#7DB3EC;--red:#FF8A7A;--onGreen:#06140D;--shadow:rgba(0,0,0,.5);color-scheme:dark}
+html[data-d] h1{font:700 17px/1.2 var(--body);letter-spacing:-.01em}
+
+html[data-d] .logo{width:28px;height:28px;border-radius:0;background:none;box-shadow:none}
+html[data-d] .logo path{fill:var(--cross)}
+html[data-d] .big{font:720 23px/1.15 var(--body);letter-spacing:-.02em}
+html[data-d] .name{font:620 15.5px/1.3 var(--body)}
+html[data-d] .st{font:600 13.5px/1.3 var(--body);font-variant-numeric:tabular-nums}
+html[data-d] .dist b{font:650 15px/1 var(--body);font-variant-numeric:tabular-nums}
+html[data-d] .search{background:var(--soft);border:1px solid var(--line);border-radius:10px;height:42px}
+html[data-d] .item:hover{background:color-mix(in srgb,var(--soft) 45%,transparent)}
+html[data-d] .btns a{border-radius:9px;height:42px;font:650 15px/1 var(--body)}
+html[data-d] .dir{border:1px solid var(--line)}
+html[data-d] .fab{border-radius:10px;background:var(--card);box-shadow:0 0 0 1px var(--line),0 4px 12px var(--shadow)}
 
 html[data-d="dark"] .maplibregl-ctrl-group{background:var(--card);box-shadow:0 0 0 1px var(--line)}
 html[data-d="dark"] .maplibregl-ctrl-group button+button{border-top-color:var(--line)}
 html[data-d="dark"] .maplibregl-ctrl-group .maplibregl-ctrl-icon{filter:invert(1) brightness(.9)}
 html[data-d="dark"] .maplibregl-ctrl-attrib{background:rgba(17,18,20,.8);color:var(--muted)}
 html[data-d="dark"] .maplibregl-ctrl-attrib a{color:var(--muted)}
-.legend{position:fixed;z-index:4;left:max(12px,env(safe-area-inset-left,0px));top:calc(78px + env(safe-area-inset-top,0px));display:flex;gap:12px;padding:6px 10px;border-radius:999px;background:rgba(17,18,20,.88);border:1px solid var(--line);color:var(--muted);font:500 12px/1.2 var(--body)}
+.legend{position:fixed;z-index:4;left:max(12px,env(safe-area-inset-left,0px));top:calc(78px + env(safe-area-inset-top,0px));display:flex;gap:12px;padding:6px 10px;border-radius:999px;background:color-mix(in srgb,var(--card) 92%,transparent);border:1px solid var(--line);color:var(--muted);font:550 12.5px/1.2 var(--body)}
 .legend span{display:flex;align-items:center;gap:6px}
 @media (max-width:859px){.maplibregl-ctrl-bottom-right .maplibregl-ctrl-group{display:none}}
-.legend i{width:9px;height:9px;border-radius:50%;border:1.5px solid #0B0C0E;display:inline-block;flex:none}
+.legend i{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--card);box-shadow:0 0 0 1px var(--line);display:inline-block;flex:none}
 @media (min-width:860px){.legend{top:auto;bottom:20px;left:auto;right:60px}}
 .reach{font:600 12.5px/1.3 var(--body)}
 .reach.ok{color:var(--green)}
-.reach.no{color:#F87171}
+.reach.no{color:var(--red)}
 .mode{flex:none;display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .mode button{height:30px;padding:0 11px;border:0;background:transparent;color:var(--muted);font:500 12.5px/1 var(--body);cursor:pointer}
 .mode button+button{border-left:1px solid var(--line)}
@@ -225,21 +222,21 @@ html[data-d="dark"] .maplibregl-ctrl-attrib a{color:var(--muted)}
 .far b{display:block;color:var(--fg);font:600 15px/1.3 var(--body);margin-bottom:2px}
 /* κουμπί «Στείλε» */
 .btns .share{flex:none;width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:none;color:var(--fg);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
-html[data-d="dark"] .btns .share{width:42px;height:38px;border-radius:7px;border:1px solid var(--line)}
+html[data-d] .btns .share{width:44px;height:42px;border-radius:9px;border:1px solid var(--line)}
 .btns .share.done{color:var(--green);border-color:var(--green)}
 </style>
 </head>
 <body>
-<noscript><div style="padding:16px;max-width:640px;margin:0 auto;font:16px/1.5 system-ui,sans-serif;color:#EDEDEF;background:#0B0C0E">
+<noscript><div style="padding:16px;max-width:640px;margin:0 auto;font:16px/1.5 system-ui,sans-serif;color:#13201B;background:#FFFFFF">
 <h1 style="font-size:20px">Χάρτης ανοιχτών φαρμακείων</h1>
-<p>Ο χάρτης χρειάζεται JavaScript. Τις σημερινές εφημερίες ανά περιοχή τις βλέπεις και χωρίς αυτό: <a href="/efimeries/" style="color:#4ADE80">Εφημερίες ανά περιοχή</a> · <a href="/efimeries/patra/" style="color:#4ADE80">Πάτρα</a> · <a href="/efimeries/athina/" style="color:#4ADE80">Αθήνα</a> · <a href="/efimeries/thessaloniki/" style="color:#4ADE80">Θεσσαλονίκη</a>.</p>
+<p>Ο χάρτης χρειάζεται JavaScript. Τις σημερινές εφημερίες ανά περιοχή τις βλέπεις και χωρίς αυτό: <a href="/efimeries/" style="color:#00733F">Εφημερίες ανά περιοχή</a>, <a href="/efimeries/patra/" style="color:#00733F">Πάτρα</a>, <a href="/efimeries/athina/" style="color:#00733F">Αθήνα</a>, <a href="/efimeries/thessaloniki/" style="color:#00733F">Θεσσαλονίκη</a>.</p>
 </div></noscript>
 <div id="map" role="region" aria-label="Χάρτης με τα φαρμακεία"></div>
 
 <div class="top">
   <div class="brand">
-    <div class="logo neon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 18 18"><path class="tube" d="M6.5 1h5v5.5H17v5h-5.5V17h-5v-5.5H1v-5h5.5z"/><path class="core" d="M6.5 1h5v5.5H17v5h-5.5V17h-5v-5.5H1v-5h5.5z"/></svg></div>
-    <div><h1>Εφημερίες Φαρμακείων</h1><p class="sub"><i class="livedot" title="Ζωντανά"></i><span id="clock">&nbsp;</span></p></div>
+    <a class="logo" href="./" aria-label="Αρχική"><svg width="24" height="24" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.5 1h5v5.5H17v5h-5.5V17h-5v-5.5H1v-5h5.5z"/></svg></a>
+    <div><h1>Ανοιχτά Φαρμακεία</h1><p class="sub"><i class="livedot" title="Ζωντανά"></i><span id="clock">&nbsp;</span></p></div>
   </div>
   <div class="fabs">
     <button class="fab loc" id="locate" aria-label="Η θέση μου"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg></button>
@@ -249,7 +246,7 @@ html[data-d="dark"] .btns .share{width:42px;height:38px;border-radius:7px;border
 </div>
 
 <div class="legend" aria-label="Υπόμνημα">
-  <span><i style="background:#07794D"></i>Ανοιχτό τώρα</span>
+  <span><i id="lgOn" style="background:#0A8A4B"></i>Ανοιχτό τώρα</span>
   <span><i id="lgOff" style="background:#A3A9B2"></i>Κλειστό τώρα</span>
 </div>
 
@@ -266,7 +263,7 @@ html[data-d="dark"] .btns .share{width:42px;height:38px;border-radius:7px;border
       <button role="tab" data-view="today" aria-selected="false">Σήμερα</button>
       <button role="tab" data-view="tomorrow" aria-selected="false">Αύριο</button>
     </div>
-    <div class="chipsrow"><button type="button" id="dutyOnly" aria-pressed="false">Μόνο εφημερίες</button><a class="hlink" href="nosokomeia/xartis/"><span class="hicon">H</span> Νοσοκομεία →</a></div>
+    <div class="chipsrow"><button type="button" id="dutyOnly" aria-pressed="false">Μόνο εφημερίες</button><a class="hlink" href="nosokomeia/xartis/"><span class="hicon">H</span>Νοσοκομεία</a></div>
     <div class="sum">
       <div class="sumtext"><p class="big" id="big">Φόρτωση…</p><p class="small" id="small">&nbsp;</p></div>
       <div class="mode" id="mode" role="group" aria-label="Πώς θα πας (αν δεν διαλέξεις: με τα πόδια ως 2 χλμ, μετά με αμάξι)" hidden>
@@ -281,7 +278,8 @@ html[data-d="dark"] .btns .share{width:42px;height:38px;border-radius:7px;border
       <div><b>Βάλ' το στην αρχική οθόνη</b><span>Ανοίγει σαν εφαρμογή, για να το βρίσκεις αμέσως όταν το χρειαστείς.</span><span class="how" id="installHow" hidden></span></div>
       <div class="ibtns"><button type="button" id="installBtn">Πρόσθεσέ το</button><button type="button" id="installX" aria-label="Όχι τώρα">✕</button></div>
     </div>
-    <p class="note">Πηγή: <a href="https://www.vrisko.gr/efimeries-farmakeion/" target="_blank" rel="noopener">vrisko.gr</a> (Φαρμακευτικοί Σύλλογοι) · όλα τα φαρμακεία: © OpenStreetMap, © Overture Maps · τελευταία ενημέρωση <span id="upd">…</span>.<br>Οι εφημερίες αλλάζουν καμιά φορά τελευταία στιγμή. Πάρε τηλέφωνο πριν πας.<br><a href="./">Αρχική</a> · <a href="efimeries/">Εφημερίες ανά περιοχή</a> · <a href="odigos.html">Οδηγός εφημεριών</a> · <a href="about.html">Σχετικά &amp; επικοινωνία</a> · <a href="privacy.html">Πολιτική απορρήτου</a></p>
+    <p class="note">Εφημερίες από τα προγράμματα των Φαρμακευτικών Συλλόγων, μέσω <a href="https://www.vrisko.gr/efimeries-farmakeion/" target="_blank" rel="noopener">vrisko.gr</a>. Όλα τα φαρμακεία: © OpenStreetMap, © Overture Maps. Τελευταία ενημέρωση <span id="upd">…</span>.<br>Οι εφημερίες αλλάζουν καμιά φορά τελευταία στιγμή. Πάρε τηλέφωνο πριν πας.</p>
+    <p class="note links"><a href="./">Αρχική</a><a href="efimeries/">Εφημερίες ανά περιοχή</a><a href="nosokomeia/">Νοσοκομεία</a><a href="odigos.html">Οδηγός εφημεριών</a><a href="about.html">Σχετικά</a><a href="privacy.html">Απόρρητο</a></p>
   </div>
 </section>
 
@@ -325,13 +323,13 @@ function status0(p) {
   const cur = p.slots.filter(s => s.from <= n && n < s.to).sort((a, b) => b.to.localeCompare(a.to))[0];
   if (cur) {
     const left = mins(cur.to) - nm;
-    return { k: 'open', slot: cur, text: left <= 60 ? `Κλείνει σε ${left}′ · ${hhmm(cur.to)}` : `Ανοιχτό ως ${hhmm(cur.to)}`, color: left <= 60 ? 'var(--amber)' : 'var(--green)', left };
+    return { k: 'open', slot: cur, text: left <= 60 ? `Κλείνει σε ${left}′ (${hhmm(cur.to)})` : `Ανοιχτό ως ${hhmm(cur.to)}`, color: left <= 60 ? 'var(--amber)' : 'var(--green)', left };
   }
   const next = p.slots.filter(s => s.from > n).sort((a, b) => a.from.localeCompare(b.from))[0];
   if (next) {
     const inM = mins(next.from) - nm;
     const when = next.from.slice(0, 10) === n.slice(0, 10) ? hhmm(next.from) : (next.from.slice(0, 10) === addDays(n.slice(0, 10), 1) ? 'αύριο ' + hhmm(next.from) : hhmm(next.from));
-    return { k: 'later', slot: next, text: inM <= 90 ? `Ανοίγει σε ${inM}′ · ${hhmm(next.from)}` : `Ανοίγει ${when}`, color: 'var(--amber)', inM };
+    return { k: 'later', slot: next, text: inM <= 90 ? `Ανοίγει σε ${inM}′ (${hhmm(next.from)})` : `Ανοίγει ${when}`, color: 'var(--amber)', inM };
   }
   return { k: 'off', text: 'Έκλεισε', color: 'var(--muted)' };
 }
@@ -359,7 +357,7 @@ function regStatus0() {
   const wd = new Date(Date.UTC(y, mo - 1, d)).getUTCDay(), nm = +n.slice(11, 13) * 60 + +n.slice(14, 16);
   if (isHoliday(n.slice(0, 10))) return { k: 'off', reg: true, text: 'Κλειστό (αργία)', color: 'var(--muted)' };
   const cur = REG[wd].find(([a, b]) => nm >= a && nm < b);
-  if (cur) { const left = cur[1] - nm; return { k: 'open', reg: true, text: (left <= 60 ? `Κλείνει σε ${left}′ · ` : 'Ανοιχτό ως ') + fmt(cur[1]), color: left <= 60 ? 'var(--amber)' : 'var(--green)', left }; }
+  if (cur) { const left = cur[1] - nm; return { k: 'open', reg: true, text: left <= 60 ? `Κλείνει σε ${left}′ (${fmt(cur[1])})` : 'Ανοιχτό ως ' + fmt(cur[1]), color: left <= 60 ? 'var(--amber)' : 'var(--green)', left }; }
   const nx = REG[wd].find(([a]) => a > nm);
   if (nx) return { k: 'later', reg: true, text: 'Ανοίγει ' + fmt(nx[0]), color: 'var(--muted)', inM: nx[0] - nm };
   return { k: 'off', reg: true, text: 'Κλειστό τώρα', color: 'var(--muted)' };
@@ -415,13 +413,13 @@ function card(p, st, extra) {
   // Προλαβαίνεις: πράσινος ο χρόνος δεξιά. Δεν προλαβαίνεις: μία γραμμή προειδοποίηση.
   const r = reach(p, st), re = el.querySelector('.reach');
   if (r && r.ok) { const t = el.querySelector('.dist span'); t.classList.add('ok'); t.textContent = '✓ ' + t.textContent; }
-  if (r && !r.ok) { re.hidden = false; re.className = 'reach no'; re.textContent = `✕ Δεν προλαβαίνεις · κλείνει σε ${r.left}′`; }
-  el.querySelector('.kind').textContent = ' · ' + (p.reg ? 'Κανονικό ωράριο' : st.slot && st.slot.type === 'extended' ? 'Διευρυμένο' : 'Εφημερία');
-  el.querySelector('.kfull').textContent = p.reg ? 'Κανονικό ωράριο (το συνηθισμένο, όχι επιβεβαιωμένο)' : kindOf(st.slot) + (st.slot ? ' · ' + slotLabel(st.slot) : '');
-  el.querySelector('.addr').textContent = [p.address, p.area && p.area !== p.town ? p.area : '', (p.zip ? p.zip + ' ' : '') + (p.town || '')].filter(Boolean).join(', ') + (p.ap ? ' · θέση στον χάρτη κατά προσέγγιση' : '');
+  if (r && !r.ok) { re.hidden = false; re.className = 'reach no'; re.textContent = `Δεν προλαβαίνεις: κλείνει σε ${r.left}′`; }
+  el.querySelector('.kind').textContent = (p.reg ? 'Κανονικό ωράριο' : st.slot && st.slot.type === 'extended' ? 'Διευρυμένο' : 'Εφημερία');
+  el.querySelector('.kfull').textContent = p.reg ? 'Κανονικό ωράριο (το συνηθισμένο, όχι επιβεβαιωμένο)' : kindOf(st.slot) + (st.slot ? ', ' + slotLabel(st.slot) : '');
+  el.querySelector('.addr').textContent = [p.address, p.area && p.area !== p.town ? p.area : '', (p.zip ? p.zip + ' ' : '') + (p.town || '')].filter(Boolean).join(', ') + (p.ap ? '. Θέση στον χάρτη κατά προσέγγιση' : '');
   el.querySelector('.phone').textContent = p.phone ? 'Τηλ. ' + p.phone.replace(/^(\d{4})(\d+)/, '$1 $2') : 'Δεν υπάρχει τηλέφωνο';
   if (!p.phone) el.querySelector('.call').remove();
-  if (p.oh) el.querySelector('.addr').textContent += ' · Ωράριο στο OpenStreetMap: ' + p.oh;
+  if (p.oh) el.querySelector('.addr').textContent += '. Ωράριο στο OpenStreetMap: ' + p.oh;
   el.querySelector('.row').onclick = () => select(p === state.sel ? null : p, true);
   el.querySelector('.share').onclick = e => share(p, e.currentTarget);
   el.querySelector('.rep').href = repUrl(p, st);
@@ -437,7 +435,7 @@ function dirUrl(p) { return 'https://www.google.com/maps/dir/?api=1&destination=
 async function share(p, btn) {
   const st = status(p);
   const kind = p.reg ? 'κανονικό ωράριο' : st.slot && st.slot.type === 'extended' ? 'διευρυμένο ωράριο' : 'εφημερία';
-  const text = [p.name, st.text + ' · ' + kind, [p.address, p.town && !(p.address || '').includes(p.town) ? p.town : ''].filter(Boolean).join(', '), p.phone ? 'Τηλ. ' + p.phone : '', 'Οδηγίες: ' + dirUrl(p)].filter(Boolean).join('\n');
+  const text = [p.name, st.text + ', ' + kind, [p.address, p.town && !(p.address || '').includes(p.town) ? p.town : ''].filter(Boolean).join(', '), p.phone ? 'Τηλ. ' + p.phone : '', 'Οδηγίες: ' + dirUrl(p)].filter(Boolean).join('\n');
   try {
     if (navigator.share) { await navigator.share({ title: p.name, text }); return; }
     await navigator.clipboard.writeText(text);
@@ -541,12 +539,12 @@ function renderList0() {
     $('big').textContent = (open.length === 1 ? '1 ανοιχτό τώρα' : open.length + ' ανοιχτά τώρα');
     const near = open[0], d = near && dist(near), nr = near && reach(near, status(near));
     $('small').textContent = !open.length ? (later[0] ? 'Το επόμενο εδώ ανοίγει ' + hhmm(status(later[0]).slot.from) : 'Κανένα σε αυτό το σημείο του χάρτη')
-      : nr ? (nr.ok ? `Πιο κοντινό: ${short(near.name)} · ${nr.t}′` : 'Δεν προλαβαίνεις κανένα ανοιχτό · δες «Ανοίγουν αργότερα»')
-      : d ? 'Πιο κοντινό: ' + short(near.name) + ' · ' + d.text : (where ? where + ' · πάτα το βελάκι για απόσταση' : 'Πάτα το βελάκι για απόσταση και χρόνο');
+      : nr ? (nr.ok ? `Πιο κοντινό: ${short(near.name)}, ${nr.t}′` : 'Δεν προλαβαίνεις κανένα ανοιχτό. Δες «Ανοίγουν αργότερα».')
+      : d ? 'Πιο κοντινό: ' + short(near.name) + ', ' + d.text : (where ? where + ': πάτα το βελάκι για απόσταση' : 'Πάτα το βελάκι για απόσταση και χρόνο');
     open.slice(0, MAX_ITEMS).forEach(p => list.appendChild(card(p, status(p))));
     const regNear = nearby(state.reg) || [];
     if (!state.dutyOnly && regStatus().k === 'open' && regNear.length) {
-      const g = document.createElement('p'); g.className = 'group'; g.textContent = 'Ανοιχτά με κανονικό ωράριο · ' + regNear.length; list.appendChild(g);
+      const g = document.createElement('p'); g.className = 'group'; g.textContent = 'Ανοιχτά με κανονικό ωράριο (' + regNear.length + ')'; list.appendChild(g);
       regNear.sort((a, b) => rk(a) - rk(b) || sortKey(a) - sortKey(b)).slice(0, 25).forEach(p => list.appendChild(card(p, regStatus())));
       $('big').textContent = (open.length + regNear.length) + ' ανοιχτά τώρα';
       if (!d && !open.length) $('small').textContent = (where ? where + ': ' : '') + 'κανονικό ωράριο φαρμακείων';
@@ -568,16 +566,16 @@ function renderList0() {
         box.innerHTML = '<b>Τώρα δεν εφημερεύει κανένα φαρμακείο κοντά σου</b>';
         box.append(`Το επόμενο εδώ ανοίγει ${status(later[0]).text.replace(/^Ανοίγει /, '')}. Πάρε τηλέφωνο πριν πας. Σε επείγον: 166.`);
         list.prepend(box);
-        const g = document.createElement('p'); g.className = 'group'; g.textContent = `Το πιο κοντινό ανοιχτό τώρα · ${kmTxt} χλμ μακριά`; list.appendChild(g);
+        const g = document.createElement('p'); g.className = 'group'; g.textContent = `Το πιο κοντινό ανοιχτό τώρα, ${kmTxt} χλμ μακριά`; list.appendChild(g);
         list.appendChild(card(best, status(best)));
-        $('small').textContent = 'Κανένα ανοιχτό κοντά · το επόμενο ανοίγει ' + hhmm(status(later[0]).slot.from);
+        $('small').textContent = 'Κανένα ανοιχτό κοντά. Το επόμενο ανοίγει ' + hhmm(status(later[0]).slot.from);
       } else if (best) {
         const box = document.createElement('div'); box.className = 'far';
         box.innerHTML = '<b>Κανένα ανοιχτό σε αυτό το σημείο</b>';
         box.append('Το πιο κοντινό ανοιχτό είναι ' + kmTxt + ' χλμ μακριά' + (best.town ? ', ' + best.town : '') + ':');
         list.prepend(box);
         const c = card(best, status(best)); box.after(c);
-        $('small').textContent = 'Το πιο κοντινό ανοιχτό: ' + kmTxt + ' χλμ' + (later[0] ? ' · εδώ ανοίγει ' + hhmm(status(later[0]).slot.from) : '');
+        $('small').textContent = 'Το πιο κοντινό ανοιχτό: ' + kmTxt + ' χλμ' + (later[0] ? '. Εδώ ανοίγει ' + hhmm(status(later[0]).slot.from) : '');
       } else if (!later.length) list.innerHTML = '<div class="empty"><b>Δεν βρέθηκαν φαρμακεία εδώ</b>Μίκρυνε λίγο τον χάρτη ή ψάξε άλλη πόλη.</div>';
     }
     const first = list.querySelector('.item');
@@ -587,7 +585,7 @@ function renderList0() {
     $('big').textContent = dayName(day).replace(/^./, c => c.toUpperCase());
     const inDay = s => state.view === 'today' ? inToday(s, n) : s.from.slice(0, 10) === day;
     const duty = ph.filter(p => p.slots.some(s => s.type === 'duty' && inDay(s)));
-    $('small').textContent = ph.length ? `${where ? where + ': ' : ''}${duty.length} εφημερεύουν · ${ph.length - duty.length} διευρυμένο` : '';
+    $('small').textContent = ph.length ? `${where ? where + ': ' : ''}${duty.length} εφημερεύουν, ${ph.length - duty.length} διευρυμένο` : '';
     if (!ph.length) {
       list.innerHTML = state.view === 'tomorrow'
         ? '<div class="empty"><b>Το πρόγραμμα της επόμενης μέρας δεν έχει βγει ακόμα</b>Θα εμφανιστεί εδώ μόλις το ανεβάσει ο Φαρμακευτικός Σύλλογος.</div>'
@@ -634,11 +632,18 @@ const satellite = {
     { id: 'names', type: 'raster', source: 'names' }
   ]
 };
-// Δύο χάρτες: ο σκούρος (κανονικός) και ο δορυφόρος
-const STYLES = { nyxta: { url: () => OFM + 'dark', glow: true }, doryforos: { url: () => satellite } };
-const STROKE = '#0B0C0E';
+// Τρεις χάρτες: ανοιχτός (μέρα), σκούρος (όταν το κινητό είναι σε σκοτεινή λειτουργία) και δορυφόρος
+const STYLES = { mera: { url: () => OFM + 'positron' }, nyxta: { url: () => OFM + 'dark' }, doryforos: { url: () => satellite } };
+// χρώματα για κάθε χάρτη: ανοιχτό τώρα / κλειστό / περίγραμμα / φωτοστέφανο
+const PAL = {
+  mera: { open: '#0A8A4B', off: '#A9B3AE', stroke: '#FFFFFF', halo: '#0A8A4B', haloOp: 0.16 },
+  nyxta: { open: '#1FA463', off: '#6F7C76', stroke: '#0E1513', halo: '#3CCB83', haloOp: 0.22 },
+  doryforos: { open: '#12A464', off: '#D5D9DE', stroke: '#FFFFFF', halo: '#12A464', haloOp: 0.22 }
+};
+const darkUI = () => document.documentElement.dataset.d === 'dark';
+const baseKey = () => (darkUI() ? 'nyxta' : 'mera');
 let satOn = false; try { satOn = localStorage.getItem('sat') === '1'; } catch (e) {}
-let styleKey = satOn ? 'doryforos' : 'nyxta';
+let styleKey = satOn ? 'doryforos' : baseKey();
 
 // Αν η βιβλιοθήκη του χάρτη δεν φορτώσει (αργό δίκτυο, μπλοκάρισμα), η λίστα δουλεύει κανονικά χωρίς χάρτη.
 function listOnlyMap(st) {
@@ -660,7 +665,7 @@ let mapReady = false;
 if (hasMap) map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right');
 else { const m = document.getElementById('map'); if (m) m.innerHTML = '<p style="padding:90px 20px 0;color:#8A8F98;text-align:center;font:500 14px/1.4 system-ui">Ο χάρτης δεν φόρτωσε (αργή σύνδεση).<br>Η λίστα από κάτω δουλεύει κανονικά.</p>'; }
 
-const COLORS = { open: '#07794D', later: '#A3A9B2', off: '#A3A9B2' }; // πράσινο = ανοιχτό τώρα, γκρι = κλειστό τώρα
+// πράσινο = ανοιχτό τώρα, γκρι = κλειστό τώρα (οι αποχρώσεις ανά χάρτη στο PAL)
 function geojson(list) {
   return { type: 'FeatureCollection', features: list.filter(p => p.lat != null).map(p => {
     const st = status(p);
@@ -677,32 +682,33 @@ function setupLayers() {
   const img = new Image(48, 48);
   img.onload = () => { if (!map.hasImage('ph-plus')) map.addImage('ph-plus', img, { pixelRatio: 2 }); };
   img.src = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 18 18"><path d="M6.5 1h5v5.5H17v5h-5.5V17h-5v-5.5H1v-5h5.5z" fill="#fff" transform="translate(4.5 4.5) scale(.5)"/></svg>');
-  const sat = styleKey === 'doryforos'; // στον δορυφόρο οι κουκίδες θέλουν ανοιχτό χρώμα και λευκό περίγραμμα για να φαίνονται
+  const P = PAL[styleKey] || PAL.mera; // στον δορυφόρο οι κουκίδες θέλουν ανοιχτό χρώμα και λευκό περίγραμμα για να φαίνονται
+  const sat = styleKey === 'doryforos';
   map.addSource('reg', { type: 'geojson', data: regGeojson() });
-  $('lgOff').style.background = sat ? '#D5D9DE' : '#A3A9B2';
+  $('lgOff').style.background = P.off; $('lgOn').style.background = P.open;
   map.addLayer({ id: 'reg-dot', type: 'circle', source: 'reg', minzoom: 9.5,
     paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 9.5, 2.2, 12, 3.6, 14, 5, 17, 8],
-      'circle-color': ['case', ['==', ['get', 'o'], 1], '#12A464', sat ? '#D5D9DE' : '#A3A9B2'],
-      'circle-stroke-color': sat ? '#ffffff' : '#0B0C0E', 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 10, sat ? 0.8 : 0.6, 15, 1.5],
+      'circle-color': ['case', ['==', ['get', 'o'], 1], P.open, P.off],
+      'circle-stroke-color': P.stroke, 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 10, sat ? 0.8 : 0.6, 15, 1.5],
       // κλειστά (π.χ. τη νύχτα): λίγο πιο αχνά από τα ανοιχτά, αλλά να φαίνονται καθαρά
       'circle-opacity': ['case', ['==', ['get', 'o'], 1], 1, 0.85] } });
   map.addSource('ph', { type: 'geojson', data: geojson([]) });
   map.addLayer({ id: 'ph-halo', type: 'circle', source: 'ph', filter: ['==', ['get', 'k'], 'open'],
-    paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 6, STYLES[styleKey].glow ? 8 : 4, 12, STYLES[styleKey].glow ? 24 : 13, 16, STYLES[styleKey].glow ? 36 : 22],
-      'circle-color': STYLES[styleKey].glow ? '#3DDC97' : '#12A464', 'circle-opacity': STYLES[styleKey].glow ? 0.35 : 0.22, 'circle-blur': STYLES[styleKey].glow ? 0.9 : 0 } });
+    paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 6, 4, 12, 13, 16, 22],
+      'circle-color': P.halo, 'circle-opacity': P.haloOp, 'circle-blur': 0 } });
   map.addLayer({ id: 'ph-dot', type: 'circle', source: 'ph',
     // τα ανοιχτά πάντα από πάνω (αν δύο φαρμακεία πέφτουν στο ίδιο σημείο, να μη σκεπάζει το γκρι το πράσινο)
     layout: { 'circle-sort-key': ['match', ['get', 'k'], 'open', 2, 'later', 1, 0] },
     paint: {
       'circle-radius': ['interpolate', ['linear'], ['zoom'], 6, ['match', ['get', 'k'], 'off', 1.5, 2.5], 12, ['case', ['==', ['get', 'sel'], 1], 14, ['match', ['get', 'k'], 'off', 6, 9]], 16, ['case', ['==', ['get', 'sel'], 1], 20, ['match', ['get', 'k'], 'off', 9, 15]]],
-      'circle-color': ['match', ['get', 'k'], 'open', COLORS.open, 'later', sat ? '#C9CED4' : COLORS.later, sat ? '#C9CED4' : COLORS.off],
-      'circle-stroke-color': sat ? '#ffffff' : STROKE, 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 6, 0.5, 12, 2, 16, 2.5] } });
+      'circle-color': ['match', ['get', 'k'], 'open', P.open, P.off],
+      'circle-stroke-color': P.stroke, 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 6, 0.5, 12, 2, 16, 2.5] } });
   map.addLayer({ id: 'ph-cross', type: 'symbol', source: 'ph', minzoom: 11.5,
     layout: { 'symbol-sort-key': ['match', ['get', 'k'], 'open', 2, 'later', 1, 0], 'icon-image': 'ph-plus', 'icon-size': ['interpolate', ['linear'], ['zoom'], 11.5, 0.45, 16, 0.85], 'icon-allow-overlap': true } });
-  // Νοσοκομεία σε εφημερία: κόκκινο «H»
+  // Νοσοκομεία σε εφημερία: η μπλε πινακίδα «H»
   const himg = new Image(56, 56);
   himg.onload = () => { if (!map.hasImage('hosp-h')) map.addImage('hosp-h', himg, { pixelRatio: 2 }); };
-  himg.src = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 28 28"><rect x="2" y="2" width="24" height="24" rx="6" fill="#DC2626" stroke="#fff" stroke-width="2"/><path d="M9 8v12M19 8v12M9 14h10" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>');
+  himg.src = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 28 28"><rect x="2" y="2" width="24" height="24" rx="5" fill="#0B4F8A" stroke="#fff" stroke-width="2"/><rect x="4.5" y="4.5" width="19" height="19" rx="3" fill="none" stroke="#fff" stroke-width="1"/><path d="M9 8v12M19 8v12M9 14h10" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>');
   map.addSource('hosp', { type: 'geojson', data: hospGeojson() });
   map.addLayer({ id: 'hosp', type: 'symbol', source: 'hosp', minzoom: 8,
     layout: { 'icon-image': 'hosp-h', 'icon-size': ['interpolate', ['linear'], ['zoom'], 8, 0.55, 13, 0.85, 16, 1], 'icon-allow-overlap': true, visibility: state.showHosp ? 'visible' : 'none' },
@@ -850,8 +856,8 @@ async function load(first) {
 function clock() {
   const d = new Date(), u = state.data && state.data.updated;
   // και πότε ενημερώθηκαν τα δεδομένα: σιγουριά ότι βλέπεις το σημερινό πρόγραμμα
-  const fresh = u ? ' · ενημέρωση ' + (u.slice(0, 10) === nowStr().slice(0, 10) ? '' : u.slice(8, 10) + '/' + u.slice(5, 7) + ' ') + hhmm(u) : '';
-  $('clock').textContent = d.toLocaleDateString('el-GR', { weekday: 'long', day: '2-digit', month: '2-digit', timeZone: 'Europe/Athens' }) + ' · ' + d.toLocaleTimeString('el-GR', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Europe/Athens' }) + fresh;
+  const fresh = u ? ', ενημέρωση ' + (u.slice(0, 10) === nowStr().slice(0, 10) ? '' : u.slice(8, 10) + '/' + u.slice(5, 7) + ' ') + hhmm(u) : '';
+  $('clock').textContent = d.toLocaleDateString('el-GR', { weekday: 'long', day: '2-digit', month: '2-digit', timeZone: 'Europe/Athens' }) + ', ' + d.toLocaleTimeString('el-GR', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Europe/Athens' }) + fresh;
 }
 
 // ---- αναζήτηση πόλης ----
@@ -895,8 +901,10 @@ $('sat').setAttribute('aria-pressed', satOn);
 $('sat').onclick = () => {
   satOn = !satOn; $('sat').setAttribute('aria-pressed', satOn);
   try { localStorage.setItem('sat', satOn ? '1' : '0'); } catch (e) {}
-  setStyleKey(satOn ? 'doryforos' : 'nyxta');
+  setStyleKey(satOn ? 'doryforos' : baseKey());
 };
+// Αν το κινητό αλλάξει από μέρα σε νύχτα (ή ανάποδα) με τη σελίδα ανοιχτή
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => { document.documentElement.dataset.d = e.matches ? 'dark' : 'light'; if (!satOn) setStyleKey(baseKey()); }); } catch (e) {}
 // Σύρσιμο της λίστας πάνω/κάτω με το δάχτυλο (κινητό): 3 θέσεις — χαμηλά, μέση, ψηλά
 (() => {
   const sh = $('sheet'), zones = [$('handle'), document.querySelector('#sheet .head')];
