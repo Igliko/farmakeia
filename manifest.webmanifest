@@ -1,16 +1,28 @@
 {
-  "name": "Εφημερίες Φαρμακείων",
-  "short_name": "Εφημερίες",
-  "description": "Ποια φαρμακεία είναι ανοιχτά τώρα σε όλη την Ελλάδα, σε χάρτη.",
+  "id": "/xartis/",
+  "name": "Ανοιχτά Φαρμακεία – εφημερίες",
+  "short_name": "Φαρμακεία",
+  "description": "Ποια φαρμακεία είναι ανοιχτά τώρα σε όλη την Ελλάδα: εφημερεύοντα και διευρυμένου ωραρίου, σε χάρτη.",
   "lang": "el",
+  "dir": "ltr",
   "start_url": "/xartis/",
   "scope": "/",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#0B0C0E",
   "theme_color": "#0B0C0E",
+  "categories": ["health", "medical", "navigation"],
   "icons": [
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "screenshots": [
+    { "src": "/icons/shot-1.jpg", "sizes": "1080x2337", "type": "image/jpeg", "form_factor": "narrow", "label": "Ανοιχτά φαρμακεία τώρα, κοντά σου" },
+    { "src": "/icons/shot-2.jpg", "sizes": "1080x2337", "type": "image/jpeg", "form_factor": "narrow", "label": "Εφημερίες ανά περιοχή" }
+  ],
+  "shortcuts": [
+    { "name": "Χάρτης", "url": "/xartis/", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Εφημερίες ανά περιοχή", "url": "/efimeries/", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
   ]
 }
