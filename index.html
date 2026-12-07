@@ -87,6 +87,12 @@ details p{margin:8px 0 2px}
 .counter div{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:12px;padding:9px 10px}
 .counter b{display:block;font-size:clamp(19px,5.5vw,26px);line-height:1.1;color:var(--green);font-variant-numeric:tabular-nums}
 .counter span{display:block;font-size:12.5px;line-height:1.3;color:var(--muted)}
+.hosp{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0}
+.hosp .hl{display:flex;gap:10px;align-items:flex-start;margin:0 0 10px}
+.hb{flex:none;width:24px;height:24px;border-radius:6px;background:#DC2626;color:#fff;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center}
+.hbtn{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:12px}
+.hbtn .tomap{margin:0;padding:11px 18px;display:inline-block}
+.small{font-size:14px}
 .sos{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:12px 0}
 .sos a{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);text-decoration:none;color:var(--fg)}
 .sos a b{font-size:22px;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -115,7 +121,7 @@ details p{margin:8px 0 2px}
 <section class="hero hero1">
   <span class="badge"><i></i>Ενημερώνεται αυτόματα όλη μέρα</span>
   <h1>Ποιο φαρμακείο είναι <em>ανοιχτό τώρα</em> κοντά σου;</h1>
-  <p class="lead">Εφημερεύοντα, διανυκτερεύοντα και διευρυμένου ωραρίου σε όλη την Ελλάδα, με απόσταση, τηλέφωνο και οδηγίες. Δωρεάν, χωρίς εγγραφή.</p>
+  <p class="lead">Εφημερεύοντα, διανυκτερεύοντα και διευρυμένου ωραρίου σε όλη την Ελλάδα, με απόσταση, τηλέφωνο και οδηγίες. Και τα <a href="/nosokomeia/">εφημερεύοντα νοσοκομεία</a>. Δωρεάν, χωρίς εγγραφή.</p>
   <button class="go" id="go" type="button"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/></svg>Βρες τα πιο κοντινά μου</button>
   <div class="or">ή γράψε πόλη / περιοχή</div>
   <form class="search" id="sf" role="search" autocomplete="off">
@@ -142,12 +148,22 @@ details p{margin:8px 0 2px}
 </section>
 
 <h2>Σε επείγον</h2>
-<p class="muted" style="margin:0">Αν κάποιος χρειάζεται γιατρό ή ασθενοφόρο, μην ψάχνεις φαρμακείο: πάρε τηλέφωνο. Δες και τα <a href="/nosokomeia/">εφημερεύοντα νοσοκομεία σήμερα</a>.</p>
+<p class="muted" style="margin:0">Αν κάποιος χρειάζεται γιατρό ή ασθενοφόρο, μην ψάχνεις φαρμακείο: πάρε τηλέφωνο.</p>
 <div class="sos">
   <a class="red" href="tel:166"><b>166</b><span>ΕΚΑΒ, ασθενοφόρο</span></a>
   <a class="red" href="tel:112"><b>112</b><span>Ευρωπαϊκός αριθμός έκτακτης ανάγκης</span></a>
   <a href="tel:2107793777"><b>210 7793777</b><span>Κέντρο Δηλητηριάσεων, όλο το 24ωρο</span></a>
   <a href="tel:100"><b>100</b><span>Αστυνομία</span></a>
+</div>
+
+<h2>Εφημερεύοντα νοσοκομεία</h2>
+<div class="hosp">
+  <p class="hl"><span class="hb">H</span><span id="hNow">Ποιο νοσοκομείο εφημερεύει σήμερα, ανά κλινική (παθολογική, χειρουργική, παιδιατρική, καρδιολογική…) και ώρα.</span></p>
+  <div class="chips">
+    <a href="/nosokomeia/athina/">Αθήνα</a><a href="/nosokomeia/thessaloniki/">Θεσσαλονίκη</a><a href="/nosokomeia/patra/">Πάτρα</a><a href="/nosokomeia/irakleio/">Ηράκλειο</a><a href="/nosokomeia/larisa/">Λάρισα</a><a href="/nosokomeia/ioannina/">Ιωάννινα</a><a href="/nosokomeia/argolida/">Αργολίδα</a>
+  </div>
+  <div class="hbtn"><a class="tomap" href="/nosokomeia/xartis/">Χάρτης νοσοκομείων</a><a href="/nosokomeia/">Όλες οι εφημερίες νοσοκομείων →</a></div>
+  <p class="muted small" style="margin:8px 0 0">Πάντα πάρε πρώτα τηλέφωνο στο 166 αν είναι σοβαρό. Οι κλινικές που εφημερεύουν αλλάζουν κάθε μέρα.</p>
 </div>
 
 <h2>Χρήσιμοι οδηγοί</h2>
@@ -162,6 +178,7 @@ details p{margin:8px 0 2px}
   <div><b>Όλη η Ελλάδα</b><p>Εφημερίες από 490+ περιοχές και πάνω από 8.000 φαρμακεία στον χάρτη.</p></div>
   <div><b>Ανοιχτά αυτή τη στιγμή</b><p>Δεν χρειάζεται να ψάχνεις λίστες: βλέπεις μόνο όσα είναι ανοιχτά τώρα και πότε κλείνουν.</p></div>
   <div><b>Πόσο μακριά είναι</b><p>Απόσταση και χρόνος με τα πόδια ή με αμάξι, και οδηγίες με ένα πάτημα.</p></div>
+  <div><b>Και νοσοκομεία</b><p>Ποιο νοσοκομείο εφημερεύει σήμερα και για ποια κλινική, σε Αθήνα, Θεσσαλονίκη, Πάτρα και άλλες πόλεις.</p></div>
   <div><b>Πάντα φρέσκο</b><p>Τα προγράμματα των Φαρμακευτικών Συλλόγων ενημερώνονται αυτόματα πολλές φορές την ημέρα.</p></div>
 </div>
 
@@ -179,11 +196,23 @@ details p{margin:8px 0 2px}
 
 <h2>Συχνές ερωτήσεις</h2>
 <details><summary>Ποια φαρμακεία εφημερεύουν και διανυκτερεύουν απόψε;</summary><p>Πάτα «Βρες τα πιο κοντινά μου» πιο πάνω ή διάλεξε την <a href="/efimeries/">περιοχή σου</a>. Βλέπεις ποια εφημερεύουν σήμερα, ως τι ώρα, και ποια αύριο.</p></details>
+<details><summary>Ποιο νοσοκομείο εφημερεύει σήμερα;</summary><p>Δες τα <a href="/nosokomeia/">εφημερεύοντα νοσοκομεία</a> ή τον <a href="/nosokomeia/xartis/">χάρτη νοσοκομείων</a>: για κάθε νοσοκομείο βλέπεις ποιες κλινικές εφημερεύουν και ως τι ώρα. Σε κάτι σοβαρό πάρε το 166.</p></details>
 <details><summary>Τι είναι το διευρυμένο ωράριο;</summary><p>Φαρμακεία που μένουν ανοιχτά συνεχόμενα, συνήθως 08:00–21:00, χωρίς μεσημεριανό διάλειμμα. Δεν είναι εφημερία, αλλά σε βολεύουν όταν τα άλλα είναι κλειστά. Περισσότερα στον <a href="/odigos.html">οδηγό εφημεριών</a>.</p></details>
 <details><summary>Από πού έρχονται τα δεδομένα;</summary><p>Οι εφημερίες από τα προγράμματα των Φαρμακευτικών Συλλόγων (μέσω vrisko.gr) και όλα τα φαρμακεία από το OpenStreetMap και το Overture Maps. Καμιά φορά οι εφημερίες αλλάζουν τελευταία στιγμή, γι' αυτό πάρε τηλέφωνο πριν πας.</p></details>
 <details><summary>Κοστίζει κάτι; Πρέπει να κάνω λογαριασμό;</summary><p>Όχι. Είναι δωρεάν και δεν χρειάζεται εγγραφή. Η τοποθεσία σου μένει μόνο στο κινητό σου και δεν αποθηκεύεται πουθενά.</p></details>
 <details><summary>Μπορώ να το βάλω στο κινητό σαν εφαρμογή;</summary><p>Ναι. Άνοιξε τον <a href="/xartis/">χάρτη</a> και από το μενού του browser διάλεξε «Προσθήκη στην αρχική οθόνη». Υπάρχει και Telegram bot που σου στέλνει τα κοντινά ανοιχτά φαρμακεία (δες <a href="/about.html">Σχετικά</a>).</p></details>
 </main>
+<script>
+(async () => {
+  try {
+    const d = await (await fetch('/data/hospitals.json?t=' + Math.floor(Date.now() / 6e5))).json();
+    const o = {}; for (const x of new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Athens', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date())) o[x.type] = x.value;
+    const now = `${o.year}-${o.month}-${o.day}T${o.hour}:${o.minute}`;
+    const on = (d.hospitals || []).filter((h) => (h.slots || []).some((s) => s.from <= now && now < s.to));
+    if (on.length) document.getElementById('hNow').innerHTML = `<b>${on.length} νοσοκομεία εφημερεύουν αυτή τη στιγμή</b> σε ${new Set(on.map((h) => h.city)).size} πόλεις. Δες ποιο, για ποια κλινική και ως τι ώρα.`;
+  } catch (e) {}
+})();
+</script>
 <footer><a href="/xartis/">Χάρτης</a><a href="/efimeries/">Εφημερίες ανά περιοχή</a><a href="/nosokomeia/">Εφημερεύοντα νοσοκομεία</a><a href="/odigoi/">Οδηγοί</a><a href="/odigos.html">Οδηγός εφημεριών</a><a href="/about.html">Σχετικά &amp; επικοινωνία</a><a href="/privacy.html">Πολιτική απορρήτου</a><span>© 2026 anoixtafarmakeia.gr</span></footer>
 <script>
 (() => {
