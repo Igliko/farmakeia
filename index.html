@@ -99,6 +99,11 @@ details p{margin:8px 0 2px}
 .art b{display:block;line-height:1.3}
 .art span{font-size:14px;color:var(--muted)}
 @media (prefers-reduced-motion:reduce){.mini .dot,.mini .ring,.badge i{animation:none}}
+.pv{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 10px}
+.pvh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}
+.pvh a{font-size:14px;text-decoration:none}
+.pvr{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:15px}
+.pvr small{display:block;color:var(--muted);font-size:13px}
 </style>
 </head>
 <body>
@@ -130,7 +135,7 @@ details p{margin:8px 0 2px}
   </a>
   <div class="counter">
     <div><b id="cOpen">–</b><span>σε εφημερία ή διευρυμένο, ανοιχτά τώρα</span></div>
-    <div><b id="cAreas">460+</b><span>περιοχές με εφημερίες</span></div>
+    <div><b>490+</b><span>περιοχές με εφημερίες</span></div>
     <div><b>8.000+</b><span>φαρμακεία στον χάρτη</span></div>
   </div>
   <p class="stat" id="stat"></p>
@@ -154,7 +159,7 @@ details p{margin:8px 0 2px}
 
 <h2>Γιατί να το χρησιμοποιήσεις</h2>
 <div class="feat">
-  <div><b>Όλη η Ελλάδα</b><p>Εφημερίες από 470+ περιοχές και πάνω από 8.000 φαρμακεία στον χάρτη.</p></div>
+  <div><b>Όλη η Ελλάδα</b><p>Εφημερίες από 490+ περιοχές και πάνω από 8.000 φαρμακεία στον χάρτη.</p></div>
   <div><b>Ανοιχτά αυτή τη στιγμή</b><p>Δεν χρειάζεται να ψάχνεις λίστες: βλέπεις μόνο όσα είναι ανοιχτά τώρα και πότε κλείνουν.</p></div>
   <div><b>Πόσο μακριά είναι</b><p>Απόσταση και χρόνος με τα πόδια ή με αμάξι, και οδηγίες με ένα πάτημα.</p></div>
   <div><b>Πάντα φρέσκο</b><p>Τα προγράμματα των Φαρμακευτικών Συλλόγων ενημερώνονται αυτόματα πολλές φορές την ημέρα.</p></div>
@@ -262,6 +267,18 @@ details p{margin:8px 0 2px}
     try { gtag('event', 'find_pharmacy', { method: label === 'Κοντά σου' ? 'location' : 'town' }); } catch (e) {}
   }
 
+  // ---- προεπισκόπηση: ανοιχτά τώρα σε μεγάλες πόλεις (πριν δώσει κάποιος τοποθεσία) ----
+  const CITIES = [['Αθήνα', [37.9838, 23.7275], 'athina'], ['Θεσσαλονίκη', [40.6401, 22.9444], 'thessaloniki'], ['Πάτρα', [38.2466, 21.7346], 'patra']];
+  function preview(d) {
+    const rows = CITIES.map(([name, c, slug]) => {
+      const open = d.list.filter((p) => p.lat != null && km(c, [p.lat, p.lng]) < 4).map((p) => ({ p, s: status(p), d: km(c, [p.lat, p.lng]) }))
+        .filter((x) => x.s.k === 'open').sort((a, b) => (a.s.kind === 'Εφημερία' ? 0 : 1) - (b.s.kind === 'Εφημερία' ? 0 : 1) || a.d - b.d).slice(0, 3);
+      if (!open.length) return '';
+      return `<div class="pv"><div class="pvh"><b>${name}</b><a href="/efimeries/${slug}/">όλα →</a></div>${open.map((x) => `<div class="pvr"><span>${esc(x.p.name)}<small>${esc(x.p.address || '')}</small></span><span class="st ${x.s.soon ? 'soon' : 'open'}">${esc(x.s.text)}</span></div>`).join('')}</div>`;
+    }).join('');
+    if (rows && !$('res').innerHTML.trim()) $('res').innerHTML = `<h2>Ανοιχτά αυτή τη στιγμή</h2><p class="sub">Παράδειγμα από τρεις πόλεις. Πάτα το πράσινο κουμπί για τα δικά σου κοντινά.</p>${rows}`;
+  }
+
   // ---- θέση ----
   function locate(auto) {
     if (!navigator.geolocation) { if (!auto) $('res').innerHTML = '<p class="load">Ο browser αυτός δεν δίνει τοποθεσία. Γράψε την πόλη σου.</p>'; return; }
@@ -301,8 +318,9 @@ details p{margin:8px 0 2px}
   idle(() => duty().then((d) => {
     const n = d.list.filter((p) => status(p).k === 'open').length;
     $('cOpen').textContent = n.toLocaleString('el-GR');
-    $('cAreas').textContent = new Set(d.list.map((p) => p.r || 'patra')).size.toLocaleString('el-GR');
-    $('stat').textContent = regOpen() ? 'Τώρα είναι και κανονικό ωράριο: ανοιχτά είναι και τα περισσότερα υπόλοιπα φαρμακεία.' : '';
+    const u = d.updated ? `Τελευταία ενημέρωση εφημεριών: ${+d.updated.slice(8, 10)}/${+d.updated.slice(5, 7)}, ${hm(d.updated)}.` : '';
+    $('stat').textContent = u + (regOpen() ? ' Τώρα είναι και κανονικό ωράριο: ανοιχτά είναι και τα περισσότερα υπόλοιπα φαρμακεία.' : '');
+    if (!$('res').innerHTML.trim()) preview(d);
   }).catch(() => {}));
 
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});

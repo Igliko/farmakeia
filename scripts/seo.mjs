@@ -34,6 +34,11 @@ const prefName = (p) => PREF[p] || (p ? p.charAt(0) + p.slice(1).toLowerCase().r
 const TR = { u: 'ou', α: 'a', β: 'v', γ: 'g', δ: 'd', ε: 'e', ζ: 'z', η: 'i', θ: 'th', ι: 'i', κ: 'k', λ: 'l', μ: 'm', ν: 'n', ξ: 'x', ο: 'o', π: 'p', ρ: 'r', σ: 's', ς: 's', τ: 't', υ: 'y', φ: 'f', χ: 'ch', ψ: 'ps', ω: 'o' };
 const prefSlug = (p) => 'nomos-' + [...norm(prefName(p)).replace(/ου/g, 'u').replace(/ευ/g, 'ev').replace(/αυ/g, 'av')].map((c) => TR[c] ?? (/[a-z0-9]/.test(c) ? c : '-')).join('').replace(/-+/g, '-').replace(/^-|-$/g, '');
 
+// Σημερινή ημερομηνία (ώρα Ελλάδας) για τους τίτλους: οι σελίδες ξαναφτιάχνονται κάθε πρωί
+const TODAY = (() => { const o = {}; for (const x of new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Athens', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date())) o[x.type] = x.value; return `${o.year}-${o.month}-${o.day}`; })();
+const DAYS = ['Κυριακή', 'Δευτέρα', 'Τρίτη', 'Τετάρτη', 'Πέμπτη', 'Παρασκευή', 'Σάββατο'];
+const dayTag = (() => { const d = new Date(TODAY + 'T12:00:00Z'); return `${DAYS[d.getUTCDay()]} ${d.getUTCDate()}/${d.getUTCMonth() + 1}`; })();
+
 // ---- δεδομένα ----
 const areas = (await readJson('data/areas.json', { items: [] })).items;
 if (areas.length < 50) throw new Error('Λίγες περιοχές στο areas.json: ' + areas.length);
@@ -122,7 +127,7 @@ const mapLink = (a) => a.c ? `/xartis/?c=${a.c[0].toFixed(4)},${a.c[1].toFixed(4
 // ---- σελίδα περιοχής ----
 function areaPage(a) {
   const path = `/efimeries/${a.slug}/`;
-  const title = `Εφημερεύοντα φαρμακεία ${a.name} σήμερα – διανυκτερεύοντα, ανοιχτά τώρα`;
+  const title = `Εφημερεύοντα φαρμακεία ${a.name} – ${dayTag} | διανυκτερεύοντα, ανοιχτά τώρα`;
   const nAll = a.roster.length + a.total;
   const desc = `Εφημερεύοντα και διανυκτερεύοντα φαρμακεία ${a.name} σήμερα και αύριο: ποια είναι ανοιχτά τώρα και ως τι ώρα, με διεύθυνση, τηλέφωνο και οδηγίες${nAll > 3 ? ` για ${nAll} φαρμακεία της περιοχής` : ''}. Ενημερώνεται αυτόματα κάθε μέρα.`;
   const kinds = (o) => o.k.includes('d') && o.k.includes('e') ? 'εφημερίες και διευρυμένο ωράριο' : o.k.includes('d') ? 'εφημερίες' : 'διευρυμένο ωράριο';
@@ -131,7 +136,7 @@ function areaPage(a) {
   a.thin = !a.roster.length && a.total < 3;
   const shops = a.shops.map((s) => `<li><b>${esc(s.n)}</b>${s.s ? ' — ' + esc(s.s) : ''}${s.t && norm(s.t) !== norm(a.name) ? ', ' + esc(s.t) : ''}${s.ph ? ` · <a href="tel:${esc(s.ph.replace(/[^\d+]/g, ''))}">${esc(phoneFmt(s.ph))}</a>` : ''}</li>`).join('\n');
   const near = a.near.map((b) => `<a href="/efimeries/${b.slug}/">${esc(b.name)}</a>`).join('');
-  return `${head({ title: title + ' | Ανοιχτά Φαρμακεία', desc, path, jsonld: crumbs([['Ανοιχτά Φαρμακεία', '/'], ['Εφημερίες ανά περιοχή', '/efimeries/'], [a.name, path]]), jsonld2: ldList, noindex: a.thin })}
+  return `${head({ title, desc, path, jsonld: crumbs([['Ανοιχτά Φαρμακεία', '/'], ['Εφημερίες ανά περιοχή', '/efimeries/'], [a.name, path]]), jsonld2: ldList, noindex: a.thin })}
 <body data-slug="${esc(a.slug)}">
 ${top(mapLink(a))}
 <main>
@@ -204,11 +209,11 @@ function prefPage(p, as) {
   const name = prefName(p), path = `/efimeries/${prefSlug(p)}/`;
   const sorted = [...as].sort((x, y) => x.name.localeCompare(y.name, 'el'));
   const nRost = as.reduce((n, a) => n + a.roster.length, 0);
-  const title = `Εφημερεύοντα φαρμακεία νομού ${name} σήμερα – διανυκτερεύοντα, ανοιχτά τώρα`;
+  const title = `Εφημερεύοντα φαρμακεία νομού ${name} – ${dayTag} | διανυκτερεύοντα, ανοιχτά τώρα`;
   const desc = `Εφημερεύοντα και διανυκτερεύοντα φαρμακεία σε όλο τον νομό ${name} σήμερα και αύριο: ${as.length} περιοχές${nRost ? `, ${nRost} φαρμακεία με εφημερίες` : ''}, με ωράρια, τηλέφωνα και οδηγίες.`;
   const c = as.filter((a) => a.c), mid = c.length ? [median(c.map((a) => a.c[0])), median(c.map((a) => a.c[1]))] : null;
   const mapHref = mid ? `/xartis/?c=${mid[0].toFixed(4)},${mid[1].toFixed(4)}` : '/xartis/';
-  return `${head({ title: title + ' | Ανοιχτά Φαρμακεία', desc, path, jsonld: crumbs([['Ανοιχτά Φαρμακεία', '/'], ['Εφημερίες ανά περιοχή', '/efimeries/'], ['Νομός ' + name, path]]) })}
+  return `${head({ title, desc, path, jsonld: crumbs([['Ανοιχτά Φαρμακεία', '/'], ['Εφημερίες ανά περιοχή', '/efimeries/'], ['Νομός ' + name, path]]) })}
 <body data-slugs="${esc(as.map((a) => a.slug).join(','))}">
 ${top(mapHref)}
 <main>
