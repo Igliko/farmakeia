@@ -57,3 +57,9 @@ footer a{color:var(--muted)}
 .kb{display:inline-block;font-size:12px;font-weight:600;line-height:1.2;padding:2px 7px;border-radius:5px;white-space:nowrap;vertical-align:1px}
 .kb.kd{background:rgba(96,165,250,.14);color:#7DB4FA}
 .kb.ke{background:rgba(251,191,36,.13);color:#F2C14E}
+.hos{margin-left:auto;flex:none;display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:8px;border:1px solid rgba(248,113,113,.45);color:#FCA5A5;text-decoration:none;font-weight:600;font-size:14px}
+.hos i{font-style:normal;width:18px;height:18px;border-radius:4px;background:#DC2626;color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.bar .home{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:430px){.bar .home{font-size:0;gap:0}}
+.hbox{display:flex;gap:10px;align-items:flex-start;border-color:rgba(248,113,113,.4)!important}
+.hb{flex:none;width:22px;height:22px;border-radius:5px;background:#DC2626;color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;margin-top:1px}

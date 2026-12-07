@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Εφημερεύοντα φαρμακεία τώρα – ανοιχτά κοντά σου | Ανοιχτά Φαρμακεία</title>
-<meta name="description" content="Βρες σε 2 δευτερόλεπτα το πιο κοντινό ανοιχτό φαρμακείο: εφημερεύοντα, διανυκτερεύοντα και διευρυμένου ωραρίου σε όλη την Ελλάδα, με απόσταση, τηλέφωνο και οδηγίες. Δωρεάν, χωρίς εγγραφή.">
+<title>Εφημερεύοντα φαρμακεία & νοσοκομεία τώρα – κοντά σου | Ανοιχτά Φαρμακεία</title>
+<meta name="description" content="Βρες σε 2 δευτερόλεπτα το πιο κοντινό ανοιχτό φαρμακείο: εφημερεύοντα, διανυκτερεύοντα και διευρυμένου ωραρίου σε όλη την Ελλάδα, με απόσταση, τηλέφωνο και οδηγίες, και ποιο νοσοκομείο εφημερεύει σήμερα ανά κλινική. Δωρεάν, χωρίς εγγραφή.">
 <meta name="theme-color" content="#0B0C0E">
 <link rel="canonical" href="https://anoixtafarmakeia.gr/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Ανοιχτά Φαρμακεία">
-<meta property="og:title" content="Ανοιχτά φαρμακεία τώρα, κοντά σου">
-<meta property="og:description" content="Εφημερεύοντα και ανοιχτά φαρμακεία σε όλη την Ελλάδα, με απόσταση, τηλέφωνο και οδηγίες.">
+<meta property="og:title" content="Ανοιχτά φαρμακεία και εφημερεύοντα νοσοκομεία τώρα">
+<meta property="og:description" content="Εφημερεύοντα και ανοιχτά φαρμακεία σε όλη την Ελλάδα, με απόσταση, τηλέφωνο και οδηγίες, και ποιο νοσοκομείο εφημερεύει σήμερα.">
 <meta property="og:url" content="https://anoixtafarmakeia.gr/">
 <meta property="og:image" content="https://anoixtafarmakeia.gr/icons/og.png">
 <meta property="og:image:width" content="1200">
@@ -83,7 +83,12 @@ details p{margin:8px 0 2px}
 @keyframes blink{50%{opacity:.35}}
 .mini .ring{animation:ring 2s ease-out infinite}
 @keyframes ring{0%{r:6;opacity:.8}100%{r:22;opacity:0}}
-.counter{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0}
+.gohosp{display:flex;align-items:center;gap:12px;margin-top:10px;padding:12px 16px;border-radius:14px;border:1.5px solid rgba(248,113,113,.5);background:rgba(220,38,38,.08);color:var(--fg);text-decoration:none}
+.gohosp i{flex:none;font-style:normal;width:30px;height:30px;border-radius:7px;background:#DC2626;color:#fff;font-weight:800;font-size:17px;display:flex;align-items:center;justify-content:center}
+.gohosp b{display:block;font-size:16.5px;color:#FCA5A5}
+.gohosp small{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.counter{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0}
+@media (min-width:640px){.counter{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .counter div{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:12px;padding:9px 10px}
 .counter b{display:block;font-size:clamp(19px,5.5vw,26px);line-height:1.1;color:var(--green);font-variant-numeric:tabular-nums}
 .counter span{display:block;font-size:12.5px;line-height:1.3;color:var(--muted)}
@@ -115,6 +120,7 @@ details p{margin:8px 0 2px}
 <body>
 <header><div class="bar">
   <a class="home" href="/"><i><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.5 1h5v5.5H17v5h-5.5V17h-5v-5.5H1v-5h5.5z" stroke="#4ADE80" stroke-width="1.35"/><path d="M6.5 1h5v5.5H17v5h-5.5V17h-5v-5.5H1v-5h5.5z" stroke="#E6FFEF" stroke-width=".45"/></svg></i>Ανοιχτά Φαρμακεία</a>
+  <a class="hos" href="/nosokomeia/"><i>H</i>Νοσοκομεία</a>
   <a class="map" href="/xartis/">Χάρτης</a>
 </div></header>
 <main>
@@ -123,6 +129,7 @@ details p{margin:8px 0 2px}
   <h1>Ποιο φαρμακείο είναι <em>ανοιχτό τώρα</em> κοντά σου;</h1>
   <p class="lead">Εφημερεύοντα, διανυκτερεύοντα και διευρυμένου ωραρίου σε όλη την Ελλάδα, με απόσταση, τηλέφωνο και οδηγίες. Και τα <a href="/nosokomeia/">εφημερεύοντα νοσοκομεία</a>. Δωρεάν, χωρίς εγγραφή.</p>
   <button class="go" id="go" type="button"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/></svg>Βρες τα πιο κοντινά μου</button>
+  <a class="gohosp" href="/nosokomeia/"><i>H</i><span><b>Ποιο νοσοκομείο εφημερεύει τώρα;</b><small id="hBtn">Ανά κλινική και ώρα · Αθήνα, Θεσσαλονίκη, Πάτρα και άλλες</small></span></a>
   <div class="or">ή γράψε πόλη / περιοχή</div>
   <form class="search" id="sf" role="search" autocomplete="off">
     <input id="q" type="search" placeholder="π.χ. Πάτρα, Γλυφάδα, Ρίο" aria-label="Πόλη ή περιοχή" enterkeyhint="search">
@@ -141,6 +148,7 @@ details p{margin:8px 0 2px}
   </a>
   <div class="counter">
     <div><b id="cOpen">–</b><span>σε εφημερία ή διευρυμένο, ανοιχτά τώρα</span></div>
+    <div><b id="cHosp" style="color:#F87171">–</b><span>νοσοκομεία σε εφημερία τώρα</span></div>
     <div><b>490+</b><span>περιοχές με εφημερίες</span></div>
     <div><b>8.000+</b><span>φαρμακεία στον χάρτη</span></div>
   </div>
@@ -209,6 +217,7 @@ details p{margin:8px 0 2px}
     const o = {}; for (const x of new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Athens', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date())) o[x.type] = x.value;
     const now = `${o.year}-${o.month}-${o.day}T${o.hour}:${o.minute}`;
     const on = (d.hospitals || []).filter((h) => (h.slots || []).some((s) => s.from <= now && now < s.to));
+    if (on.length) { document.getElementById('cHosp').textContent = on.length; document.getElementById('hBtn').textContent = `${on.length} εφημερεύουν αυτή τη στιγμή · δες ποιο, για ποια κλινική`; }
     if (on.length) document.getElementById('hNow').innerHTML = `<b>${on.length} νοσοκομεία εφημερεύουν αυτή τη στιγμή</b> σε ${new Set(on.map((h) => h.city)).size} πόλεις. Δες ποιο, για ποια κλινική και ως τι ώρα.`;
   } catch (e) {}
 })();

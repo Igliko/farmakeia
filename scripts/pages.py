@@ -31,6 +31,7 @@ def page(fn, title, desc, body):
 <body>
 <header><div class="bar">
   <a class="home" href="./"><i><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="{P}" stroke="#4ADE80" stroke-width="1.35"/><path d="{P}" stroke="#E6FFEF" stroke-width=".45"/></svg></i>Ανοιχτά Φαρμακεία</a>
+  <a class="hos" href="/nosokomeia/"><i>H</i>Νοσοκομεία</a>
   <a class="map" href="xartis/">Χάρτης</a>
 </div></header>
 <main>

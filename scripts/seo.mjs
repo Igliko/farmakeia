@@ -102,6 +102,16 @@ function todayList(slugs) {
   return `<h2>Πρόγραμμα σήμερα, ${dayTag}</h2><ul class="phs">${ps.slice(0, 60).map(li).join('')}</ul>${ps.length > 60 ? `<p class="muted small">και άλλα ${ps.length - 60} στον <a href="/xartis/">χάρτη</a>.</p>` : ''}`;
 }
 
+const hdata = await readJson('data/hospitals.json', { hospitals: [] });
+// Η πιο κοντινή πόλη με εφημερεύοντα νοσοκομεία (κέντρο = μέσος όρος των νοσοκομείων της)
+const HPAGE = { athina: ['athina', 'Αθήνα'], thessalonikh: ['thessaloniki', 'Θεσσαλονίκη'], patra: ['patra', 'Πάτρα'], hrakleio: ['irakleio', 'Ηράκλειο'], larisa: ['larisa', 'Λάρισα'], iwannina: ['ioannina', 'Ιωάννινα'], argolida: ['argolida', 'Αργολίδα'] };
+const hcent = Object.entries((hdata.hospitals || []).reduce((m, h) => { if (h.lat != null && HPAGE[h.city]) (m[h.city] ||= []).push([h.lat, h.lng]); return m; }, {})).map(([k, v]) => [HPAGE[k], [v.reduce((a, x) => a + x[0], 0) / v.length, v.reduce((a, x) => a + x[1], 0) / v.length]]);
+function hospBox(c) {
+  const best = c ? hcent.map(([pg, cc]) => [km(c, cc), pg]).sort((a, b) => a[0] - b[0])[0] : null;
+  const link = best && best[0] < 70 ? `<a href="/nosokomeia/${best[1][0]}/"><b>Εφημερεύοντα νοσοκομεία ${esc(best[1][1])} σήμερα</b></a>, ανά κλινική και ώρα` : `<a href="/nosokomeia/"><b>Εφημερεύοντα νοσοκομεία σήμερα</b></a> (Αθήνα, Θεσσαλονίκη, Πάτρα, Ηράκλειο, Λάρισα, Ιωάννινα, Αργολίδα)`;
+  return `<p class="box hbox"><span class="hb">H</span><span>Χρειάζεσαι γιατρό; ${link} · <a href="/nosokomeia/xartis/">χάρτης νοσοκομείων</a>. Σε επείγον: <a href="tel:166"><b>166</b></a>.</span></p>`;
+}
+
 // ---- κοινά κομμάτια ----
 const head = ({ title, desc, path, jsonld, jsonld2, noindex }) => `<!doctype html>
 <html lang="el">
@@ -131,6 +141,7 @@ const head = ({ title, desc, path, jsonld, jsonld2, noindex }) => `<!doctype htm
 ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld)}</script>\n` : ''}${jsonld2 ? `<script type="application/ld+json">${JSON.stringify(jsonld2).replace(/</g, '\\u003c')}</script>\n` : ''}</head>`;
 const top = (mapHref) => `<header><div class="bar">
   <a class="home" href="/"><i><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="${P}" stroke="#4ADE80" stroke-width="1.35"/><path d="${P}" stroke="#E6FFEF" stroke-width=".45"/></svg></i>Ανοιχτά Φαρμακεία</a>
+  <a class="hos" href="/nosokomeia/"><i>H</i>Νοσοκομεία</a>
   <a class="map" href="${mapHref}">Χάρτης</a>
 </div></header>`;
 const foot = `<p class="rep">Βρήκες λάθος (κλειστό φαρμακείο, λάθος τηλέφωνο ή διεύθυνση); Γράψε μας στο <a href="mailto:info@anoixtafarmakeia.gr?subject=${encodeURIComponent('Αναφορά λάθους')}">info@anoixtafarmakeia.gr</a></p><footer><a href="/">Αρχική</a><a href="/xartis/">Χάρτης</a><a href="/efimeries/">Εφημερίες ανά περιοχή</a><a href="/nosokomeia/">Νοσοκομεία</a><a href="/odigoi/">Οδηγοί</a><a href="/about.html">Σχετικά &amp; επικοινωνία</a><a href="/privacy.html">Πολιτική απορρήτου</a><span>© 2026 anoixtafarmakeia.gr</span></footer>
@@ -165,7 +176,7 @@ ${todayList([a.slug]) || `<p class="muted" id="live-msg">Εδώ εμφανίζο
 <noscript><p>Για να δεις τις σημερινές εφημερίες άνοιξε τον <a href="${mapLink(a)}">χάρτη</a>.</p></noscript>
 </section>
 
-${['athina', 'thessaloniki', 'patra', 'irakleio', 'larisa', 'ioannina'].includes(a.slug) ? `<p class="box">Χρειάζεσαι γιατρό; Δες τα <a href="/nosokomeia/${a.slug}/">εφημερεύοντα νοσοκομεία ${esc(a.name)} σήμερα</a>. Σε επείγον: <b>166</b>.</p>` : ''}
+${hospBox(a.c)}
 <h2>Πώς λειτουργούν οι εφημερίες εδώ</h2>
 <p>Το πρόγραμμα των εφημεριών για την περιοχή ${esc(a.name)} το ορίζει ο τοπικός Φαρμακευτικός Σύλλογος. Κάθε μέρα μερικά φαρμακεία μένουν ανοιχτά και μετά το κανονικό ωράριο (εφημερία), και κάποια από αυτά όλη τη νύχτα (διανυκτερεύοντα), ενώ κάποια άλλα έχουν <b>διευρυμένο ωράριο</b>, δηλαδή ανοιχτά συνεχόμενα από το πρωί ως το βράδυ. Η λίστα πιο πάνω ενημερώνεται αυτόματα πολλές φορές την ημέρα. Επειδή το πρόγραμμα αλλάζει καμιά φορά τελευταία στιγμή, καλό είναι να τηλεφωνείς πριν πας. Περισσότερα στον <a href="/odigos.html">οδηγό εφημεριών</a>.</p>
 ${a.roster.length ? `
@@ -243,6 +254,7 @@ ${top(mapHref)}
 ${todayList(as.map((a) => a.slug)) || `<p class="muted">Εδώ εμφανίζονται αυτόματα τα φαρμακεία που εφημερεύουν σήμερα και αύριο σε όλο τον νομό ${esc(name)}, με το ωράριό τους και αν είναι ανοιχτά αυτή τη στιγμή.</p>`}
 <noscript><p>Για τις σημερινές εφημερίες διάλεξε περιοχή πιο πάνω ή άνοιξε τον <a href="${mapHref}">χάρτη</a>.</p></noscript>
 </section>
+${hospBox(mid)}
 <h2>Πώς λειτουργούν οι εφημερίες</h2>
 <p>Τα προγράμματα εφημεριών τα ορίζουν οι Φαρμακευτικοί Σύλλογοι. Κάθε μέρα κάποια φαρμακεία μένουν ανοιχτά μετά το κανονικό ωράριο, το βράδυ, τη νύχτα, τα Σαββατοκύριακα και τις αργίες. Πάρε τηλέφωνο πριν πας, γιατί καμιά φορά αλλάζουν τελευταία στιγμή. Περισσότερα στον <a href="/odigos.html">οδηγό εφημεριών</a> και στο <a href="/odigoi/orario-farmakeion/">ωράριο φαρμακείων</a>.</p>
 </main>
@@ -256,7 +268,6 @@ ${foot}
 
 // ---- εφημερεύοντα νοσοκομεία (/nosokomeia/) ----
 const HCITY = { '': ['', ''], athina: ['athina', 'Αθήνα'], thessalonikh: ['thessaloniki', 'Θεσσαλονίκη'], patra: ['patra', 'Πάτρα'], hrakleio: ['irakleio', 'Ηράκλειο'], larisa: ['larisa', 'Λάρισα'], iwannina: ['ioannina', 'Ιωάννινα'], argolida: ['argolida', 'Αργολίδα'] };
-const hdata = await readJson('data/hospitals.json', { hospitals: [] });
 function hospPage(vk) {
   const [slug, name] = HCITY[vk];
   const path = vk ? `/nosokomeia/${slug}/` : '/nosokomeia/';
