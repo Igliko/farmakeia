@@ -3,6 +3,7 @@ import { addToRoster } from './roster.mjs';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { get, athensNow } from './net.mjs';
 import { parseList, parseCoords, merge } from './parse.mjs';
+import { tidyKit } from './names.mjs';
 
 const LIST_URL = 'https://www.vrisko.gr/efimeries-farmakeion/patra/';
 const DATA = new URL('../data/patra.json', import.meta.url);
@@ -11,7 +12,8 @@ const GEO = new URL('../data/geo.json', import.meta.url);
 const readJson = async (u, d) => { try { return JSON.parse(await readFile(u, 'utf8')); } catch { return d; } };
 
 const html = await get(LIST_URL);
-const fresh = merge(parseList(html));
+const tidy = await tidyKit();
+const fresh = merge(parseList(html)).map((p) => ({ ...p, name: tidy.name(p.name), address: tidy.street(p.address) }));
 if (!fresh.length) throw new Error('Δεν βρέθηκαν φαρμακεία: μάλλον άλλαξε η σελίδα του vrisko.');
 
 const geo = await readJson(GEO, {});

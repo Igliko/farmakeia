@@ -8,6 +8,7 @@ import { geocode } from './geocode.mjs';
 import { buildTowns, CITY } from './towns.mjs';
 import { addToRoster } from './roster.mjs';
 import { loadAll, exactPos, phoneIndex } from './fixpos.mjs';
+import { tidyKit } from './names.mjs';
 
 const BASE = 'https://www.vrisko.gr';
 const f = (p) => new URL('../data/' + p, import.meta.url);
@@ -150,10 +151,11 @@ console.log(`Θέσεις από OpenStreetMap: ${osm} από ${osmTried}`);
 
 // 4) Αρχείο για το σάιτ (σύντομα ονόματα πεδίων για μικρό μέγεθος)
 const names = Object.fromEntries(areas.items.map((a) => [a.slug, a.name]));
+const tidy = await tidyKit(); // «ΣΥΣΤΕΓΑΣΜΕΝΑ ΦΑΡΜΑΚΕΙΑ…» -> «Συστεγασμένα φαρμακεία…»
 const pharmacies = [...all.values()]
   .map((p) => {
     const c = geo[p.id] || patraGeo[p.id];
-    return { id: p.id, name: p.name, address: p.address, area: p.area !== 'Πάτρα' ? p.area : '', town: names[p.r] || '', zip: p.zip, phone: p.phone, mapUrl: c ? undefined : p.mapUrl, r: p.r,
+    return { id: p.id, name: tidy.name(p.name), address: tidy.street(p.address), area: p.area !== 'Πάτρα' ? p.area : '', town: names[p.r] || '', zip: p.zip, phone: p.phone, mapUrl: c ? undefined : p.mapUrl, r: p.r,
       lat: c ? c[0] : null, lng: c ? c[1] : null, ap: c && c[2] ? 1 : undefined, slots: p.slots.filter((s) => s.to > now).sort((x, y) => x.from.localeCompare(y.from)) };
   })
   .filter((p) => p.slots.length);

@@ -13,7 +13,7 @@
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const hm = (s) => s.slice(11, 16);
   const hours = (s) => `${hm(s.from)} – ${hm(s.to)}${s.to.slice(0, 10) > s.from.slice(0, 10) ? ' (επόμενης)' : ''}`;
-  const kind = (t) => (t === 'duty' ? 'Εφημερία' : 'Διευρυμένο ωράριο');
+  const kind = (t) => (t === 'duty' ? 'Εφημερία' : 'Διευρυμένο');
   const phoneFmt = (t) => { const d = (t || '').replace(/\D/g, ''); return d.length === 10 ? d.slice(0, 4) + ' ' + d.slice(4) : t || ''; };
   const dir = (p) => 'https://www.google.com/maps/dir/?api=1&destination=' + (p.lat != null ? p.lat + ',' + p.lng : encodeURIComponent(p.address + ', ' + (p.zip || '') + ' ' + (p.town || '')));
 
@@ -26,7 +26,7 @@
     const addr = [p.address, p.area, many.length ? p.town : ''].filter(Boolean).reduce((a, x) => (a.includes(x) ? a : a ? a + ', ' + x : x), '');
     return `<li class="ph"><div class="t"><b>${esc(p.name)}</b>${st}</div>
 <div class="a">${esc(addr)}</div>
-<div class="m">${slots.map((s) => `${kind(s.type)} ${hours(s)}`).join(' · ')}${p.phone ? ` · <a href="tel:${esc(p.phone.replace(/[^\d+]/g, ''))}">${esc(phoneFmt(p.phone))}</a>` : ''} · <a href="${esc(dir(p))}" target="_blank" rel="noopener">Οδηγίες</a></div></li>`;
+<div class="m">${slots.map((s) => `<span class="kb ${s.type === 'duty' ? 'kd' : 'ke'}">${kind(s.type)}</span> ${hours(s)}`).join(' · ')}${p.phone ? ` · <a href="tel:${esc(p.phone.replace(/[^\d+]/g, ''))}">${esc(phoneFmt(p.phone))}</a>` : ''} · <a href="${esc(dir(p))}" target="_blank" rel="noopener">Οδηγίες</a></div></li>`;
   }
 
   function render(data) {

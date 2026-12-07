@@ -54,3 +54,6 @@ footer a{color:var(--muted)}
 .chips.clin button{padding:6px 12px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--fg);font:inherit;font-size:14px;cursor:pointer}
 .chips.clin button.on{background:var(--green);border-color:var(--green);color:#04140A;font-weight:600}
 .rep{max-width:720px;margin:28px auto 0;padding:0 16px;font-size:14px;color:var(--muted,#667)}
+.kb{display:inline-block;font-size:12px;font-weight:600;line-height:1.2;padding:2px 7px;border-radius:5px;white-space:nowrap;vertical-align:1px}
+.kb.kd{background:rgba(96,165,250,.14);color:#7DB4FA}
+.kb.ke{background:rgba(251,191,36,.13);color:#F2C14E}
