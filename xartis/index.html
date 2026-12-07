@@ -79,6 +79,9 @@ h1{margin:0;font:700 19px/1.1 var(--display);letter-spacing:.2px}
 .tabs button[aria-selected="true"]{background:var(--card);color:var(--fg);box-shadow:0 1px 3px var(--shadow)}
 .sum{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .sumtext{flex:1;min-width:0}
+.chipsrow{display:flex;gap:6px;margin:8px 0 2px}
+.chipsrow button{height:30px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:none;color:var(--muted);font:600 13px/1 var(--body);cursor:pointer}
+.chipsrow button[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:var(--onGreen)}
 .big{margin:0;font:700 26px/1.05 var(--display)}
 .small{margin:3px 0 0;font:500 13.5px/1.3 var(--body);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .livedot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--green);margin:0 6px 1px 0;vertical-align:middle;box-shadow:0 0 6px var(--green)}
@@ -247,6 +250,7 @@ html[data-d="dark"] .btns .share{width:42px;height:38px;border-radius:7px;border
       <button role="tab" data-view="today" aria-selected="false">Σήμερα</button>
       <button role="tab" data-view="tomorrow" aria-selected="false">Αύριο</button>
     </div>
+    <div class="chipsrow"><button type="button" id="dutyOnly" aria-pressed="false">Μόνο εφημερίες</button></div>
     <div class="sum">
       <div class="sumtext"><p class="big" id="big">Φόρτωση…</p><p class="small" id="small">&nbsp;</p></div>
       <div class="mode" id="mode" role="group" aria-label="Πώς θα πας (αν δεν διαλέξεις: με τα πόδια ως 2 χλμ, μετά με αμάξι)" hidden>
@@ -269,7 +273,10 @@ html[data-d="dark"] .btns .share{width:42px;height:38px;border-radius:7px;border
 <script>
 const CROSS = s => `<svg width="${s}" height="${s}" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.5 1h5v5.5H17v5h-5.5V17h-5v-5.5H1v-5h5.5z"/></svg>`;
 const $ = id => document.getElementById(id);
-const state = { data: null, view: 'now', sel: null, me: null, reg: [], towns: [], ver: 0, regVer: 0 };
+const state = { data: null, view: 'now', sel: null, me: null, reg: [], towns: [], ver: 0, regVer: 0, dutyOnly: false };
+try { state.dutyOnly = localStorage.getItem('dutyOnly') === '1'; } catch (e) {}
+// «Μόνο εφημερίες»: κρύβει διευρυμένο και κανονικό ωράριο (τη νύχτα και τις αργίες αυτά ψάχνει ο κόσμος)
+const isDuty = (p, st) => !p.reg && st.slot && st.slot.type === 'duty';
 
 // ---- χρόνος (ώρα Ελλάδας) ----
 const ATH = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Athens', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
@@ -362,7 +369,7 @@ function reach(p, st) {
   const n = nowStr(), nm = +n.slice(11, 13) * 60 + +n.slice(14, 16);
   return { ok: t <= st.left - 3, t, left: st.left, arrive: fmt((nm + t) % 1440) };
 }
-const short = n => { const m = n.match(/\(([^)]+)\)\s*$/); const s = m ? m[1] : n; return s.trim().split(/\s+/)[0].toLowerCase().replace(/(^|\s)\S/g, c => c.toUpperCase()); };
+const short = n => { const m = n.match(/\(([^)]+)\)\s*$/); const s = m ? m[1] : n; const w = s.trim().split(/\s+/).filter(x => !/^(φαρμακει|συστεγασμ|pharmacy)/i.test(x.normalize('NFD').replace(/[\u0300-\u036f]/g, ''))); return (w[0] || s.trim().split(/\s+/)[0]).toLowerCase().replace(/(^|\s)\S/g, c => c.toUpperCase()); };
 
 // ---- λίστα ----
 function card(p, st, extra) {
@@ -479,13 +486,15 @@ function renderList0() {
   const tmBtn = document.querySelector('.tabs [data-view="tomorrow"]');
   tmBtn.hidden = !renderList0.hasTm;
   if (!renderList0.hasTm && state.view === 'tomorrow') { state.view = 'now'; document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-selected', x.dataset.view === 'now')); }
-  const all = data.pharmacies.filter(inView);
+  const all = data.pharmacies.filter(inView).filter(p => !state.dutyOnly || p.slots.some(s => s.type === 'duty'));
   const ph = nearby(all);
+  $('dutyOnly').setAttribute('aria-pressed', state.dutyOnly);
   $('mode').hidden = !state.me || state.view !== 'now';
   document.querySelectorAll('#mode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === modePref));
   const where = placeName();
   paintMarkers(all);
   $('upd').textContent = data.updated ? data.updated.slice(8, 10) + '/' + data.updated.slice(5, 7) + ' ' + hhmm(data.updated) : '–';
+  clock();
 
   if (!ph) {
     $('big').textContent = (all.filter(p => status(p).k === 'open').length + (state.view === 'now' && regStatus().k === 'open' ? state.reg.length : 0)).toLocaleString('el-GR') + ' ανοιχτά σε όλη την Ελλάδα';
@@ -496,8 +505,8 @@ function renderList0() {
 
   if (state.view === 'now') {
     const rk = p => { const r = reach(p, status(p)); return r && !r.ok ? 1 : 0; };
-    const open = ph.filter(p => status(p).k === 'open').sort((a, b) => rk(a) - rk(b) || sortKey(a) - sortKey(b));
-    const later = ph.filter(p => status(p).k === 'later').sort((a, b) => status(a).inM - status(b).inM || sortKey(a) - sortKey(b));
+    const open = ph.filter(p => status(p).k === 'open' && (!state.dutyOnly || isDuty(p, status(p)))).sort((a, b) => rk(a) - rk(b) || sortKey(a) - sortKey(b));
+    const later = ph.filter(p => status(p).k === 'later' && (!state.dutyOnly || isDuty(p, status(p)))).sort((a, b) => status(a).inM - status(b).inM || sortKey(a) - sortKey(b));
     $('big').textContent = (open.length === 1 ? '1 ανοιχτό τώρα' : open.length + ' ανοιχτά τώρα');
     const near = open[0], d = near && dist(near), nr = near && reach(near, status(near));
     $('small').textContent = !open.length ? (later[0] ? 'Το επόμενο εδώ ανοίγει ' + hhmm(status(later[0]).slot.from) : 'Κανένα σε αυτό το σημείο του χάρτη')
@@ -505,7 +514,7 @@ function renderList0() {
       : d ? 'Πιο κοντινό: ' + short(near.name) + ' · ' + d.text : (where ? where + ' · πάτα το βελάκι για απόσταση' : 'Πάτα το βελάκι για απόσταση και χρόνο');
     open.slice(0, MAX_ITEMS).forEach(p => list.appendChild(card(p, status(p))));
     const regNear = nearby(state.reg) || [];
-    if (regStatus().k === 'open' && regNear.length) {
+    if (!state.dutyOnly && regStatus().k === 'open' && regNear.length) {
       const g = document.createElement('p'); g.className = 'group'; g.textContent = 'Ανοιχτά με κανονικό ωράριο · ' + regNear.length; list.appendChild(g);
       regNear.sort((a, b) => rk(a) - rk(b) || sortKey(a) - sortKey(b)).slice(0, 25).forEach(p => list.appendChild(card(p, regStatus())));
       $('big').textContent = (open.length + regNear.length) + ' ανοιχτά τώρα';
@@ -515,19 +524,29 @@ function renderList0() {
       const g = document.createElement('p'); g.className = 'group'; g.textContent = 'Ανοίγουν αργότερα'; list.appendChild(g);
       later.slice(0, 12).forEach(p => list.appendChild(card(p, status(p))));
     }
-    if (!open.length && !(regStatus().k === 'open' && regNear.length)) {
+    if (!open.length && !(!state.dutyOnly && regStatus().k === 'open' && regNear.length)) {
       // Κανένα ανοιχτό σε αυτό το σημείο: δείξε το πιο κοντινό ανοιχτό, όσο μακριά κι αν είναι
       const r = _ref || ref();
-      const pool = all.filter(p => p.lat != null && status(p).k === 'open').concat(regStatus().k === 'open' ? state.reg : []);
+      const pool = all.filter(p => p.lat != null && status(p).k === 'open' && (!state.dutyOnly || isDuty(p, status(p)))).concat(!state.dutyOnly && regStatus().k === 'open' ? state.reg : []);
       let best = null, bd = 1e9;
       for (const p of pool) { const k = km(r, [p.lat, p.lng]); if (k < bd) { bd = k; best = p; } }
-      if (best) {
+      const kmTxt = (bd * 1.3).toFixed(bd * 1.3 < 10 ? 1 : 0).replace('.', ',');
+      if (best && bd * 1.3 > 25 && later.length) {
+        // Πολύ μακριά: πρώτα όσα ανοίγουν σύντομα εδώ, και το μακρινό ανοιχτό μόνο στο τέλος
+        const box = document.createElement('div'); box.className = 'far';
+        box.innerHTML = '<b>Τώρα δεν εφημερεύει κανένα φαρμακείο κοντά σου</b>';
+        box.append(`Το επόμενο εδώ ανοίγει ${status(later[0]).text.replace(/^Ανοίγει /, '')}. Πάρε τηλέφωνο πριν πας. Σε επείγον: 166.`);
+        list.prepend(box);
+        const g = document.createElement('p'); g.className = 'group'; g.textContent = `Το πιο κοντινό ανοιχτό τώρα · ${kmTxt} χλμ μακριά`; list.appendChild(g);
+        list.appendChild(card(best, status(best)));
+        $('small').textContent = 'Κανένα ανοιχτό κοντά · το επόμενο ανοίγει ' + hhmm(status(later[0]).slot.from);
+      } else if (best) {
         const box = document.createElement('div'); box.className = 'far';
         box.innerHTML = '<b>Κανένα ανοιχτό σε αυτό το σημείο</b>';
-        box.append('Το πιο κοντινό ανοιχτό είναι ' + (bd * 1.3).toFixed(1).replace('.', ',') + ' χλμ μακριά' + (best.town ? ', ' + best.town : '') + ':');
+        box.append('Το πιο κοντινό ανοιχτό είναι ' + kmTxt + ' χλμ μακριά' + (best.town ? ', ' + best.town : '') + ':');
         list.prepend(box);
         const c = card(best, status(best)); box.after(c);
-        $('small').textContent = 'Το πιο κοντινό ανοιχτό: ' + (bd * 1.3).toFixed(1).replace('.', ',') + ' χλμ' + (later[0] ? ' · εδώ ανοίγει ' + hhmm(status(later[0]).slot.from) : '');
+        $('small').textContent = 'Το πιο κοντινό ανοιχτό: ' + kmTxt + ' χλμ' + (later[0] ? ' · εδώ ανοίγει ' + hhmm(status(later[0]).slot.from) : '');
       } else if (!later.length) list.innerHTML = '<div class="empty"><b>Δεν βρέθηκαν φαρμακεία εδώ</b>Μίκρυνε λίγο τον χάρτη ή ψάξε άλλη πόλη.</div>';
     }
     const first = list.querySelector('.item');
@@ -745,7 +764,12 @@ async function load(first) {
   if (first && (deepC || !hasView)) { if (mapReady) fit0(); else map.once('style.load', () => setTimeout(fit0, 50)); }
 }
 
-function clock() { const d = new Date(); $('clock').textContent = d.toLocaleDateString('el-GR', { weekday: 'long', day: '2-digit', month: '2-digit', timeZone: 'Europe/Athens' }) + ' · ' + d.toLocaleTimeString('el-GR', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Europe/Athens' }); }
+function clock() {
+  const d = new Date(), u = state.data && state.data.updated;
+  // και πότε ενημερώθηκαν τα δεδομένα: σιγουριά ότι βλέπεις το σημερινό πρόγραμμα
+  const fresh = u ? ' · ενημέρωση ' + (u.slice(0, 10) === nowStr().slice(0, 10) ? '' : u.slice(8, 10) + '/' + u.slice(5, 7) + ' ') + hhmm(u) : '';
+  $('clock').textContent = d.toLocaleDateString('el-GR', { weekday: 'long', day: '2-digit', month: '2-digit', timeZone: 'Europe/Athens' }) + ' · ' + d.toLocaleTimeString('el-GR', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Europe/Athens' }) + fresh;
+}
 
 // ---- αναζήτηση πόλης ----
 const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/ς/g, 'σ');
@@ -776,6 +800,7 @@ document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
   $('scroll').scrollTop = 0; render();
 });
 $('locate').onclick = () => locate(true);
+$('dutyOnly').onclick = () => { state.dutyOnly = !state.dutyOnly; try { localStorage.setItem('dutyOnly', state.dutyOnly ? '1' : '0'); } catch (e) {} state.sel = null; render(); };
 // πάτημα: διαλέγεις πόδια ή αμάξι· ξανά πάτημα στο ίδιο: πάλι αυτόματα
 document.querySelectorAll('#mode button').forEach(b => b.onclick = () => {
   modePref = modePref === b.dataset.m ? null : b.dataset.m;
