@@ -189,7 +189,8 @@ const mapLink = (a) => a.c ? `/xartis/?c=${a.c[0].toFixed(4)},${a.c[1].toFixed(4
 // ---- σελίδα περιοχής ----
 function areaPage(a) {
   const path = `/efimeries/${a.slug}/`;
-  const title = `Εφημερεύοντα φαρμακεία ${a.name}${HOL ? ' ' + HOL.name : ''} – ${dayTag} | διανυκτερεύοντα, ανοιχτά τώρα`;
+  // Χωρίς ημερομηνία στον τίτλο: η Google κρατάει τον τίτλο μέρες, και μια παλιά ημερομηνία στα αποτελέσματα διώχνει τα clicks
+  const title = `Εφημερεύοντα φαρμακεία ${a.name}${HOL ? ' ' + HOL.name : ''} σήμερα – ανοιχτά τώρα`;
   const nAll = a.roster.length + a.total;
   const desc = (HOL ? HOL.name + ': ' : '') + `Εφημερεύοντα και διανυκτερεύοντα φαρμακεία ${a.name} σήμερα και αύριο: ποια είναι ανοιχτά τώρα και ως τι ώρα, με διεύθυνση, τηλέφωνο και οδηγίες${nAll > 3 ? ` για ${nAll} φαρμακεία της περιοχής` : ''}. Ενημερώνεται αυτόματα κάθε μέρα.`;
   const kinds = (o) => o.k.includes('d') && o.k.includes('e') ? 'εφημερίες και διευρυμένο ωράριο' : o.k.includes('d') ? 'εφημερίες' : 'διευρυμένο ωράριο';
@@ -275,7 +276,7 @@ function prefPage(p, as) {
   const name = prefName(p), path = `/efimeries/${prefSlug(p)}/`;
   const sorted = [...as].sort((x, y) => x.name.localeCompare(y.name, 'el'));
   const nRost = as.reduce((n, a) => n + a.roster.length, 0);
-  const title = `Εφημερεύοντα φαρμακεία νομού ${name}${HOL ? ' ' + HOL.name : ''} – ${dayTag} | διανυκτερεύοντα, ανοιχτά τώρα`;
+  const title = `Εφημερεύοντα φαρμακεία νομού ${name}${HOL ? ' ' + HOL.name : ''} σήμερα – ανοιχτά τώρα`;
   const desc = `Εφημερεύοντα και διανυκτερεύοντα φαρμακεία σε όλο τον νομό ${name} σήμερα και αύριο: ${as.length} περιοχές${nRost ? `, ${nRost} φαρμακεία με εφημερίες` : ''}, με ωράρια, τηλέφωνα και οδηγίες.`;
   const c = as.filter((a) => a.c), mid = c.length ? [median(c.map((a) => a.c[0])), median(c.map((a) => a.c[1]))] : null;
   const mapHref = mid ? `/xartis/?c=${mid[0].toFixed(4)},${mid[1].toFixed(4)}` : '/xartis/';
@@ -322,7 +323,7 @@ function hospToday(vk, clinic) {
 function clinicPage(vk, clinic) {
   const [slug, name, inName] = HCITY[vk], cs = clinicSlug(clinic), path = `/nosokomeia/${slug}/${cs}/`;
   const low = clinic === 'ΩΡΛ' ? 'ΩΡΛ' : clinic.toLowerCase();
-  const title = `${clinic}: ποιο νοσοκομείο εφημερεύει σήμερα ${inName} – ${dayTag}`;
+  const title = `${clinic}: ποιο νοσοκομείο εφημερεύει σήμερα ${inName}`;
   const desc = `Ποιο νοσοκομείο εφημερεύει σήμερα για ${low} ${inName}: ώρες, διεύθυνση, τηλέφωνο και οδηγίες. Ενημερώνεται αυτόματα πολλές φορές την ημέρα.`;
   const sib = clinicsOf(vk).filter((c) => c !== clinic).map((c) => `<a href="/nosokomeia/${slug}/${clinicSlug(c)}/">${esc(c)}</a>`).join('');
   const elsewhere = Object.keys(HCITY).filter((k) => k && k !== vk && clinicsOf(k).includes(clinic)).map((k) => `<a href="/nosokomeia/${HCITY[k][0]}/${cs}/">${esc(HCITY[k][1])}</a>`).join('');
@@ -357,7 +358,7 @@ function hospPage(vk) {
   const clin = [...new Set(hs.flatMap((h) => h.slots.flatMap((x) => x.clinics)))].sort((a, b) => a.localeCompare(b, 'el'));
   const towns = [...new Set(hs.map((h) => h.town).filter(Boolean).map((t) => t.charAt(0) + t.slice(1).toLowerCase().replace(/σ$/, 'ς')))].filter((t) => t !== name).slice(0, 4);
   const tw = vk && vk.startsWith('nomos-') && towns.length ? ` (${towns.join(', ')})` : '';
-  const title = vk ? `Εφημερεύοντα νοσοκομεία ${name} σήμερα${tw} – ${dayTag} | κλινικές, ώρες` : `Εφημερεύοντα νοσοκομεία σήμερα – ${dayTag} | όλη η Ελλάδα`;
+  const title = vk ? `Εφημερεύοντα νοσοκομεία ${name} σήμερα${tw} – κλινικές, ώρες` : `Εφημερεύοντα νοσοκομεία σήμερα – όλη η Ελλάδα`;
   const desc = vk ? `Ποια νοσοκομεία εφημερεύουν σήμερα ${inName}${tw}: κλινικές (παθολογική, χειρουργική, παιδιατρική κ.ά.), ώρες, διεύθυνση, τηλέφωνο και οδηγίες. Ενημερώνεται αυτόματα.` : `Ποια νοσοκομεία εφημερεύουν σήμερα σε όλη την Ελλάδα (${hcities.length} περιοχές), ανά κλινική, με ώρες και τηλέφωνα.`;
   const others = Object.entries(HCITY).filter(([k]) => k && k !== vk).map(([, [sl, n]]) => `<a href="/nosokomeia/${sl}/">${esc(n)}</a>`).join('');
   const area = vk && list.find((a) => a.slug === slug);
@@ -559,7 +560,7 @@ const HOW_EN = `<h2>How pharmacies work in Greece</h2>
 
 function areaPageEn(a, en) {
   const path = `/en/pharmacies/${a.slug}/`, el = `/efimeries/${a.slug}/`;
-  const title = `Pharmacy open now in ${en} – on-duty pharmacies today, ${dayTagEn}`;
+  const title = `Pharmacy open now in ${en} – on-duty pharmacies today`;
   const desc = `Which pharmacies are open now in ${en}, Greece: today's on-duty and late-night pharmacies with address, phone number and directions${a.roster.length > 3 ? `, from the local roster of ${a.roster.length} pharmacies` : ''}. Updated automatically several times a day.`;
   const kinds = (o) => o.k.includes('d') && o.k.includes('e') ? 'on duty and extended hours' : o.k.includes('d') ? 'on duty' : 'extended hours';
   const rost = a.roster.map((o) => `<li><b>${esc(o.n)}</b>${o.a ? ' — ' + esc(o.a) : ''}${o.ar && !o.a.includes(o.ar) ? ', ' + esc(o.ar) : ''}${o.ph ? `<span class="sep"></span><a href="tel:${esc(o.ph.replace(/[^\d+]/g, ''))}">${esc(phoneFmt(o.ph))}</a>` : ''} <span class="kb ${o.k.includes('d') ? 'kd' : 'ke'}">${kinds(o)}</span></li>`).join('\n');
@@ -601,7 +602,7 @@ ${footEn(el)}
 
 function hospPageEn() {
   const path = '/en/hospitals/';
-  const title = `Hospitals on duty today in Greece – emergency departments by city, ${dayTagEn}`;
+  const title = `Hospitals on duty today in Greece – emergency departments by city`;
   const desc = 'Which public hospitals are on duty today in Greece, by city and specialty, with phone number and directions. Updated automatically. In an emergency call 112.';
   const opts = hcities.map((k) => [k, hEn(k)]).sort((a, b) => a[1].localeCompare(b[1], 'en')).map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join('');
   return `${head({ title, desc, path, lang: 'en', alt: { el: '/nosokomeia/', en: path }, jsonld: crumbs([['Open Pharmacies Greece', '/en/'], ['Hospitals on duty', path]]) })}
