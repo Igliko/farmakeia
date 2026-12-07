@@ -357,7 +357,7 @@ function hospPage(vk) {
   const clin = [...new Set(hs.flatMap((h) => h.slots.flatMap((x) => x.clinics)))].sort((a, b) => a.localeCompare(b, 'el'));
   const towns = [...new Set(hs.map((h) => h.town).filter(Boolean).map((t) => t.charAt(0) + t.slice(1).toLowerCase().replace(/σ$/, 'ς')))].filter((t) => t !== name).slice(0, 4);
   const tw = vk && vk.startsWith('nomos-') && towns.length ? ` (${towns.join(', ')})` : '';
-  const title = vk ? `Εφημερεύοντα νοσοκομεία ${name}${tw} – ${dayTag} | κλινικές, ώρες` : `Εφημερεύοντα νοσοκομεία σήμερα – ${dayTag} | όλη η Ελλάδα`;
+  const title = vk ? `Εφημερεύοντα νοσοκομεία ${name} σήμερα${tw} – ${dayTag} | κλινικές, ώρες` : `Εφημερεύοντα νοσοκομεία σήμερα – ${dayTag} | όλη η Ελλάδα`;
   const desc = vk ? `Ποια νοσοκομεία εφημερεύουν σήμερα ${inName}${tw}: κλινικές (παθολογική, χειρουργική, παιδιατρική κ.ά.), ώρες, διεύθυνση, τηλέφωνο και οδηγίες. Ενημερώνεται αυτόματα.` : `Ποια νοσοκομεία εφημερεύουν σήμερα σε όλη την Ελλάδα (${hcities.length} περιοχές), ανά κλινική, με ώρες και τηλέφωνα.`;
   const others = Object.entries(HCITY).filter(([k]) => k && k !== vk).map(([, [sl, n]]) => `<a href="/nosokomeia/${sl}/">${esc(n)}</a>`).join('');
   const area = vk && list.find((a) => a.slug === slug);
@@ -367,7 +367,7 @@ function hospPage(vk) {
 ${top('/xartis/')}
 <main>
 <nav class="crumbs"><a class="lng" href="/en/hospitals/${vk ? '?city=' + vk : ''}" hreflang="en" lang="en">English</a>${vk ? '<a href="/nosokomeia/">Εφημερεύοντα νοσοκομεία</a>' : ''}</nav>
-<h1>Εφημερεύοντα νοσοκομεία ${vk ? esc(name) : 'σήμερα'}</h1>
+<h1>Εφημερεύοντα νοσοκομεία ${vk ? esc(name) + ' σήμερα' : 'σήμερα'}</h1>
 <p class="lead">${vk ? `Ποια νοσοκομεία εφημερεύουν σήμερα ${esc(inName)}${esc(tw)} και για ποιες κλινικές, με ώρες, τηλέφωνο και οδηγίες.` : 'Ποια νοσοκομεία εφημερεύουν σήμερα σε όλη την Ελλάδα, για ποιες κλινικές και ως τι ώρα.'} Διάλεξε κλινική για να δεις μόνο όσα σε αφορούν.</p>
 <div class="box"><b>Σε επείγον μην ψάχνεις: πάρε 166 (ΕΚΑΒ) ή 112.</b> Για δηλητηρίαση: 210 7793777.</div>
 <a class="cta blue" href="/nosokomeia/xartis/" style="margin-top:4px">Δες τα στον χάρτη νοσοκομείων</a>
