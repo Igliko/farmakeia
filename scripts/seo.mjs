@@ -11,6 +11,7 @@ const CF = '8d05bf1d312e4c21b231c05e9d08e3b6'; // Cloudflare Web Analytics (δη
 const P = 'M6.5 1h5v5.5H17v5h-5.5V17h-5v-5.5H1v-5h5.5z';
 const readJson = async (p, d) => { try { return JSON.parse(await readFile(new URL(p, ROOT), 'utf8')); } catch { return d; } };
 import { tidyKit } from './names.mjs';
+import { NOMOS } from './hospitals.mjs';
 const tidy = await tidyKit();
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const norm = (s) => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/ς/g, 'σ').trim();
@@ -104,11 +105,15 @@ function todayList(slugs) {
 
 const hdata = await readJson('data/hospitals.json', { hospitals: [] });
 // Η πιο κοντινή πόλη με εφημερεύοντα νοσοκομεία (κέντρο = μέσος όρος των νοσοκομείων της)
-const HPAGE = { athina: ['athina', 'Αθήνα'], thessalonikh: ['thessaloniki', 'Θεσσαλονίκη'], patra: ['patra', 'Πάτρα'], hrakleio: ['irakleio', 'Ηράκλειο'], larisa: ['larisa', 'Λάρισα'], iwannina: ['ioannina', 'Ιωάννινα'], argolida: ['argolida', 'Αργολίδα'] };
+// κωδικός πόλης στα δεδομένα -> [slug σελίδας, όνομα, «στην …»]
+const VCITY = { athina: ['athina', 'Αθήνα', 'στην Αθήνα'], thessalonikh: ['thessaloniki', 'Θεσσαλονίκη', 'στη Θεσσαλονίκη'], patra: ['patra', 'Πάτρα', 'στην Πάτρα'], hrakleio: ['irakleio', 'Ηράκλειο', 'στο Ηράκλειο'], larisa: ['larisa', 'Λάρισα', 'στη Λάρισα'], iwannina: ['ioannina', 'Ιωάννινα', 'στα Ιωάννινα'], argolida: ['argolida', 'Αργολίδα', 'στην Αργολίδα'] };
+const hcity = (k) => { if (VCITY[k]) return VCITY[k]; const n = NOMOS[k.replace(/^nomos-/, '')]; return [k, n ? n[0] : k, n ? 'στον νομό ' + n[1] : '']; };
+const hcities = [...new Set((hdata.hospitals || []).map((h) => h.city))].sort((a, b) => hcity(a)[1].localeCompare(hcity(b)[1], 'el'));
+const HPAGE = Object.fromEntries(hcities.map((k) => [k, hcity(k)]));
 const hcent = Object.entries((hdata.hospitals || []).reduce((m, h) => { if (h.lat != null && HPAGE[h.city]) (m[h.city] ||= []).push([h.lat, h.lng]); return m; }, {})).map(([k, v]) => [HPAGE[k], [v.reduce((a, x) => a + x[0], 0) / v.length, v.reduce((a, x) => a + x[1], 0) / v.length]]);
 function hospBox(c) {
   const best = c ? hcent.map(([pg, cc]) => [km(c, cc), pg]).sort((a, b) => a[0] - b[0])[0] : null;
-  const link = best && best[0] < 70 ? `<a href="/nosokomeia/${best[1][0]}/"><b>Εφημερεύοντα νοσοκομεία ${esc(best[1][1])} σήμερα</b></a>, ανά κλινική και ώρα` : `<a href="/nosokomeia/"><b>Εφημερεύοντα νοσοκομεία σήμερα</b></a> (Αθήνα, Θεσσαλονίκη, Πάτρα, Ηράκλειο, Λάρισα, Ιωάννινα, Αργολίδα)`;
+  const link = best && best[0] < 70 ? `<a href="/nosokomeia/${best[1][0]}/"><b>Εφημερεύοντα νοσοκομεία ${esc(best[1][1])} σήμερα</b></a>, ανά κλινική και ώρα` : `<a href="/nosokomeia/"><b>Εφημερεύοντα νοσοκομεία σήμερα</b></a> σε όλη την Ελλάδα`;
   return `<p class="box hbox"><span class="hb">H</span><span>Χρειάζεσαι γιατρό; ${link} · <a href="/nosokomeia/xartis/">χάρτης νοσοκομείων</a>. Σε επείγον: <a href="tel:166"><b>166</b></a>.</span></p>`;
 }
 
@@ -267,14 +272,16 @@ ${foot}
 
 
 // ---- εφημερεύοντα νοσοκομεία (/nosokomeia/) ----
-const HCITY = { '': ['', ''], athina: ['athina', 'Αθήνα'], thessalonikh: ['thessaloniki', 'Θεσσαλονίκη'], patra: ['patra', 'Πάτρα'], hrakleio: ['irakleio', 'Ηράκλειο'], larisa: ['larisa', 'Λάρισα'], iwannina: ['ioannina', 'Ιωάννινα'], argolida: ['argolida', 'Αργολίδα'] };
+const HCITY = { '': ['', '', ''], ...HPAGE };
 function hospPage(vk) {
-  const [slug, name] = HCITY[vk];
+  const [slug, name, inName] = HCITY[vk];
   const path = vk ? `/nosokomeia/${slug}/` : '/nosokomeia/';
   const hs = (hdata.hospitals || []).filter((h) => !vk || h.city === vk);
   const clin = [...new Set(hs.flatMap((h) => h.slots.flatMap((x) => x.clinics)))].sort((a, b) => a.localeCompare(b, 'el'));
-  const title = vk ? `Εφημερεύοντα νοσοκομεία ${name} – ${dayTag} | κλινικές, ώρες, τηλέφωνα` : `Εφημερεύοντα νοσοκομεία σήμερα – ${dayTag} | Αθήνα, Θεσσαλονίκη, Πάτρα`;
-  const desc = vk ? `Ποια νοσοκομεία εφημερεύουν σήμερα στην ${name}: κλινικές (παθολογική, χειρουργική, παιδιατρική κ.ά.), ώρες, διεύθυνση, τηλέφωνο και οδηγίες. Ενημερώνεται αυτόματα.` : 'Ποια νοσοκομεία εφημερεύουν σήμερα σε Αθήνα, Θεσσαλονίκη, Πάτρα, Ηράκλειο, Λάρισα, Ιωάννινα και Αργολίδα, ανά κλινική, με ώρες και τηλέφωνα.';
+  const towns = [...new Set(hs.map((h) => h.town).filter(Boolean).map((t) => t.charAt(0) + t.slice(1).toLowerCase().replace(/σ$/, 'ς')))].filter((t) => t !== name).slice(0, 4);
+  const tw = vk && vk.startsWith('nomos-') && towns.length ? ` (${towns.join(', ')})` : '';
+  const title = vk ? `Εφημερεύοντα νοσοκομεία ${name}${tw} – ${dayTag} | κλινικές, ώρες` : `Εφημερεύοντα νοσοκομεία σήμερα – ${dayTag} | όλη η Ελλάδα`;
+  const desc = vk ? `Ποια νοσοκομεία εφημερεύουν σήμερα ${inName}${tw}: κλινικές (παθολογική, χειρουργική, παιδιατρική κ.ά.), ώρες, διεύθυνση, τηλέφωνο και οδηγίες. Ενημερώνεται αυτόματα.` : `Ποια νοσοκομεία εφημερεύουν σήμερα σε όλη την Ελλάδα (${hcities.length} περιοχές), ανά κλινική, με ώρες και τηλέφωνα.`;
   const others = Object.entries(HCITY).filter(([k]) => k && k !== vk).map(([, [sl, n]]) => `<a href="/nosokomeia/${sl}/">${esc(n)}</a>`).join('');
   const area = vk && list.find((a) => a.slug === slug);
   const ld = hs.length ? { '@context': 'https://schema.org', '@type': 'ItemList', name: title, itemListElement: hs.slice(0, 60).map((h, i) => ({ '@type': 'ListItem', position: i + 1, item: { '@type': 'Hospital', name: h.name, ...(h.phone ? { telephone: '+30' + h.phone } : {}), address: { '@type': 'PostalAddress', streetAddress: h.address, addressLocality: h.town, addressCountry: 'GR' }, ...(h.lat != null ? { geo: { '@type': 'GeoCoordinates', latitude: h.lat, longitude: h.lng } } : {}) } })) } : null;
@@ -284,11 +291,11 @@ ${top('/xartis/')}
 <main>
 ${vk ? '<nav class="crumbs"><a href="/nosokomeia/">Εφημερεύοντα νοσοκομεία</a></nav>' : ''}
 <h1>Εφημερεύοντα νοσοκομεία ${vk ? esc(name) : 'σήμερα'}</h1>
-<p class="lead">${vk ? `Ποια νοσοκομεία εφημερεύουν σήμερα στην ${esc(name)} και για ποιες κλινικές, με ώρες, τηλέφωνο και οδηγίες.` : 'Ποια νοσοκομεία εφημερεύουν σήμερα, για ποιες κλινικές και ως τι ώρα.'} Διάλεξε κλινική για να δεις μόνο όσα σε αφορούν.</p>
+<p class="lead">${vk ? `Ποια νοσοκομεία εφημερεύουν σήμερα ${esc(inName)}${esc(tw)} και για ποιες κλινικές, με ώρες, τηλέφωνο και οδηγίες.` : 'Ποια νοσοκομεία εφημερεύουν σήμερα σε όλη την Ελλάδα, για ποιες κλινικές και ως τι ώρα.'} Διάλεξε κλινική για να δεις μόνο όσα σε αφορούν.</p>
 <div class="box"><b>Σε επείγον μην ψάχνεις: πάρε 166 (ΕΚΑΒ) ή 112.</b> Για δηλητηρίαση: 210 7793777.</div>
 <a class="cta" href="/nosokomeia/xartis/" style="margin-top:4px">Δες τα στον χάρτη νοσοκομείων</a>
 <section id="live" aria-live="polite">
-<p class="muted">Εδώ εμφανίζονται αυτόματα τα νοσοκομεία που εφημερεύουν σήμερα${vk ? ' στην ' + esc(name) : ''}, ανά κλινική και ώρα.</p>
+<p class="muted">Εδώ εμφανίζονται αυτόματα τα νοσοκομεία που εφημερεύουν σήμερα${vk ? ' ' + esc(inName) : ''}, ανά κλινική και ώρα.</p>
 <noscript><p>Η λίστα θέλει JavaScript για να δείξει τη σημερινή εφημερία.</p></noscript>
 </section>
 ${hs.length ? `<h2>Νοσοκομεία με εφημερίες${vk ? ' ' + esc(name) : ''} (${hs.length})</h2>
@@ -297,7 +304,7 @@ ${clin.length ? `<h2>Κλινικές που εφημερεύουν</h2><p>${esc
 <h2>Πώς λειτουργούν οι εφημερίες νοσοκομείων</h2>
 <p>Κάθε μέρα ορισμένα νοσοκομεία «εφημερεύουν»: δέχονται έκτακτα περιστατικά για συγκεκριμένες κλινικές, συνήθως από τις 08:00 ως τις 08:00 της επόμενης μέρας. Δεν εφημερεύουν όλα για όλες τις ειδικότητες, γι' αυτό διάλεξε την κλινική που χρειάζεσαι. Το πρόγραμμα αλλάζει καμιά φορά, οπότε καλό είναι να τηλεφωνείς. Για κάτι σοβαρό, κάλεσε το <b>166</b>.</p>
 ${area ? `<p>Χρειάζεσαι και φαρμακείο; Δες τα <a href="/efimeries/${area.slug}/">εφημερεύοντα φαρμακεία ${esc(area.name)}</a>.</p>` : '<p>Χρειάζεσαι φαρμακείο; Δες τα <a href="/">ανοιχτά φαρμακεία κοντά σου</a>.</p>'}
-<h2>${vk ? 'Άλλες πόλεις' : 'Πόλεις'}</h2>
+<h2>${vk ? 'Άλλες περιοχές' : 'Περιοχές'}</h2>
 <div class="chips">${others}</div>
 </main>
 ${foot}

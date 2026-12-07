@@ -3,6 +3,7 @@
 // Τρέχει μέσα από το loop.yml· αν τα δεδομένα είναι φρέσκα (< 3 ώρες, ίδια μέρα) δεν κάνει τίποτα.
 import { readFile, writeFile } from 'node:fs/promises';
 import { get, sleep, athensNow } from './net.mjs';
+import { tidyKit } from './names.mjs';
 
 const BASE = 'https://www.vrisko.gr/efimeries-nosokomeion/';
 const F = new URL('../data/hospitals.json', import.meta.url);
@@ -35,6 +36,45 @@ export function parseHospitals(html, city) {
   return out;
 }
 
+// ---- xo.gr: εφημερίες νοσοκομείων σε όλους τους νομούς ----
+export const XO = 'https://www.xo.gr/efimerevonta-nosokomeia/';
+// νομός (κωδικός xo) -> [ονομαστική, γενική]
+export const NOMOS = { aitoloakarnanias: ['Αιτωλοακαρνανία', 'Αιτωλοακαρνανίας'], argolidas: ['Αργολίδα', 'Αργολίδας'], arkadias: ['Αρκαδία', 'Αρκαδίας'], artas: ['Άρτα', 'Άρτας'], attikis: ['Αττική', 'Αττικής'], achaias: ['Αχαΐα', 'Αχαΐας'], voiotias: ['Βοιωτία', 'Βοιωτίας'], grevenon: ['Γρεβενά', 'Γρεβενών'], dramas: ['Δράμα', 'Δράμας'], dodekanisou: ['Δωδεκάνησα', 'Δωδεκανήσου'], evrou: ['Έβρος', 'Έβρου'], evvoias: ['Εύβοια', 'Εύβοιας'], evrytanias: ['Ευρυτανία', 'Ευρυτανίας'], zakynthou: ['Ζάκυνθος', 'Ζακύνθου'], ileias: ['Ηλεία', 'Ηλείας'], imathias: ['Ημαθία', 'Ημαθίας'], irakleiou: ['Ηράκλειο', 'Ηρακλείου'], thesprotias: ['Θεσπρωτία', 'Θεσπρωτίας'], thessalonikis: ['Θεσσαλονίκη', 'Θεσσαλονίκης'], ioanninon: ['Ιωάννινα', 'Ιωαννίνων'], kavalas: ['Καβάλα', 'Καβάλας'], karditsas: ['Καρδίτσα', 'Καρδίτσας'], kastorias: ['Καστοριά', 'Καστοριάς'], kerkyras: ['Κέρκυρα', 'Κέρκυρας'], kefallinias: ['Κεφαλονιά', 'Κεφαλληνίας'], kilkis: ['Κιλκίς', 'Κιλκίς'], kozanis: ['Κοζάνη', 'Κοζάνης'], korinthias: ['Κορινθία', 'Κορινθίας'], kykladon: ['Κυκλάδες', 'Κυκλάδων'], lakonias: ['Λακωνία', 'Λακωνίας'], larisas: ['Λάρισα', 'Λάρισας'], lasithiou: ['Λασίθι', 'Λασιθίου'], lesvou: ['Λέσβος', 'Λέσβου'], lefkadas: ['Λευκάδα', 'Λευκάδας'], magnisias: ['Μαγνησία', 'Μαγνησίας'], messinias: ['Μεσσηνία', 'Μεσσηνίας'], xanthis: ['Ξάνθη', 'Ξάνθης'], pellas: ['Πέλλα', 'Πέλλας'], pierias: ['Πιερία', 'Πιερίας'], prevezas: ['Πρέβεζα', 'Πρέβεζας'], rethymnis: ['Ρέθυμνο', 'Ρεθύμνου'], rodopis: ['Ροδόπη', 'Ροδόπης'], samou: ['Σάμος', 'Σάμου'], serron: ['Σέρρες', 'Σερρών'], trikalon: ['Τρίκαλα', 'Τρικάλων'], fthiotidas: ['Φθιώτιδα', 'Φθιώτιδας'], florinas: ['Φλώρινα', 'Φλώρινας'], fokidas: ['Φωκίδα', 'Φωκίδας'], chalkidikis: ['Χαλκιδική', 'Χαλκιδικής'], chanion: ['Χανιά', 'Χανίων'], chiou: ['Χίος', 'Χίου'] };
+// νομοί που τους έχει ήδη το vrisko (με πιο αναλυτικές κλινικές): τα νοσοκομεία τους πάνε στην πόλη του vrisko
+export const XO2V = { attikis: 'athina', thessalonikis: 'thessalonikh', achaias: 'patra', irakleiou: 'hrakleio', larisas: 'larisa', ioanninon: 'iwannina', argolidas: 'argolida' };
+const MONTHS = { ιανουαριου: 1, φεβρουαριου: 2, μαρτιου: 3, απριλιου: 4, μαιου: 5, ιουνιου: 6, ιουλιου: 7, αυγουστου: 8, σεπτεμβριου: 9, οκτωβριου: 10, νοεμβριου: 11, δεκεμβριου: 12 };
+const strip = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const h24 = (t) => { const m = t.match(/(\d{1,2}):(\d{2})\s*(πμ|μμ)/i); if (!m) return null; let h = +m[1] % 12; if (/μμ/i.test(m[3])) h += 12; return String(h).padStart(2, '0') + ':' + m[2]; };
+// «ΤΗΛΕΦΩΝΙΚΟ ΚΕΝΤΡΟ - ΓΕΝΙΚΟ ΝΟΣΟΚΟΜΕΙΟ ...» -> «ΓΕΝΙΚΟ ΝΟΣΟΚΟΜΕΙΟ ...»
+const xoName = (n) => n.replace(/^(ΤΗΛΕΦΩΝΙΚΟ ΚΕΝΤΡΟ|ΓΡΑΦΕΙΟ ΚΙΝΗΣΗΣ ΑΣΘΕΝΩΝ|ΓΡΑΦΕΙΟ ΚΙΝΗΣΗΣ|ΚΕΝΤΡΙΚΟ ΤΗΛΕΦΩΝΟ|ΤΜΗΜΑ ΕΠΕΙΓΟΝΤΩΝ ΠΕΡΙΣΤΑΤΙΚΩΝ|ΤΕΠ|ΠΛΗΡΟΦΟΡΙΕΣ|ΤΗΛΕΦΩΝΑ)\s*-\s*/i, '').trim();
+export function parseXo(html, city) {
+  const dm = (html.match(/data-date="[^",]*,\s*(\d{1,2})\s+(\S+)\s+(\d{4})"/) || []);
+  const mon = dm[2] && MONTHS[strip(dm[2])];
+  if (!mon) return [];
+  const day = `${dm[3]}-${String(mon).padStart(2, '0')}-${dm[1].padStart(2, '0')}`;
+  const out = [];
+  for (const part of html.split(/<li data-cid="\d+"/).slice(1)) {
+    const seg = part.split(/<li data-cid=/)[0];
+    const name = clean((seg.match(/listing-card__business-name[^>]*>[\s\S]*?<span>([\s\S]*?)<\/span>/) || [])[1]);
+    if (!name) continue;
+    const addrSpans = [...((seg.match(/class="addressProfile"[^>]*>([\s\S]*?)<\/span>\s*<span class="adressLinkProfile"/) || [])[1] || '').matchAll(/<span>([\s\S]*?)<\/span>/g)].map((m) => clean(m[1]));
+    const ll = seg.match(/destination=(-?\d+\.\d+),(-?\d+\.\d+)/);
+    const phone = ((seg.match(/href="tel:\+?30?(\d{10})"/) || [])[1] || '');
+    const slots = [];
+    for (const it of seg.split('listing-card__schedule-list-item').slice(1)) {
+      const tt = clean((it.match(/schedule-time[^>]*>([\s\S]*?)<\/span>/) || [])[1]);
+      const [a, b] = tt.split(/\s*-\s*/).map(h24);
+      if (!a || !b) continue;
+      const next = /Επομ/i.test(tt) || b <= a;
+      const clinics = clean((it.match(/listing-card__services[^>]*>\s*<span>([\s\S]*?)<\/span>/) || [])[1]).split(/\s*,\s*/).filter(Boolean);
+      slots.push({ from: `${day}T${a}`, to: `${next ? addDay(day, 1) : day}T${b}`, clinics: clinics.length ? clinics : ['Γενική εφημερία'] });
+    }
+    if (!slots.length) continue;
+    out.push({ name: xoName(name), address: addrSpans[0] || '', town: addrSpans[2] || '', city, phone, lat: ll ? +ll[1] : null, lng: ll ? +ll[2] : null, slots, src: 'xo' });
+  }
+  return out;
+}
+
 if (import.meta.url === `file://${process.argv[1]}`) {
   const now = athensNow();
   let old = { updated: '', hospitals: [] };
@@ -60,6 +100,25 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     found.push(...hs);
     await sleep(2000);
   }
+  // xo.gr: όλοι οι νομοί. Ό,τι έχει ήδη το vrisko (ίδιο τηλέφωνο ή ίδιο σημείο) δεν το ξαναβάζουμε.
+  const xoCities = {};
+  try {
+    const idx = (await get(XO, 2)) || '';
+    const noms = [...new Set([...idx.matchAll(/efimerevonta-nosokomeia\/nomos-([a-z]+)\//g)].map((m) => m[1]))];
+    const near = (a, b) => a.lat != null && b.lat != null && Math.abs(a.lat - b.lat) < 0.004 && Math.abs(a.lng - b.lng) < 0.005;
+    for (const n of (noms.length ? noms : Object.keys(NOMOS))) {
+      let html = null;
+      try { html = await get(`${XO}nomos-${n}/`, 2); } catch (e) { console.warn('xo', n, e.message); }
+      await sleep(1500);
+      if (!html) continue;
+      const city = XO2V[n] || 'nomos-' + n;
+      const tidy = await tidyKit();
+      const hs = parseXo(html, city).map((h) => ({ ...h, name: tidy.name(h.name), address: tidy.street(h.address) })).filter((h) => !found.some((v) => (h.phone && v.phone === h.phone) || near(h, v)));
+      if (!XO2V[n]) xoCities[city] = (NOMOS[n] || [n])[0];
+      console.log(`xo ${n}: ${hs.length}`);
+      found.push(...hs);
+    }
+  } catch (e) { console.warn('xo.gr:', e.message); }
   if (!found.length) { console.warn('Νοσοκομεία: δεν βρέθηκε τίποτα, κρατάω τα παλιά.'); process.exit(0); }
 
   // Ενώνουμε με τα παλιά (π.χ. η χθεσινή βραδινή εφημερία ως τις 08:00) και πετάμε ό,τι έληξε
@@ -74,6 +133,6 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   }
   const hospitals = [...by.values()].map((h) => ({ ...h, slots: h.slots.filter((s) => s.to > now).sort((a, b) => a.from.localeCompare(b.from)) })).filter((h) => h.slots.length)
     .sort((a, b) => a.city.localeCompare(b.city) || a.name.localeCompare(b.name, 'el'));
-  await writeFile(F, JSON.stringify({ updated: now, source: BASE, cities: Object.fromEntries([...new Set(hospitals.map((h) => h.city))].map((c) => [c, CITY[c] || c])), hospitals }) + '\n');
+  await writeFile(F, JSON.stringify({ updated: now, source: BASE + ' · ' + XO, cities: Object.fromEntries([...new Set(hospitals.map((h) => h.city))].map((c) => [c, CITY[c] || xoCities[c] || NOMOS[c.replace(/^nomos-/, '')]?.[0] || c])), hospitals }) + '\n');
   console.log(`OK: ${hospitals.length} νοσοκομεία σε ${new Set(hospitals.map((h) => h.city)).size} πόλεις.`);
 }

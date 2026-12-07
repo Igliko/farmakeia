@@ -129,7 +129,7 @@ details p{margin:8px 0 2px}
   <h1>Ποιο φαρμακείο είναι <em>ανοιχτό τώρα</em> κοντά σου;</h1>
   <p class="lead">Εφημερεύοντα, διανυκτερεύοντα και διευρυμένου ωραρίου σε όλη την Ελλάδα, με απόσταση, τηλέφωνο και οδηγίες. Και τα <a href="/nosokomeia/">εφημερεύοντα νοσοκομεία</a>. Δωρεάν, χωρίς εγγραφή.</p>
   <button class="go" id="go" type="button"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/></svg>Βρες τα πιο κοντινά μου</button>
-  <a class="gohosp" href="/nosokomeia/"><i>H</i><span><b>Ποιο νοσοκομείο εφημερεύει τώρα;</b><small id="hBtn">Ανά κλινική και ώρα · Αθήνα, Θεσσαλονίκη, Πάτρα και άλλες</small></span></a>
+  <a class="gohosp" href="/nosokomeia/"><i>H</i><span><b>Ποιο νοσοκομείο εφημερεύει τώρα;</b><small id="hBtn">Ανά κλινική και ώρα, σε όλη την Ελλάδα</small></span></a>
   <div class="or">ή γράψε πόλη / περιοχή</div>
   <form class="search" id="sf" role="search" autocomplete="off">
     <input id="q" type="search" placeholder="π.χ. Πάτρα, Γλυφάδα, Ρίο" aria-label="Πόλη ή περιοχή" enterkeyhint="search">
@@ -167,7 +167,7 @@ details p{margin:8px 0 2px}
 <h2>Εφημερεύοντα νοσοκομεία</h2>
 <div class="hosp">
   <p class="hl"><span class="hb">H</span><span id="hNow">Ποιο νοσοκομείο εφημερεύει σήμερα, ανά κλινική (παθολογική, χειρουργική, παιδιατρική, καρδιολογική…) και ώρα.</span></p>
-  <div class="chips">
+  <div class="chips" id="hChips">
     <a href="/nosokomeia/athina/">Αθήνα</a><a href="/nosokomeia/thessaloniki/">Θεσσαλονίκη</a><a href="/nosokomeia/patra/">Πάτρα</a><a href="/nosokomeia/irakleio/">Ηράκλειο</a><a href="/nosokomeia/larisa/">Λάρισα</a><a href="/nosokomeia/ioannina/">Ιωάννινα</a><a href="/nosokomeia/argolida/">Αργολίδα</a>
   </div>
   <div class="hbtn"><a class="tomap" href="/nosokomeia/xartis/">Χάρτης νοσοκομείων</a><a href="/nosokomeia/">Όλες οι εφημερίες νοσοκομείων →</a></div>
@@ -186,7 +186,7 @@ details p{margin:8px 0 2px}
   <div><b>Όλη η Ελλάδα</b><p>Εφημερίες από 490+ περιοχές και πάνω από 8.000 φαρμακεία στον χάρτη.</p></div>
   <div><b>Ανοιχτά αυτή τη στιγμή</b><p>Δεν χρειάζεται να ψάχνεις λίστες: βλέπεις μόνο όσα είναι ανοιχτά τώρα και πότε κλείνουν.</p></div>
   <div><b>Πόσο μακριά είναι</b><p>Απόσταση και χρόνος με τα πόδια ή με αμάξι, και οδηγίες με ένα πάτημα.</p></div>
-  <div><b>Και νοσοκομεία</b><p>Ποιο νοσοκομείο εφημερεύει σήμερα και για ποια κλινική, σε Αθήνα, Θεσσαλονίκη, Πάτρα και άλλες πόλεις.</p></div>
+  <div><b>Και νοσοκομεία</b><p>Ποιο νοσοκομείο εφημερεύει σήμερα και για ποια κλινική, σε όλη την Ελλάδα.</p></div>
   <div><b>Πάντα φρέσκο</b><p>Τα προγράμματα των Φαρμακευτικών Συλλόγων ενημερώνονται αυτόματα πολλές φορές την ημέρα.</p></div>
 </div>
 
@@ -204,7 +204,7 @@ details p{margin:8px 0 2px}
 
 <h2>Συχνές ερωτήσεις</h2>
 <details><summary>Ποια φαρμακεία εφημερεύουν και διανυκτερεύουν απόψε;</summary><p>Πάτα «Βρες τα πιο κοντινά μου» πιο πάνω ή διάλεξε την <a href="/efimeries/">περιοχή σου</a>. Βλέπεις ποια εφημερεύουν σήμερα, ως τι ώρα, και ποια αύριο.</p></details>
-<details><summary>Ποιο νοσοκομείο εφημερεύει σήμερα;</summary><p>Δες τα <a href="/nosokomeia/">εφημερεύοντα νοσοκομεία</a> ή τον <a href="/nosokomeia/xartis/">χάρτη νοσοκομείων</a>: για κάθε νοσοκομείο βλέπεις ποιες κλινικές εφημερεύουν και ως τι ώρα. Σε κάτι σοβαρό πάρε το 166.</p></details>
+<details><summary>Ποιο νοσοκομείο εφημερεύει σήμερα;</summary><p>Σε όλη την Ελλάδα: δες τα <a href="/nosokomeia/">εφημερεύοντα νοσοκομεία</a> ή τον <a href="/nosokomeia/xartis/">χάρτη νοσοκομείων</a>: για κάθε νοσοκομείο βλέπεις ποιες κλινικές εφημερεύουν και ως τι ώρα. Σε κάτι σοβαρό πάρε το 166.</p></details>
 <details><summary>Τι είναι το διευρυμένο ωράριο;</summary><p>Φαρμακεία που μένουν ανοιχτά συνεχόμενα, συνήθως 08:00–21:00, χωρίς μεσημεριανό διάλειμμα. Δεν είναι εφημερία, αλλά σε βολεύουν όταν τα άλλα είναι κλειστά. Περισσότερα στον <a href="/odigos.html">οδηγό εφημεριών</a>.</p></details>
 <details><summary>Από πού έρχονται τα δεδομένα;</summary><p>Οι εφημερίες από τα προγράμματα των Φαρμακευτικών Συλλόγων (μέσω vrisko.gr) και όλα τα φαρμακεία από το OpenStreetMap και το Overture Maps. Καμιά φορά οι εφημερίες αλλάζουν τελευταία στιγμή, γι' αυτό πάρε τηλέφωνο πριν πας.</p></details>
 <details><summary>Κοστίζει κάτι; Πρέπει να κάνω λογαριασμό;</summary><p>Όχι. Είναι δωρεάν και δεν χρειάζεται εγγραφή. Η τοποθεσία σου μένει μόνο στο κινητό σου και δεν αποθηκεύεται πουθενά.</p></details>
@@ -218,7 +218,15 @@ details p{margin:8px 0 2px}
     const now = `${o.year}-${o.month}-${o.day}T${o.hour}:${o.minute}`;
     const on = (d.hospitals || []).filter((h) => (h.slots || []).some((s) => s.from <= now && now < s.to));
     if (on.length) { document.getElementById('cHosp').textContent = on.length; document.getElementById('hBtn').textContent = `${on.length} εφημερεύουν αυτή τη στιγμή · δες ποιο, για ποια κλινική`; }
-    if (on.length) document.getElementById('hNow').innerHTML = `<b>${on.length} νοσοκομεία εφημερεύουν αυτή τη στιγμή</b> σε ${new Set(on.map((h) => h.city)).size} πόλεις. Δες ποιο, για ποια κλινική και ως τι ώρα.`;
+    if (on.length) document.getElementById('hNow').innerHTML = `<b>${on.length} νοσοκομεία εφημερεύουν αυτή τη στιγμή</b> σε ${new Set(on.map((h) => h.city)).size} περιοχές της Ελλάδας. Δες ποιο, για ποια κλινική και ως τι ώρα.`;
+    const V = { athina: 'athina', thessalonikh: 'thessaloniki', patra: 'patra', hrakleio: 'irakleio', larisa: 'larisa', iwannina: 'ioannina', argolida: 'argolida' };
+    const cs = Object.entries(d.cities || {});
+    if (cs.length > 7) {
+      const top = ['athina', 'thessalonikh', 'patra', 'hrakleio', 'larisa', 'iwannina'];
+      cs.sort((a, b) => ((top.indexOf(a[0]) + 1 || 99) - (top.indexOf(b[0]) + 1 || 99)) || a[1].localeCompare(b[1], 'el'));
+      const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+      document.getElementById('hChips').innerHTML = cs.map(([k, v]) => `<a href="/nosokomeia/${esc(V[k] || k)}/">${esc(v)}</a>`).join('');
+    }
   } catch (e) {}
 })();
 </script>
