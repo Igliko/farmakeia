@@ -1,6 +1,6 @@
 name: Σελίδες περιοχών (για τη Google)
 
-# Φτιάχνει /efimeries/ και /efimeries/<περιοχή>/ από το scripts/seo.mjs, και ξαναγράφει το sitemap.xml.
+# Φτιάχνει /efimeries/, /nosokomeia/, /en/ κ.ά. από το scripts/seo.mjs, ξαναγράφει το sitemap.xml και το λέει στη Bing (IndexNow).
 # Οι εφημερίες της ημέρας φορτώνονται ζωντανά στη σελίδα· εδώ αλλάζει μόνο το σταθερό κείμενο, γι' αυτό μία φορά τη μέρα αρκεί (νέα φαρμακεία στις εφημερίες, νέες περιοχές).
 on:
   workflow_dispatch:
@@ -8,7 +8,7 @@ on:
     - cron: "17 4 * * *"
   push:
     branches: [main]
-    paths: ["scripts/seo.mjs", ".github/workflows/seo.yml"]
+    paths: ["scripts/seo.mjs", "scripts/clinics.mjs", "scripts/indexnow.mjs", ".github/workflows/seo.yml"]
 
 permissions:
   contents: write
@@ -29,8 +29,12 @@ jobs:
         run: |
           git config user.name "farmakeia-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A efimeries odigoi nosokomeia sitemap.xml
+          git add -A efimeries odigoi nosokomeia en sitemap.xml
           if git diff --cached --quiet; then echo "Καμία αλλαγή."; exit 0; fi
           git commit -q -m "Σελίδες περιοχών: ενημέρωση"
           for i in 1 2 3 4 5; do git pull -q --rebase -X theirs origin main && git push -q && exit 0; sleep 7; done
           exit 1
+      - name: Πες στη Bing ότι άλλαξαν οι σελίδες (IndexNow)
+        run: |
+          sleep 90   # να προλάβει να ανέβει η νέα έκδοση στο GitHub Pages
+          node scripts/indexnow.mjs || echo "Το IndexNow απέτυχε αυτή τη φορά"

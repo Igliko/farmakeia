@@ -31,7 +31,7 @@ jobs:
         run: |
           git config user.name "farmakeia-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A data/hospitals.json efimeries odigoi nosokomeia sitemap.xml
+          git add -A data/hospitals.json data/clinics.json efimeries odigoi nosokomeia en sitemap.xml
           if git diff --cached --quiet; then echo "Καμία αλλαγή."; exit 0; fi
           git commit -q -m "Νοσοκομεία: ενημέρωση"
           for i in 1 2 3 4 5; do git pull -q --rebase -X theirs origin main && git push -q && exit 0; sleep 7; done

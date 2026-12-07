@@ -151,4 +151,5 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     .sort((a, b) => a.city.localeCompare(b.city) || a.name.localeCompare(b.name, 'el'));
   await writeFile(F, JSON.stringify({ updated: now, source: BASE + ' · ' + XO, cities: Object.fromEntries([...new Set(hospitals.map((h) => h.city))].map((c) => [c, CITY[c] || xoCities[c] || NOMOS[c.replace(/^nomos-/, '')]?.[0] || c])), hospitals }) + '\n');
   console.log(`OK: ${hospitals.length} νοσοκομεία σε ${new Set(hospitals.map((h) => h.city)).size} πόλεις.`);
+  try { const { updateRegistry } = await import('./clinics.mjs'); await updateRegistry(hospitals); } catch (e) { console.warn('clinics.json:', e.message); }
 }
