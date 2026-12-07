@@ -46,7 +46,7 @@
     const upd = data.updated ? `Τελευταία ενημέρωση: ${dayName(data.updated.slice(0, 10))}, ${hm(data.updated)}.` : '';
     let html = `<h2>Σήμερα, ${dayName(today)}</h2>`;
     const todayHtml = sec('Ανοιχτά τώρα', groups.open, 'to') + sec('Εφημερεύουν αργότερα σήμερα', groups.duty, 'from') + sec('Διευρυμένο ωράριο αργότερα σήμερα', groups.ext, 'from');
-    html += todayHtml || '<p class="muted">Δεν έχουμε ακόμα εφημερίες για σήμερα σε αυτή την περιοχή. Δες στον <a href="' + esc(document.querySelector('.cta')?.getAttribute('href') || '/') + '">χάρτη</a> τα πιο κοντινά ανοιχτά φαρμακεία.</p>';
+    html += todayHtml || '<p class="muted">Δεν έχουμε ακόμα εφημερίες για σήμερα σε αυτή την περιοχή. Δες στον <a href="' + esc(document.querySelector('.cta')?.getAttribute('href') || '/xartis/') + '">χάρτη</a> τα πιο κοντινά ανοιχτά φαρμακεία.</p>';
     const tomHtml = sec('Εφημερεύουν', groups.tduty, 'from') + sec('Διευρυμένο ωράριο', groups.text, 'from');
     if (tomHtml) html += `<h2>Αύριο, ${dayName(tmrw)}</h2>` + tomHtml;
     html += `<p class="muted small">${upd} Πάρε τηλέφωνο πριν πας: οι εφημερίες αλλάζουν καμιά φορά τελευταία στιγμή.</p>`;
@@ -68,7 +68,7 @@
       last = await r.json();
       render(last);
     } catch (e) {
-      if (!last) box.innerHTML = '<p class="muted">Δεν φόρτωσαν οι εφημερίες. Έλεγξε τη σύνδεση ή άνοιξε τον <a href="/">χάρτη</a>.</p>';
+      if (!last) box.innerHTML = '<p class="muted">Δεν φόρτωσαν οι εφημερίες. Έλεγξε τη σύνδεση ή άνοιξε τον <a href="/xartis/">χάρτη</a>.</p>';
     }
   }
   load();

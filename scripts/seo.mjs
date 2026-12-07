@@ -89,9 +89,13 @@ const head = ({ title, desc, path, jsonld }) => `<!doctype html>
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${SITE}${path}">
 <meta property="og:image" content="${SITE}/icons/icon-512.png">
-<link rel="icon" href="/icons/icon-192.png">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/icons/favicon-96.png" type="image/png" sizes="96x96">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-FSMVCGVBW1"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',wait_for_update:500});gtag('js',new Date());gtag('config','G-FSMVCGVBW1');</script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADS}" crossorigin="anonymous"></script>
 <link rel="stylesheet" href="/pages.css">
 ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld)}</script>\n` : ''}</head>`;
@@ -99,10 +103,10 @@ const top = (mapHref) => `<header><div class="bar">
   <a class="home" href="/"><i><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="${P}" stroke="#4ADE80" stroke-width="1.35"/><path d="${P}" stroke="#E6FFEF" stroke-width=".45"/></svg></i>Ανοιχτά Φαρμακεία</a>
   <a class="map" href="${mapHref}">Χάρτης</a>
 </div></header>`;
-const foot = `<footer><a href="/">Χάρτης</a><a href="/efimeries/">Εφημερίες ανά περιοχή</a><a href="/odigos.html">Οδηγός εφημεριών</a><a href="/about.html">Σχετικά &amp; επικοινωνία</a><a href="/privacy.html">Πολιτική απορρήτου</a><span>© 2026 anoixtafarmakeia.gr</span></footer>
+const foot = `<footer><a href="/">Αρχική</a><a href="/xartis/">Χάρτης</a><a href="/efimeries/">Εφημερίες ανά περιοχή</a><a href="/odigos.html">Οδηγός εφημεριών</a><a href="/about.html">Σχετικά &amp; επικοινωνία</a><a href="/privacy.html">Πολιτική απορρήτου</a><span>© 2026 anoixtafarmakeia.gr</span></footer>
 <!-- Cloudflare Web Analytics: πόσοι μπαίνουν (χωρίς cookies) --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "${CF}"}'></script><!-- End Cloudflare Web Analytics -->`;
 const crumbs = (items) => ({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: items.map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE + path })) });
-const mapLink = (a) => a.c ? `/?c=${a.c[0].toFixed(4)},${a.c[1].toFixed(4)}` : '/';
+const mapLink = (a) => a.c ? `/xartis/?c=${a.c[0].toFixed(4)},${a.c[1].toFixed(4)}` : '/xartis/';
 
 // ---- σελίδα περιοχής ----
 function areaPage(a) {
@@ -158,10 +162,10 @@ function indexPage() {
   const path = '/efimeries/';
   return `${head({ title: 'Εφημερεύοντα φαρμακεία σε όλη την Ελλάδα, ανά περιοχή | Ανοιχτά Φαρμακεία', desc: `Διάλεξε περιοχή και δες ποια φαρμακεία εφημερεύουν σήμερα και ποια είναι ανοιχτά τώρα. ${list.length} περιοχές σε ${groups.size} νομούς.`, path, jsonld: crumbs([['Ανοιχτά Φαρμακεία', '/'], ['Εφημερίες ανά περιοχή', path]]) })}
 <body>
-${top('/')}
+${top('/xartis/')}
 <main>
 <h1>Εφημερεύοντα φαρμακεία ανά περιοχή</h1>
-<p class="lead">Διάλεξε την περιοχή σου για να δεις ποια φαρμακεία εφημερεύουν σήμερα και ποια είναι ανοιχτά τώρα. ${list.length} περιοχές σε ${groups.size} νομούς. Ή άνοιξε τον <a href="/">χάρτη</a> για τα πιο κοντινά σου.</p>
+<p class="lead">Διάλεξε την περιοχή σου για να δεις ποια φαρμακεία εφημερεύουν σήμερα και ποια είναι ανοιχτά τώρα. ${list.length} περιοχές σε ${groups.size} νομούς. Ή άνοιξε τον <a href="/xartis/">χάρτη</a> για τα πιο κοντινά σου.</p>
 <h2>Μεγάλες πόλεις</h2>
 <div class="chips">${bigLinks}</div>
 ${body}
@@ -181,8 +185,8 @@ for (const a of list) { await mkdir(new URL(a.slug + '/', out), { recursive: tru
 // περιοχές που δεν υπάρχουν πια
 for (const d of await readdir(out, { withFileTypes: true })) if (d.isDirectory() && !keep.has(d.name)) await rm(new URL(d.name + '/', out), { recursive: true });
 
-const urls = ['/', '/efimeries/', ...list.map((a) => `/efimeries/${a.slug}/`), '/odigos.html', '/about.html', '/privacy.html'];
-const freq = (u) => (u === '/' || u.startsWith('/efimeries/') ? 'daily' : 'monthly');
+const urls = ['/', '/xartis/', '/efimeries/', ...list.map((a) => `/efimeries/${a.slug}/`), '/odigos.html', '/about.html', '/privacy.html'];
+const freq = (u) => (u === '/' || u === '/xartis/' || u.startsWith('/efimeries/') ? 'daily' : 'monthly');
 await writeFile(new URL('sitemap.xml', ROOT), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map((u) => `  <url><loc>${SITE}${u}</loc><changefreq>${freq(u)}</changefreq>${u === '/' ? '<priority>1.0</priority>' : ''}</url>`).join('\n')}

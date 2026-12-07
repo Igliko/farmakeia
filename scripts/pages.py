@@ -23,19 +23,24 @@ def page(fn, title, desc, body):
 <meta name="description" content="{desc}">
 <meta name="theme-color" content="#0B0C0E">
 <link rel="canonical" href="https://anoixtafarmakeia.gr/{fn}">
-<link rel="icon" href="icons/icon-192.png">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/icons/favicon-96.png" type="image/png" sizes="96x96">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-FSMVCGVBW1"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments)}}gtag('consent','default',{{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',wait_for_update:500}});gtag('js',new Date());gtag('config','G-FSMVCGVBW1');</script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={ADS}" crossorigin="anonymous"></script>
 <link rel="stylesheet" href="pages.css">
 </head>
 <body>
 <header><div class="bar">
   <a class="home" href="./"><i><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="{P}" stroke="#4ADE80" stroke-width="1.35"/><path d="{P}" stroke="#E6FFEF" stroke-width=".45"/></svg></i>Ανοιχτά Φαρμακεία</a>
-  <a class="map" href="./">Χάρτης</a>
+  <a class="map" href="xartis/">Χάρτης</a>
 </div></header>
 <main>
 {body}
 </main>
-<footer><a href="./">Χάρτης</a><a href="efimeries/">Εφημερίες ανά περιοχή</a><a href="odigos.html">Οδηγός εφημεριών</a><a href="about.html">Σχετικά &amp; επικοινωνία</a><a href="privacy.html">Πολιτική απορρήτου</a><span>© 2026 anoixtafarmakeia.gr</span></footer>
+<footer><a href="./">Αρχική</a><a href="xartis/">Χάρτης</a><a href="efimeries/">Εφημερίες ανά περιοχή</a><a href="odigos.html">Οδηγός εφημεριών</a><a href="about.html">Σχετικά &amp; επικοινωνία</a><a href="privacy.html">Πολιτική απορρήτου</a><span>© 2026 anoixtafarmakeia.gr</span></footer>
 <!-- Cloudflare Web Analytics: πόσοι μπαίνουν (χωρίς cookies) --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{{"token": "{TOKEN}"}}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
@@ -85,6 +90,8 @@ page('privacy.html', 'Πολιτική απορρήτου',
 <h2>4. Μέτρηση επισκεπτών</h2>
 <p>Χρησιμοποιούμε το <b>Cloudflare Web Analytics</b> για να ξέρουμε πόσοι επισκέπτονται το σάιτ (π.χ. αριθμός επισκέψεων, χώρα, τύπος συσκευής). Η υπηρεσία αυτή <b>δεν χρησιμοποιεί cookies</b> και δεν σε αναγνωρίζει προσωπικά. <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Πολιτική απορρήτου Cloudflare</a>.</p>
 
+<p>Χρησιμοποιούμε επίσης το <b>Google Analytics</b> για στατιστικά (π.χ. ποιες σελίδες διαβάζονται περισσότερο). Το Google Analytics βάζει cookies <b>μόνο αν το δεχτείς</b> στο μήνυμα συγκατάθεσης· αλλιώς στέλνει μόνο ανώνυμα σήματα χωρίς cookies. <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">Πώς χρησιμοποιεί η Google τα δεδομένα</a>.</p>
+
 <h2>5. Διαφημίσεις (Google AdSense)</h2>
 <p>Για να καλύπτει τα έξοδά του, το σάιτ μπορεί να εμφανίζει διαφημίσεις μέσω του <b>Google AdSense</b>.</p>
 <ul>
@@ -124,7 +131,7 @@ page('odigos.html', 'Οδηγός: πώς λειτουργούν οι εφημε
 
 <h2>Πώς βρίσκεις ανοιχτό φαρμακείο με τον χάρτη</h2>
 <ul>
-  <li>Άνοιξε τον <a href="./">χάρτη</a> και πάτα το <b>βελάκι</b> για να δει τη θέση σου.</li>
+  <li>Άνοιξε τον <a href="xartis/">χάρτη</a> και πάτα το <b>βελάκι</b> για να δει τη θέση σου.</li>
   <li><b>Πράσινες κουκίδες</b> = ανοιχτά τώρα. <b>Γκρι</b> = κλειστά τώρα. Οι μεγάλες με τον σταυρό εφημερεύουν ή έχουν διευρυμένο ωράριο.</li>
   <li>Στη λίστα, πρώτο είναι το πιο κοντινό ανοιχτό, με κουμπιά <b>Κλήση</b> και <b>Οδηγίες</b>. Δίπλα βλέπεις πόσο θα κάνεις να φτάσεις και αν προλαβαίνεις πριν κλείσει.</li>
   <li>Η καρτέλα <b>Σήμερα</b> δείχνει όλο το πρόγραμμα της ημέρας. Το <b>Αύριο</b> εμφανίζεται μόλις ανακοινωθεί.</li>

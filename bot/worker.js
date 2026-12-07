@@ -2,7 +2,7 @@
 // Παίρνει τα δεδομένα από το σάιτ (GitHub Pages), δεν διαβάζει ποτέ το vrisko.
 // Αποθηκεύει (KV) μόνο: τελευταία τοποθεσία (για «Ειδοποίησέ με») και τη συνδρομή στις βραδινές ειδοποιήσεις.
 
-const SITE = 'https://anoixtafarmakeia.gr/';
+const SITE = 'https://anoixtafarmakeia.gr/xartis/';
 // Τα δεδομένα κατευθείαν από το GitHub (δουλεύει πάντα, ανεξάρτητα από το domain)
 const DATA = 'https://raw.githubusercontent.com/Igliko/farmakeia/main/data/';
 const BTN_LOC = '📍 Στείλε τοποθεσία';
