@@ -45,7 +45,7 @@
     const by = (k) => (a, b) => (a[1][0][k] || '').localeCompare(b[1][0][k] || '') || a[0].name.localeCompare(b[0].name, 'el');
     // Μεγάλες λίστες (π.χ. Αθήνα): τα πρώτα 25 και κουμπί «Δες και τα άλλα»
     const sec = (title, arr, sortKey) => arr.length ? `<h3>${title} <span class="n">${arr.length}</span></h3><ul class="phs">${arr.sort(by(sortKey)).map(([p, s], i) => item(p, s, now).replace('<li class="ph">', i < 25 ? '<li class="ph">' : '<li class="ph" hidden>')).join('')}</ul>${arr.length > 25 ? `<button type="button" class="more">Δες και τα άλλα ${arr.length - 25}</button>` : ''}` : '';
-    const upd = data.updated ? `Τελευταία ενημέρωση: ${dayName(data.updated.slice(0, 10))}, ${hm(data.updated)}.` : '';
+    const upd = data.updated ? `Τελευταία ενημέρωση${many.length ? '' : ' για αυτή την περιοχή'}: ${dayName(data.updated.slice(0, 10))}, ${hm(data.updated)}. Πηγή: πρόγραμμα του Φαρμακευτικού Συλλόγου (μέσω vrisko.gr).` : '';
     let html = `<h2>Σήμερα, ${dayName(today)}</h2>`;
     const todayHtml = sec('Ανοιχτά τώρα', groups.open, 'to') + sec('Εφημερεύουν αργότερα σήμερα', groups.duty, 'from') + sec('Διευρυμένο ωράριο αργότερα σήμερα', groups.ext, 'from');
     html += todayHtml || '<p class="muted">Δεν έχουμε ακόμα εφημερίες για σήμερα σε αυτή την περιοχή. Δες στον <a href="' + esc(document.querySelector('.cta')?.getAttribute('href') || '/xartis/') + '">χάρτη</a> τα πιο κοντινά ανοιχτά φαρμακεία.</p>';
@@ -69,7 +69,9 @@
       const got = await Promise.all(want.map((u) => fetch(u + t, { cache: 'no-store' }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })));
       const ph = [], seen = new Set();
       for (const [i, d] of got.entries()) for (const p of d.pharmacies || []) if (!seen.has(p.id)) { seen.add(p.id); ph.push(want[i].includes('patra') ? { ...p, r: 'patra', town: 'Πάτρα' } : p); }
-      last = { pharmacies: ph, updated: got.map((d) => d.updated).filter(Boolean).sort().at(-1) };
+      // πότε ενημερώθηκε αυτή η περιοχή (η Πάτρα κάθε 15', οι άλλες όταν τις διάβασε το greece.mjs)
+      const times = [...set].map((s) => (s === 'patra' ? got[want.indexOf('/data/patra.json')]?.updated : got[want.indexOf('/data/greece.json')]?.areas?.[s])).filter(Boolean).sort();
+      last = { pharmacies: ph, updated: (many.length ? times.at(-1) : times[0]) || got.map((d) => d.updated).filter(Boolean).sort().at(-1) };
       render(last);
     } catch (e) {
       if (!last) box.innerHTML = '<p class="muted">Δεν φόρτωσαν οι εφημερίες. Έλεγξε τη σύνδεση ή άνοιξε τον <a href="/xartis/">χάρτη</a>.</p>';

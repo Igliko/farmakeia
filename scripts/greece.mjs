@@ -90,6 +90,7 @@ const list0 = areas.items.filter((a) => !SKIP.has(a.slug));
 const start = (cur.next || 0) % list0.length;
 const order = [...list0.slice(start), ...list0.slice(0, start)];
 let ok = 0, blocked = 0, i = 0, firstBlocked = 0;
+const areaTimes = { ...(old.areas || {}) };
 for (; i < order.length; i++) {
   if (ok >= PER_RUN || blocked >= 3 || timeLeft() < 15 * 60000) break;
   const a = order[i];
@@ -98,6 +99,7 @@ for (; i < order.length; i++) {
     const h = await get(`${BASE}/efimeries-farmakeion/${a.slug}/`, 2);
     if (h === null) { good = true; oldByArea.set(a.slug, []); } // η περιοχή δεν υπάρχει πια
     else if (h.includes('DutiesResults')) { good = true; oldByArea.set(a.slug, merge(parseList(h))); }
+    if (good) areaTimes[a.slug] = athensNow(); // πότε διαβάστηκε τελευταία φορά αυτή η περιοχή
     else console.warn('Άδεια/μπλοκαρισμένη σελίδα:', a.slug);
   } catch (e) { console.warn('Δεν διαβάστηκε:', a.slug); }
   if (good) { ok++; blocked = 0; } else { if (!blocked) firstBlocked = i; blocked++; }
@@ -155,7 +157,7 @@ const pharmacies = [...all.values()]
       lat: c ? c[0] : null, lng: c ? c[1] : null, ap: c && c[2] ? 1 : undefined, slots: p.slots.filter((s) => s.to > now).sort((x, y) => x.from.localeCompare(y.from)) };
   })
   .filter((p) => p.slots.length);
-await save('greece.json', { updated: now, source: BASE + '/efimeries-farmakeion/', pharmacies });
+await save('greece.json', { updated: now, source: BASE + '/efimeries-farmakeion/', areas: areaTimes, pharmacies });
 console.log('Φαρμακεία στις εφημερίες (roster):', await addToRoster(pharmacies, now));
 
 // Λίστα πόλεων για την αναζήτηση (σάιτ + bot)

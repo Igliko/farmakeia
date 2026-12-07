@@ -619,12 +619,25 @@ const STROKE = '#0B0C0E';
 let satOn = false; try { satOn = localStorage.getItem('sat') === '1'; } catch (e) {}
 let styleKey = satOn ? 'doryforos' : 'nyxta';
 
-const map = new maplibregl.Map({
+// Αν η βιβλιοθήκη του χάρτη δεν φορτώσει (αργό δίκτυο, μπλοκάρισμα), η λίστα δουλεύει κανονικά χωρίς χάρτη.
+function listOnlyMap(st) {
+  let c = { lng: st.center[0], lat: st.center[1] }, z = Math.max(st.zoom, 12);
+  const ev = {}, fire = (n) => (ev[n] || []).forEach(f => f());
+  const go = (o) => { if (o.center) c = Array.isArray(o.center) ? { lng: o.center[0], lat: o.center[1] } : o.center; if (o.zoom != null) z = Math.max(o.zoom, 12); setTimeout(() => fire('moveend'), 0); };
+  const noop = () => {};
+  return { on: (n, a, b) => { if (typeof a === 'function') (ev[n] ||= []).push(a); }, once: noop, off: noop, addControl: noop, getCenter: () => c, getZoom: () => z,
+    getBounds: () => { const d = 0.07 * Math.pow(2, 13 - z); return { getNorth: () => c.lat + d, getSouth: () => c.lat - d, getEast: () => c.lng + d * 1.3, getWest: () => c.lng - d * 1.3 }; },
+    jumpTo: go, easeTo: go, flyTo: go, cameraForBounds: () => null, getSource: () => null, getLayer: () => null, getCanvas: () => ({ style: {} }), getStyle: () => ({ layers: [] }),
+    setStyle: noop, hasImage: () => true, addImage: noop, setLayoutProperty: noop, project: () => ({ x: 0, y: 0 }), resize: noop };
+}
+const hasMap = !!window.maplibregl;
+const map = hasMap ? new maplibregl.Map({
   container: 'map', style: STYLES[styleKey].url(),
   center: start.center, zoom: start.zoom, attributionControl: { compact: true }, maxBounds: [[17.5, 33.8], [30.5, 42.5]], minZoom: 5.5
-});
+}) : listOnlyMap(start);
 let mapReady = false;
-map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right');
+if (hasMap) map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right');
+else { const m = document.getElementById('map'); if (m) m.innerHTML = '<p style="padding:90px 20px 0;color:#8A8F98;text-align:center;font:500 14px/1.4 system-ui">Ο χάρτης δεν φόρτωσε (αργή σύνδεση).<br>Η λίστα από κάτω δουλεύει κανονικά.</p>'; }
 
 const COLORS = { open: '#07794D', later: '#A3A9B2', off: '#A3A9B2' }; // πράσινο = ανοιχτό τώρα, γκρι = κλειστό τώρα
 function geojson(list) {
@@ -708,6 +721,7 @@ function hospPopup(h, ll) {
   const html = `<div class="hpop"><b>${esc(h.name)}</b>${cur ? `<span class="on">Εφημερεύει ως ${day(cur.to)}${hhmm(cur.to)}</span>` : '<span>Δεν εφημερεύει αυτή τη στιγμή</span>'}${rows}
     <div style="margin-top:6px">${h.phone ? `<a href="tel:+30${esc(h.phone)}">Κλήση</a>` : ''}<a href="https://www.google.com/maps/dir/?api=1&destination=${h.lat},${h.lng}" target="_blank" rel="noopener">Οδηγίες</a><a href="nosokomeia/">Όλα</a></div></div>`;
   if (hpop) hpop.remove();
+  if (!hasMap) return;
   hpop = new maplibregl.Popup({ offset: 14, maxWidth: '280px' }).setLngLat(ll).setHTML(html).addTo(map);
 }
 map.on('style.load', setupLayers);
@@ -752,6 +766,7 @@ function fitAll() {
   if (!cand.length && !me.length) return;
   const wide = innerWidth >= 860;
   const padding = { top: 150, bottom: wide ? 60 : sheetH() + 40, left: wide ? 440 : 40, right: 70 }; // πάνω: τίτλος και υπόμνημα
+  if (!hasMap) return;
   const camFor = pts => { const b = pts.reduce((b, c) => b.extend(c), new maplibregl.LngLatBounds(pts[0], pts[0])); return map.cameraForBounds(b, { padding, maxZoom: 15.5 }); };
   // Τη νύχτα τα ανοιχτά είναι μακριά μεταξύ τους: πετάμε τα πιο μακρινά ώσπου ο χάρτης να μη χρειάζεται τόσο μικρό ζουμ
   let cam = camFor([...cand, ...me]);
@@ -768,7 +783,7 @@ function locate(fly) {
   navigator.geolocation.getCurrentPosition(pos => {
     state.me = [pos.coords.latitude, pos.coords.longitude];
     try { localStorage.setItem('loc-ok', '1'); } catch (e) {}
-    if (!meMarker) { const d = document.createElement('div'); d.className = 'me'; meMarker = new maplibregl.Marker({ element: d }).setLngLat([state.me[1], state.me[0]]).addTo(map); }
+    if (!hasMap) {} else if (!meMarker) { const d = document.createElement('div'); d.className = 'me'; meMarker = new maplibregl.Marker({ element: d }).setLngLat([state.me[1], state.me[0]]).addTo(map); }
     else meMarker.setLngLat([state.me[1], state.me[0]]);
     if (fly) { map.jumpTo({ center: [state.me[1], state.me[0]], zoom: Math.max(map.getZoom(), 13) }); fitAll(); }
     render();
