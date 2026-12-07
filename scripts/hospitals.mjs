@@ -46,7 +46,9 @@ const MONTHS = { ιανουαριου: 1, φεβρουαριου: 2, μαρτι�
 const strip = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const h24 = (t) => { const m = t.match(/(\d{1,2}):(\d{2})\s*(πμ|μμ)/i); if (!m) return null; let h = +m[1] % 12; if (/μμ/i.test(m[3])) h += 12; return String(h).padStart(2, '0') + ':' + m[2]; };
 // «ΤΗΛΕΦΩΝΙΚΟ ΚΕΝΤΡΟ - ΓΕΝΙΚΟ ΝΟΣΟΚΟΜΕΙΟ ...» -> «ΓΕΝΙΚΟ ΝΟΣΟΚΟΜΕΙΟ ...»
-const xoName = (n) => n.replace(/^(ΤΗΛΕΦΩΝΙΚΟ ΚΕΝΤΡΟ|ΓΡΑΦΕΙΟ ΚΙΝΗΣΗΣ ΑΣΘΕΝΩΝ|ΓΡΑΦΕΙΟ ΚΙΝΗΣΗΣ|ΚΕΝΤΡΙΚΟ ΤΗΛΕΦΩΝΟ|ΤΜΗΜΑ ΕΠΕΙΓΟΝΤΩΝ ΠΕΡΙΣΤΑΤΙΚΩΝ|ΤΕΠ|ΠΛΗΡΟΦΟΡΙΕΣ|ΤΗΛΕΦΩΝΑ)\s*-\s*/i, '').trim();
+const JUNK = '(ΤΗΛΕΦΩΝΙΚΟ ΚΕΝΤΡΟ|ΓΡΑΦΕΙΟ ΚΙΝΗΣΗΣ ΑΣΘΕΝΩΝ|ΓΡΑΦΕΙΟ ΚΙΝΗΣΗΣ|ΚΕΝΤΡΙΚΟ ΤΗΛΕΦΩΝΟ|ΤΜΗΜΑ ΕΠΕΙΓΟΝΤΩΝ ΠΕΡΙΣΤΑΤΙΚΩΝ|ΤΕΠ|ΠΛΗΡΟΦΟΡΙΕΣ|ΤΗΛΕΦΩΝΑ|ΡΑΝΤΕΒΟΥ)';
+const LK = { A: 'Α', B: 'Β', E: 'Ε', H: 'Η', I: 'Ι', K: 'Κ', M: 'Μ', N: 'Ν', O: 'Ο', P: 'Ρ', T: 'Τ', X: 'Χ', Y: 'Υ', Z: 'Ζ' };
+const xoName = (n0) => n0.replace(/[\p{L}]+/gu, (w) => (/[\u0370-\u03ff]/.test(w) && /^[A-ZΑ-Ω]+$/.test(w) ? w.replace(/[A-Z]/g, (c) => LK[c] || c) : w)).replace(new RegExp('^(' + JUNK + '\\s*-\\s*)+', 'i'), '').replace(new RegExp('\\s*-?\\s*' + JUNK + '\\s*-?\\s*$', 'i'), '').replace(/\s*-\s*$/, '').trim();
 export function parseXo(html, city) {
   const dm = (html.match(/data-date="[^",]*,\s*(\d{1,2})\s+(\S+)\s+(\d{4})"/) || []);
   const mon = dm[2] && MONTHS[strip(dm[2])];
@@ -70,7 +72,8 @@ export function parseXo(html, city) {
       slots.push({ from: `${day}T${a}`, to: `${next ? addDay(day, 1) : day}T${b}`, clinics: clinics.length ? clinics : ['Γενική εφημερία'] });
     }
     if (!slots.length) continue;
-    out.push({ name: xoName(name), address: addrSpans[0] || '', town: addrSpans[2] || '', city, phone, lat: ll ? +ll[1] : null, lng: ll ? +ll[2] : null, slots, src: 'xo' });
+    const town = addrSpans.slice(1, -1).find((x) => x && !/^\d[\d ]*$/.test(x) && !/^Τ\.?\s?Θ\./.test(x)) || '';
+    out.push({ name: xoName(name), address: addrSpans[0] || '', town: town.replace(/\s*\(ή [^)]*\)/, ''), city, phone, lat: ll ? +ll[1] : null, lng: ll ? +ll[2] : null, slots, src: 'xo' });
   }
   return out;
 }
@@ -83,7 +86,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   if (fresh && !process.env.FORCE) { console.log('Νοσοκομεία: φρέσκα.'); process.exit(0); }
 
   // ποιες πόλεις έχει το vrisko
-  const home = (await get(BASE)) || '';
+  const home = (await get(BASE).catch(() => '')) || '';
   const slugs = [...new Set([...home.matchAll(/efimeries-nosokomeion(?:\?selectedcity=|\/)([a-z]+)/g)].map((m) => m[1]))].filter((s) => s !== 'applyfilters');
   const found = [];
   for (const s of slugs.length ? slugs : Object.keys(CITY)) {
@@ -119,7 +122,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       found.push(...hs);
     }
   } catch (e) { console.warn('xo.gr:', e.message); }
-  if (!found.length) { console.warn('Νοσοκομεία: δεν βρέθηκε τίποτα, κρατάω τα παλιά.'); process.exit(0); }
+  if (!found.length) console.warn('Νοσοκομεία: δεν βρέθηκε τίποτα από το vrisko/xo, κρατάω τα παλιά.');
 
   // Ενώνουμε με τα παλιά (π.χ. η χθεσινή βραδινή εφημερία ως τις 08:00) και πετάμε ό,τι έληξε
   const key = (h) => h.city + '|' + h.name;
@@ -131,6 +134,19 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     for (const s of h.slots) if (!o.slots.some((x) => x.from === s.from && x.to === s.to)) o.slots.push(s);
     else { const x = o.slots.find((x) => x.from === s.from && x.to === s.to); x.clinics = s.clinics; }
   }
+  // Νοσοκομεία με καθημερινή εφημερία (data/hospitals-base.json): μπαίνουν για χθες/σήμερα, αν δεν τα έχουμε ήδη από αλλού
+  try {
+    const base = JSON.parse(await readFile(new URL('../data/hospitals-base.json', import.meta.url), 'utf8')).hospitals || [];
+    const have = [...by.values()].filter((h) => !h.daily);
+    const near = (a, b) => a.lat != null && b.lat != null && Math.abs(a.lat - b.lat) < 0.004 && Math.abs(a.lng - b.lng) < 0.005;
+    const today = now.slice(0, 10);
+    for (const b of base) {
+      if (have.some((v) => (b.phone && v.phone === b.phone) || near(b, v))) continue;
+      const slots = [addDay(today, -1), today].flatMap((d) => b.pattern.map((p) => ({ from: `${d}T${p.from}`, to: `${p.next ? addDay(d, 1) : d}T${p.to}`, clinics: p.clinics })));
+      const { pattern, ...rest } = b;
+      by.set(key(b), { ...rest, slots, daily: 1 });
+    }
+  } catch (e) { console.warn('hospitals-base:', e.message); }
   const hospitals = [...by.values()].map((h) => ({ ...h, slots: h.slots.filter((s) => s.to > now).sort((a, b) => a.from.localeCompare(b.from)) })).filter((h) => h.slots.length)
     .sort((a, b) => a.city.localeCompare(b.city) || a.name.localeCompare(b.name, 'el'));
   await writeFile(F, JSON.stringify({ updated: now, source: BASE + ' · ' + XO, cities: Object.fromEntries([...new Set(hospitals.map((h) => h.city))].map((c) => [c, CITY[c] || xoCities[c] || NOMOS[c.replace(/^nomos-/, '')]?.[0] || c])), hospitals }) + '\n');

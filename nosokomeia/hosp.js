@@ -28,16 +28,16 @@
     const card = (h) => {
       const cur = h.slots.find((s) => s.from <= now && now < s.to);
       const st = cur ? `<span class="st open">Εφημερεύει ως ${when(cur.to, now)}</span>` : `<span class="st">Από ${when(h.slots[0].from, now)}</span>`;
-      const rows = h.slots.map((s) => `<div class="m"><b>${hm(s.from)} – ${hm(s.to)}${s.to.slice(0, 10) > s.from.slice(0, 10) ? ' (επόμενης)' : ''}</b> · ${esc(s.clinics.join(', ') || 'Γενική εφημερία')}</div>`).join('');
+      const rows = (h.daily ? h.slots.slice(0, 1) : h.slots).map((s) => `<div class="m"><b>${hm(s.from)} – ${hm(s.to)}${s.to.slice(0, 10) > s.from.slice(0, 10) ? ' (επόμενης)' : ''}</b> · ${esc(s.clinics.join(', ') || 'Γενική εφημερία')}</div>`).join('');
       return `<li class="ph"><div class="t"><b>${esc(h.name)}</b>${st}</div><div class="a">${esc([h.address, townName(h)].filter(Boolean).join(', '))}${!city && data.cities ? ' · ' + esc(data.cities[h.city] || '') : ''}</div>${rows}
-<div class="m">${h.phone ? `<a href="tel:${esc(h.phone)}">${esc(phoneFmt(h.phone))}</a> · ` : ''}<a href="${esc(dir(h))}" target="_blank" rel="noopener">Οδηγίες</a></div></li>`;
+${h.daily ? '<div class="m">Εφημερεύει κάθε μέρα (το νοσοκομείο της περιοχής). Για συγκεκριμένη κλινική πάρε τηλέφωνο.</div>' : ''}<div class="m">${h.phone ? `<a href="tel:${esc(h.phone)}">${esc(phoneFmt(h.phone))}</a> · ` : ''}<a href="${esc(dir(h))}" target="_blank" rel="noopener">Οδηγίες</a></div></li>`;
     };
     const chips = clinics.length > 1 ? `<div class="chips clin"><button type="button" data-c="" class="${pick ? '' : 'on'}">Όλες οι κλινικές</button>${clinics.map((c) => `<button type="button" data-c="${esc(c)}" class="${c === pick ? 'on' : ''}">${esc(c)}</button>`).join('')}</div>` : '';
     box.innerHTML = `<h2>Σήμερα, ${dayName(now.slice(0, 10))}</h2>${chips}` +
       (open.length ? `<h3>Εφημερεύουν τώρα <span class="n">${open.length}</span></h3><ul class="phs">${open.map(card).join('')}</ul>` : '') +
       (later.length ? `<h3>Αργότερα <span class="n">${later.length}</span></h3><ul class="phs">${later.map(card).join('')}</ul>` : '') +
       (!hs.length ? '<p class="muted">Δεν βρήκαμε εφημερία για αυτή την επιλογή. Σε επείγον πάρε <b>166</b>.</p>' : '') +
-      `<p class="muted small">Πηγή: vrisko.gr · τελευταία ενημέρωση ${data.updated ? hm(data.updated) : '–'}. Οι εφημερίες αλλάζουν καμιά φορά: πάρε τηλέφωνο. Σε επείγον: <b>166</b> ή <b>112</b>.</p>`;
+      `<p class="muted small">Πηγή: vrisko.gr και Χρυσός Οδηγός (xo.gr) · τελευταία ενημέρωση ${data.updated ? hm(data.updated) : '–'}. Οι εφημερίες αλλάζουν καμιά φορά: πάρε τηλέφωνο. Σε επείγον: <b>166</b> ή <b>112</b>.</p>`;
     box.querySelectorAll('.clin button').forEach((b) => (b.onclick = () => { pick = b.dataset.c; render(); }));
   }
   async function load() {

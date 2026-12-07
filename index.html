@@ -225,7 +225,7 @@ details p{margin:8px 0 2px}
       const top = ['athina', 'thessalonikh', 'patra', 'hrakleio', 'larisa', 'iwannina'];
       cs.sort((a, b) => ((top.indexOf(a[0]) + 1 || 99) - (top.indexOf(b[0]) + 1 || 99)) || a[1].localeCompare(b[1], 'el'));
       const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-      document.getElementById('hChips').innerHTML = cs.map(([k, v]) => `<a href="/nosokomeia/${esc(V[k] || k)}/">${esc(v)}</a>`).join('');
+      document.getElementById('hChips').innerHTML = cs.slice(0, 11).map(([k, v]) => `<a href="/nosokomeia/${esc(V[k] || k)}/">${esc(v)}</a>`).join('') + `<a href="/nosokomeia/">Όλες οι περιοχές (${cs.length}) →</a>`;
     }
   } catch (e) {}
 })();
