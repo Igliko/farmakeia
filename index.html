@@ -26,7 +26,7 @@
 <link rel="stylesheet" href="/pages.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Ανοιχτά Φαρμακεία","url":"https://anoixtafarmakeia.gr/","inLanguage":"el","description":"Εφημερεύοντα και ανοιχτά φαρμακεία σε όλη την Ελλάδα, σε χάρτη."}</script>
 <style>
-.hero{padding:34px 0 8px;text-align:left}
+.hero{padding:6px 0 8px;text-align:left}
 .badge{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:4px 12px 4px 8px;margin-bottom:18px}
 .badge i{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(74,222,128,.18);animation:pulse 2s ease-in-out infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 6px rgba(74,222,128,0)}}
@@ -73,6 +73,29 @@
 details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:0 0 8px}
 summary{cursor:pointer;font-weight:600;color:var(--fg)}
 details p{margin:8px 0 2px}
+.hero1{position:relative;border-radius:18px;background:radial-gradient(120% 80% at 75% 0%,#13261B 0%,#0B0C0E 62%);border:1px solid #1B2A21;padding:20px 16px 16px;margin-top:-6px}
+.mini{display:block;position:relative;height:150px;margin:20px 0 12px;border-radius:14px;background:#0E1012;border:1px solid var(--line);overflow:hidden}
+.mini svg{position:absolute;inset:0;width:100%;height:100%}
+.mini .dot{animation:blink 2.4s ease-in-out infinite}
+@keyframes blink{50%{opacity:.35}}
+.mini .ring{animation:ring 2s ease-out infinite}
+@keyframes ring{0%{r:6;opacity:.8}100%{r:22;opacity:0}}
+.counter{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0}
+.counter div{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:12px;padding:9px 10px}
+.counter b{display:block;font-size:clamp(19px,5.5vw,26px);line-height:1.1;color:var(--green);font-variant-numeric:tabular-nums}
+.counter span{display:block;font-size:12.5px;line-height:1.3;color:var(--muted)}
+.sos{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:12px 0}
+.sos a{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);text-decoration:none;color:var(--fg)}
+.sos a b{font-size:22px;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sos a span{font-size:14px;color:var(--muted)}
+.sos a.red{border-color:rgba(248,113,113,.35);background:rgba(248,113,113,.07)}
+.sos a.red b{color:#F87171}
+.arts{display:grid;gap:10px;margin:12px 0}
+.art{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:center;padding:12px;border-radius:12px;background:var(--card);border:1px solid var(--line);text-decoration:none;color:var(--fg)}
+.art i{width:56px;height:56px;border-radius:10px;display:grid;place-items:center;background:rgba(74,222,128,.1)}
+.art b{display:block;line-height:1.3}
+.art span{font-size:14px;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){.mini .dot,.mini .ring,.badge i{animation:none}}
 </style>
 </head>
 <body>
@@ -81,7 +104,7 @@ details p{margin:8px 0 2px}
   <a class="map" href="/xartis/">Χάρτης</a>
 </div></header>
 <main>
-<section class="hero">
+<section class="hero hero1">
   <span class="badge"><i></i>Ενημερώνεται αυτόματα όλη μέρα</span>
   <h1>Ποιο φαρμακείο είναι <em>ανοιχτό τώρα</em> κοντά σου;</h1>
   <p class="lead">Εφημερεύοντα και διευρυμένου ωραρίου σε όλη την Ελλάδα, με απόσταση, τηλέφωνο και οδηγίες. Δωρεάν, χωρίς εγγραφή.</p>
@@ -92,8 +115,39 @@ details p{margin:8px 0 2px}
     <div class="sugg" id="sugg" hidden></div>
   </form>
   <div id="res" aria-live="polite"></div>
+  <a class="mini" href="/xartis/" aria-label="Άνοιξε τον χάρτη">
+    <svg viewBox="0 0 400 170" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <g stroke="#1C1F23" stroke-width="10" fill="none" stroke-linecap="round"><path d="M-10 110 Q120 80 210 100 T420 70"/><path d="M90 -10 L130 190"/><path d="M260 -10 Q240 80 300 190"/></g>
+      <g stroke="#16191C" stroke-width="4" fill="none"><path d="M0 35 L400 55"/><path d="M0 150 L400 138"/><path d="M40 0 L20 170"/><path d="M350 0 L370 170"/><path d="M180 0 L190 170"/></g>
+      <g fill="#A3A9B2" opacity=".75"><circle cx="60" cy="62" r="3.5"/><circle cx="330" cy="36" r="3.5"/><circle cx="150" cy="146" r="3.5"/><circle cx="380" cy="120" r="3.5"/><circle cx="30" cy="136" r="3.5"/><circle cx="240" cy="26" r="3.5"/></g>
+      <g fill="#07794D" stroke="#4ADE80" stroke-width="2"><circle class="dot" cx="110" cy="86" r="8"/><circle class="dot" cx="270" cy="110" r="8" style="animation-delay:.6s"/><circle class="dot" cx="210" cy="54" r="8" style="animation-delay:1.2s"/></g>
+      <g fill="#E6FFEF"><path d="M108 82h4v2h2v4h-2v2h-4v-2h-2v-4h2z"/><path d="M268 106h4v2h2v4h-2v2h-4v-2h-2v-4h2z"/><path d="M208 50h4v2h2v4h-2v2h-4v-2h-2v-4h2z"/></g>
+      <circle class="ring" cx="190" cy="100" r="6" fill="none" stroke="#60A5FA" stroke-width="2"/><circle cx="190" cy="100" r="6" fill="#60A5FA" stroke="#fff" stroke-width="2"/>
+    </svg>
+  </a>
+  <div class="counter">
+    <div><b id="cOpen">–</b><span>σε εφημερία ή διευρυμένο, ανοιχτά τώρα</span></div>
+    <div><b id="cAreas">460+</b><span>περιοχές με εφημερίες</span></div>
+    <div><b>8.000+</b><span>φαρμακεία στον χάρτη</span></div>
+  </div>
   <p class="stat" id="stat"></p>
 </section>
+
+<h2>Σε επείγον</h2>
+<p class="muted" style="margin:0">Αν κάποιος χρειάζεται γιατρό ή ασθενοφόρο, μην ψάχνεις φαρμακείο: πάρε τηλέφωνο.</p>
+<div class="sos">
+  <a class="red" href="tel:166"><b>166</b><span>ΕΚΑΒ, ασθενοφόρο</span></a>
+  <a class="red" href="tel:112"><b>112</b><span>Ευρωπαϊκός αριθμός έκτακτης ανάγκης</span></a>
+  <a href="tel:2107793777"><b>210 7793777</b><span>Κέντρο Δηλητηριάσεων, όλο το 24ωρο</span></a>
+  <a href="tel:100"><b>100</b><span>Αστυνομία</span></a>
+</div>
+
+<h2>Χρήσιμοι οδηγοί</h2>
+<div class="arts">
+  <a class="art" href="/odigoi/farmakeio-spitiou/"><i><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#4ADE80" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M8 6V4h8v2M12 10v6M9 13h6"/></svg></i><span><b>Τι να έχεις στο φαρμακείο του σπιτιού</b>Τα βασικά για κάθε σπίτι · 3′ διάβασμα</span></a>
+  <a class="art" href="/odigoi/orario-farmakeion/"><i><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#4ADE80" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></i><span><b>Ωράρια φαρμακείων: πότε είναι ανοιχτά</b>Κανονικό, διευρυμένο, εφημερία, αργίες · 3′ διάβασμα</span></a>
+  <a class="art" href="/odigoi/farmakeio-stis-diakopes/"><i><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#4ADE80" stroke-width="1.8" stroke-linecap="round"><path d="M12 3a6 6 0 0 0-6 6c0 4 6 12 6 12s6-8 6-12a6 6 0 0 0-6-6z"/><circle cx="12" cy="9" r="2"/></svg></i><span><b>Φαρμακείο σε διακοπές, νησί ή Κυριακή</b>Πώς βρίσκεις ανοιχτό όπου κι αν είσαι · 2′ διάβασμα</span></a>
+</div>
 
 <h2>Γιατί να το χρησιμοποιήσεις</h2>
 <div class="feat">
@@ -122,7 +176,7 @@ details p{margin:8px 0 2px}
 <details><summary>Κοστίζει κάτι; Πρέπει να κάνω λογαριασμό;</summary><p>Όχι. Είναι δωρεάν και δεν χρειάζεται εγγραφή. Η τοποθεσία σου μένει μόνο στο κινητό σου και δεν αποθηκεύεται πουθενά.</p></details>
 <details><summary>Μπορώ να το βάλω στο κινητό σαν εφαρμογή;</summary><p>Ναι. Άνοιξε τον <a href="/xartis/">χάρτη</a> και από το μενού του browser διάλεξε «Προσθήκη στην αρχική οθόνη». Υπάρχει και Telegram bot που σου στέλνει τα κοντινά ανοιχτά φαρμακεία (δες <a href="/about.html">Σχετικά</a>).</p></details>
 </main>
-<footer><a href="/xartis/">Χάρτης</a><a href="/efimeries/">Εφημερίες ανά περιοχή</a><a href="/odigos.html">Οδηγός εφημεριών</a><a href="/about.html">Σχετικά &amp; επικοινωνία</a><a href="/privacy.html">Πολιτική απορρήτου</a><span>© 2026 anoixtafarmakeia.gr</span></footer>
+<footer><a href="/xartis/">Χάρτης</a><a href="/efimeries/">Εφημερίες ανά περιοχή</a><a href="/odigoi/">Οδηγοί</a><a href="/odigos.html">Οδηγός εφημεριών</a><a href="/about.html">Σχετικά &amp; επικοινωνία</a><a href="/privacy.html">Πολιτική απορρήτου</a><span>© 2026 anoixtafarmakeia.gr</span></footer>
 <script>
 (() => {
   // Παλιοί σύνδεσμοι /?c=... -> στον χάρτη
@@ -243,7 +297,9 @@ details p{margin:8px 0 2px}
   const idle = window.requestIdleCallback || ((f) => setTimeout(f, 1200));
   idle(() => duty().then((d) => {
     const n = d.list.filter((p) => status(p).k === 'open').length;
-    $('stat').innerHTML = `Αυτή τη στιγμή: <b>${n}</b> φαρμακεία σε εφημερία ή διευρυμένο ωράριο είναι ανοιχτά σε όλη την Ελλάδα${regOpen() ? ', συν όσα έχουν κανονικό ωράριο' : ''}.`;
+    $('cOpen').textContent = n.toLocaleString('el-GR');
+    $('cAreas').textContent = new Set(d.list.map((p) => p.r || 'patra')).size.toLocaleString('el-GR');
+    $('stat').textContent = regOpen() ? 'Τώρα είναι και κανονικό ωράριο: ανοιχτά είναι και τα περισσότερα υπόλοιπα φαρμακεία.' : '';
   }).catch(() => {}));
 
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
