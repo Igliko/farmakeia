@@ -48,3 +48,6 @@ await writeFile(DATA, JSON.stringify(out, null, 1) + '\n');
 await writeFile(GEO, JSON.stringify(geo, null, 1) + '\n');
 await addToRoster(pharmacies.map((p) => ({ ...p, r: 'patra' })), now);
 console.log(`OK: ${pharmacies.length} φαρμακεία, ${pharmacies.filter((p) => p.lat).length} με θέση.`);
+
+// Ελαφρύ αρχείο για την αρχική σελίδα
+try { const { writeLite } = await import('./lite.mjs'); await writeLite(); } catch (e) { console.warn('lite.json:', e.message); }

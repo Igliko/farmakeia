@@ -166,3 +166,6 @@ console.log('Φαρμακεία στις εφημερίες (roster):', await ad
 const towns = await buildTowns(areas.items, pharmacies);
 await save('towns.json', towns);
 console.log(`OK: ${pharmacies.length} φαρμακεία, ${pharmacies.filter((p) => p.lat).length} με θέση, ${found} νέες θέσεις, ${towns.length} πόλεις.`);
+
+// Ελαφρύ αρχείο για την αρχική σελίδα
+try { const { writeLite } = await import('./lite.mjs'); await writeLite(); } catch (e) { console.warn('lite.json:', e.message); }

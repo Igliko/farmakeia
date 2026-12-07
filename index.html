@@ -87,6 +87,13 @@ details p{margin:8px 0 2px}
 .gohosp i{flex:none;font-style:normal;width:30px;height:30px;border-radius:7px;background:#DC2626;color:#fff;font-weight:800;font-size:17px;display:flex;align-items:center;justify-content:center}
 .gohosp b{display:block;font-size:16.5px;color:#FCA5A5}
 .gohosp small{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 0}
+.acts button{display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 10px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--fg);font:inherit;font-size:14.5px;font-weight:600;cursor:pointer}
+.acts button[hidden]{display:none}
+.acts:has(button[hidden]){grid-template-columns:1fr}
+.tip{margin:10px 0 0;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:15px;line-height:1.5}
+.tip .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.tip .row a,.tip .row button{padding:9px 14px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--green);font:inherit;font-size:14.5px;font-weight:600;text-decoration:none;cursor:pointer}
 .counter{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0}
 @media (min-width:640px){.counter{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .counter div{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:12px;padding:9px 10px}
@@ -126,7 +133,7 @@ details p{margin:8px 0 2px}
 <main>
 <section class="hero hero1">
   <span class="badge"><i></i>Ενημερώνεται αυτόματα όλη μέρα</span>
-  <h1>Ποιο φαρμακείο είναι <em>ανοιχτό τώρα</em> κοντά σου;</h1>
+  <h1 id="h1">Ποιο φαρμακείο είναι <em>ανοιχτό τώρα</em> κοντά σου;</h1>
   <p class="lead">Εφημερεύοντα, διανυκτερεύοντα και διευρυμένου ωραρίου σε όλη την Ελλάδα, με απόσταση, τηλέφωνο και οδηγίες. Και τα <a href="/nosokomeia/">εφημερεύοντα νοσοκομεία</a>. Δωρεάν, χωρίς εγγραφή.</p>
   <button class="go" id="go" type="button"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/></svg>Βρες τα πιο κοντινά μου</button>
   <a class="gohosp" href="/nosokomeia/"><i>H</i><span><b>Ποιο νοσοκομείο εφημερεύει τώρα;</b><small id="hBtn">Ανά κλινική και ώρα, σε όλη την Ελλάδα</small></span></a>
@@ -153,6 +160,11 @@ details p{margin:8px 0 2px}
     <div><b>8.000+</b><span>φαρμακεία στον χάρτη</span></div>
   </div>
   <p class="stat" id="stat"></p>
+  <div class="acts">
+    <button type="button" id="inst"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 7v7M9 11l3 3 3-3"/></svg>Βάλ' το στο κινητό</button>
+    <button type="button" id="shr"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Στείλ' το σε κάποιον</button>
+  </div>
+  <div class="tip" id="tip" hidden></div>
 </section>
 
 <h2>Σε επείγον</h2>
@@ -181,21 +193,13 @@ details p{margin:8px 0 2px}
   <a class="art" href="/odigoi/farmakeio-stis-diakopes/"><i><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#4ADE80" stroke-width="1.8" stroke-linecap="round"><path d="M12 3a6 6 0 0 0-6 6c0 4 6 12 6 12s6-8 6-12a6 6 0 0 0-6-6z"/><circle cx="12" cy="9" r="2"/></svg></i><span><b>Φαρμακείο σε διακοπές, νησί ή Κυριακή</b>Πώς βρίσκεις ανοιχτό όπου κι αν είσαι · 2′ διάβασμα</span></a>
 </div>
 
-<h2>Γιατί να το χρησιμοποιήσεις</h2>
-<div class="feat">
-  <div><b>Όλη η Ελλάδα</b><p>Εφημερίες από 490+ περιοχές και πάνω από 8.000 φαρμακεία στον χάρτη.</p></div>
-  <div><b>Ανοιχτά αυτή τη στιγμή</b><p>Δεν χρειάζεται να ψάχνεις λίστες: βλέπεις μόνο όσα είναι ανοιχτά τώρα και πότε κλείνουν.</p></div>
-  <div><b>Πόσο μακριά είναι</b><p>Απόσταση και χρόνος με τα πόδια ή με αμάξι, και οδηγίες με ένα πάτημα.</p></div>
-  <div><b>Και νοσοκομεία</b><p>Ποιο νοσοκομείο εφημερεύει σήμερα και για ποια κλινική, σε όλη την Ελλάδα.</p></div>
-  <div><b>Πάντα φρέσκο</b><p>Τα προγράμματα των Φαρμακευτικών Συλλόγων ενημερώνονται αυτόματα πολλές φορές την ημέρα.</p></div>
-</div>
-
 <h2>Πώς δουλεύει</h2>
 <ol class="steps">
   <li>Πάτα «Βρες τα πιο κοντινά μου» ή γράψε την πόλη σου.</li>
-  <li>Βλέπεις τα πιο κοντινά ανοιχτά φαρμακεία, με το ωράριό τους.</li>
+  <li>Βλέπεις τα πιο κοντινά ανοιχτά φαρμακεία, πόσο μακριά είναι και ως τι ώρα είναι ανοιχτά.</li>
   <li>Πάρε τηλέφωνο ή πάτα «Οδηγίες» για να πας.</li>
 </ol>
+<p class="muted" style="margin:0">Όλη η Ελλάδα: εφημερίες από 490+ περιοχές, πάνω από 8.000 φαρμακεία και τα εφημερεύοντα νοσοκομεία. Ενημερώνεται αυτόματα πολλές φορές την ημέρα από τα προγράμματα των Φαρμακευτικών Συλλόγων. Δωρεάν, χωρίς εγγραφή.</p>
 
 <h2>Εφημερεύοντα φαρμακεία ανά πόλη</h2>
 <div class="chips">
@@ -210,6 +214,34 @@ details p{margin:8px 0 2px}
 <details><summary>Κοστίζει κάτι; Πρέπει να κάνω λογαριασμό;</summary><p>Όχι. Είναι δωρεάν και δεν χρειάζεται εγγραφή. Η τοποθεσία σου μένει μόνο στο κινητό σου και δεν αποθηκεύεται πουθενά.</p></details>
 <details><summary>Μπορώ να το βάλω στο κινητό σαν εφαρμογή;</summary><p>Ναι. Άνοιξε τον <a href="/xartis/">χάρτη</a> και από το μενού του browser διάλεξε «Προσθήκη στην αρχική οθόνη». Υπάρχει και Telegram bot που σου στέλνει τα κοντινά ανοιχτά φαρμακεία (δες <a href="/about.html">Σχετικά</a>).</p></details>
 </main>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  // ---- Βάλ' το στο κινητό ----
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  let bip = null;
+  addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); bip = e; });
+  addEventListener('appinstalled', () => { $('inst').hidden = true; $('tip').hidden = true; });
+  if (standalone) $('inst').hidden = true;
+  const tip = (html) => { const t = $('tip'); t.innerHTML = html; t.hidden = false; };
+  $('inst').onclick = async () => {
+    try { gtag('event', 'install_click'); } catch (e) {}
+    if (bip) { bip.prompt(); const r = await bip.userChoice.catch(() => null); bip = null; if (r && r.outcome === 'accepted') $('inst').hidden = true; return; }
+    if (ios) tip('<b>Στο iPhone:</b> πάτα το κουμπί <b>Κοινοποίηση</b> κάτω στο Safari (το τετράγωνο με το βελάκι προς τα πάνω) και μετά <b>«Προσθήκη στην οθόνη Αφετηρίας»</b>. Θα το βρίσκεις σαν εφαρμογή.');
+    else tip('Από το μενού του browser (οι τρεις τελίτσες) διάλεξε <b>«Εγκατάσταση εφαρμογής»</b> ή <b>«Προσθήκη στην αρχική οθόνη»</b>. Θα το βρίσκεις σαν εφαρμογή.');
+  };
+  // ---- Στείλ' το σε κάποιον ----
+  const URL0 = 'https://anoixtafarmakeia.gr/', TXT = 'Ποιο φαρμακείο είναι ανοιχτό τώρα κοντά σου: εφημερεύοντα φαρμακεία και νοσοκομεία σε όλη την Ελλάδα';
+  $('shr').onclick = async () => {
+    try { gtag('event', 'share_site'); } catch (e) {}
+    if (navigator.share) { try { await navigator.share({ title: 'Ανοιχτά Φαρμακεία', text: TXT, url: URL0 }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+    const enc = encodeURIComponent(TXT + ' ' + URL0);
+    tip(`Στείλ' το με:<div class="row"><a href="https://wa.me/?text=${enc}" target="_blank" rel="noopener">WhatsApp</a><a href="viber://forward?text=${enc}">Viber</a><a href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(URL0)}" target="_blank" rel="noopener">Facebook</a><button type="button" id="cpy">Αντιγραφή συνδέσμου</button></div>`);
+    $('cpy').onclick = async (ev) => { try { await navigator.clipboard.writeText(URL0); ev.target.textContent = 'Αντιγράφηκε ✓'; } catch (e) { ev.target.textContent = URL0; } };
+  };
+})();
+</script>
 <script>
 (async () => {
   try {
@@ -271,14 +303,20 @@ details p{margin:8px 0 2px}
   // ---- δεδομένα (φορτώνουν μόνο όταν χρειαστούν) ----
   const get = (u, fresh) => fetch(fresh ? u + '?t=' + Math.floor(Date.now() / 60000) : u, fresh ? { cache: 'no-store' } : {}).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
   let dataP = null, regP = null, townsP = null;
-  const duty = () => dataP ||= Promise.allSettled([get('/data/patra.json', true), get('/data/greece.json', true)]).then(([pa, gr]) => {
-    if (pa.status !== 'fulfilled' && gr.status !== 'fulfilled') { dataP = null; throw new Error('δεδομένα'); }
+  // Ελαφρύ αρχείο (lite.json, ~110 KB): μόνο όνομα, διεύθυνση, τηλέφωνο, θέση και ώρες. Αν δεν υπάρχει, τα μεγάλα αρχεία.
+  const fromLite = (d) => {
+    const B = Date.parse(d.base + 'T00:00Z'), t = (m) => new Date(B + m * 60000).toISOString().slice(0, 16);
+    return { list: d.p.map(([name, address, phone, lat, lng, sl]) => ({ name, address, phone, lat, lng, slots: sl.map(([a, b, k]) => ({ from: t(a), to: t(b), type: k ? 'duty' : 'extended' })) })), updated: d.updated };
+  };
+  const full = () => Promise.allSettled([get('/data/patra.json', true), get('/data/greece.json', true)]).then(([pa, gr]) => {
+    if (pa.status !== 'fulfilled' && gr.status !== 'fulfilled') throw new Error('δεδομένα');
     const seen = new Set(), list = [];
     for (const p of pa.value?.pharmacies || []) { seen.add(p.id); list.push({ ...p, town: 'Πάτρα' }); }
     for (const p of gr.value?.pharmacies || []) if (!seen.has(p.id)) { seen.add(p.id); list.push(p); }
     const ups = [pa.value?.updated, gr.value?.updated].filter(Boolean).sort();
     return { list, updated: ups.at(-1) };
   });
+  const duty = () => dataP ||= get('/data/lite.json', true).then((d) => { if (!d.p || !d.base) throw new Error('lite'); return fromLite(d); }).catch(() => full()).catch((e) => { dataP = null; throw e; });
   const sig = (s) => (s || '').replace(/σ(?=$|[\s.,)\-/])/g, 'ς'); // «Πάγκαλοσ» -> «Πάγκαλος»
   const regular = () => regP ||= get('/data/all.json', false).then((a) => a.items
     .filter((r) => r[3] || r[5] || !/^φαρμακ/.test(norm(r[2] || ''))) // σκέτο «Φαρμακείο» χωρίς διεύθυνση/τηλέφωνο: άχρηστο
@@ -336,6 +374,15 @@ details p{margin:8px 0 2px}
     }, () => { if (!auto) $('res').innerHTML = '<p class="load">Δεν μπόρεσα να βρω τη θέση σου. Επίτρεψε την τοποθεσία για το σάιτ ή γράψε την πόλη σου.</p>'; }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 120000 });
   }
   $('go').onclick = () => locate(false);
+  // Τίτλος ανάλογα με την ώρα: βράδυ «διανυκτερεύει», Κυριακή/αργία «ανοιχτό σήμερα»
+  (function h1() {
+    const n = nowStr(), ymd = n.slice(0, 10), h = +n.slice(11, 13), [y, mo, d] = ymd.split('-').map(Number), wd = new Date(Date.UTC(y, mo - 1, d)).getUTCDay();
+    const el = $('h1'); if (!el) return;
+    if (h >= 21 || h < 7) el.innerHTML = 'Ποιο φαρμακείο <em>διανυκτερεύει</em> κοντά σου;';
+    else if (isHoliday(ymd)) el.innerHTML = 'Ποιο φαρμακείο είναι <em>ανοιχτό σήμερα</em>, ημέρα αργίας;';
+    else if (wd === 0) el.innerHTML = 'Ποιο φαρμακείο είναι <em>ανοιχτό σήμερα</em>, Κυριακή;';
+    else if (wd === 6 && h >= 14) el.innerHTML = 'Ποιο φαρμακείο είναι <em>ανοιχτό τώρα</em>, Σάββατο απόγευμα;';
+  })();
   // Την έχει δώσει ξανά: απάντηση αμέσως. Αλλιώς η πόλη που διάλεξε την προηγούμενη φορά.
   try {
     const t = JSON.parse(localStorage.getItem('town') || 'null');

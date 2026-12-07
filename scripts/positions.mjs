@@ -57,3 +57,6 @@ await writeFile(f('geo-gr.json'), JSON.stringify(geo) + '\n');
 await writeFile(f('geo-tried.json'), JSON.stringify(tried) + '\n');
 await writeFile(f('greece.json'), JSON.stringify(g) + '\n');
 console.log(`Θέσεις: λίστα ${mt}, vrisko ${vrOk}/${vr}, OpenStreetMap ${osOk}/${os}. Μένουν: ${g.pharmacies.filter((p) => p.lat == null || p.ap).length}`);
+
+// Ελαφρύ αρχείο για την αρχική σελίδα
+try { const { writeLite } = await import('./lite.mjs'); await writeLite(); } catch (e) { console.warn('lite.json:', e.message); }
