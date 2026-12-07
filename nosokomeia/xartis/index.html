@@ -42,12 +42,14 @@ header .ph svg path{fill:currentColor}
 #map{position:relative}
 #loc{position:absolute;right:10px;top:10px;z-index:2;width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--blue);display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 12px var(--shadow)}
 .panel{overflow:auto;padding:14px max(16px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));background:var(--bg)}
-.sos{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;font-size:14.5px;color:var(--fg);background:var(--soft);border-radius:10px;padding:10px 12px;margin-bottom:12px}
+.sos{display:block;line-height:1.5;font-size:14.5px;color:var(--fg);background:var(--soft);border-radius:10px;padding:10px 12px;margin-bottom:12px}
 .sos a{color:var(--red);font-weight:800;text-decoration:none;font-size:17px;font-variant-numeric:tabular-nums}
 .row{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px;scrollbar-width:none}
 .row button{flex:none;height:34px;padding:0 13px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:600 14px/1 var(--font);cursor:pointer}
 .row button.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 .row.cl button.on{background:#0B4F8A;border-color:#0B4F8A;color:#fff}
+#cities{flex-wrap:wrap;overflow-x:visible;overflow-y:auto;max-height:124px;scrollbar-width:thin}
+#cities button{height:32px;padding:0 11px;font-size:13.5px}
 .sum{margin:6px 0 10px}
 .sum b{font-size:21px;font-weight:720;letter-spacing:-.01em}
 .sum span{display:block;color:var(--muted);font-size:14px}
@@ -133,6 +135,7 @@ header .ph svg path{fill:currentColor}
     const n = nowStr();
     const cities = S.data.cities || {};
     $('cities').innerHTML = `<button data-c="" class="${S.city ? '' : 'on'}">Όλες</button>` + Object.entries(cities).sort((a, b) => a[1].localeCompare(b[1], 'el')).map(([k, v]) => `<button data-c="${esc(k)}" class="${S.city === k ? 'on' : ''}">${esc(v)}</button>`).join('');
+    { const c = $('cities'), o = c.querySelector('.on'); if (o && o.offsetTop - c.offsetTop > c.clientHeight - 36) c.scrollTop = o.offsetTop - c.offsetTop - 4; }
     $('cities').querySelectorAll('button').forEach((b) => (b.onclick = () => { S.city = b.dataset.c; S.clin = ''; S.sel = null; try { localStorage.setItem('hcity', S.city); } catch (e) {} render(true); }));
     // στον χάρτη φαίνονται ΟΛΑ τα νοσοκομεία (για να βλέπεις και τα γύρω όταν κάνεις ζουμ έξω)· η λίστα μόνο της πόλης που διάλεξες
     let every = S.data.hospitals.map((h, i) => ({ ...h, i, slots: h.slots.filter((s) => s.to > n) })).filter((h) => h.slots.length);
@@ -173,6 +176,7 @@ ${(h.daily ? h.slots.slice(0, 1) : h.slots).map((s) => `<div class="k"><b>${hm(s
     new maplibregl.Marker({ color: '#60A5FA' }).setLngLat([S.me[1], S.me[0]]).addTo(map);
   }, () => { $('small').textContent = 'Δεν βρέθηκε η θέση σου. Διάλεξε πόλη από πάνω.'; }, { enableHighAccuracy: true, timeout: 10000 });
 
+  document.addEventListener('wheel', (e) => { const r = e.target.closest('.row:not(#cities)'); if (r && r.scrollWidth > r.clientWidth && Math.abs(e.deltaY) > Math.abs(e.deltaX)) { r.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
   fetch('/data/hospitals.json?t=' + Math.floor(Date.now() / 60000), { cache: 'no-store' }).then((r) => r.json()).then((d) => {
     S.data = d; if (S.city && !(d.cities || {})[S.city]) S.city = '';
     $('upd').textContent = 'Ενημέρωση ' + (d.updated ? hm(d.updated) : '–');
