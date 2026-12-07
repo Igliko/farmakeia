@@ -1,9 +1,11 @@
 // Ζωντανές εφημερίες για τη σελίδα μιας περιοχής (/efimeries/<περιοχή>/).
 // Ίδια δεδομένα με τον χάρτη: data/patra.json (Πάτρα, κάθε 15') ή data/greece.json (υπόλοιπη Ελλάδα).
 (() => {
+  // Μία περιοχή (data-slug) ή όλος ο νομός (data-slugs="a,b,c")
   const slug = document.body.dataset.slug;
+  const many = (document.body.dataset.slugs || '').split(',').filter(Boolean), set = new Set(many.length ? many : [slug]);
   const box = document.getElementById('live');
-  if (!slug || !box) return;
+  if ((!slug && !many.length) || !box) return;
   const ATH = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Athens', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
   const nowStr = () => { const o = {}; for (const p of ATH.formatToParts(new Date())) o[p.type] = p.value; return `${o.year}-${o.month}-${o.day}T${o.hour}:${o.minute}`; };
   const addDay = (d, n) => { const t = new Date(d + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
@@ -21,7 +23,7 @@
     const st = open ? `<span class="st open">Ανοιχτό ως ${hm(open.to)}</span>`
       : next ? `<span class="st">Ανοίγει ${next.from.slice(0, 10) > now.slice(0, 10) ? dayName(next.from.slice(0, 10)).split(' ')[0] + ' ' : ''}${hm(next.from)}</span>`
       : '<span class="st">Έκλεισε</span>';
-    const addr = [p.address, p.area].filter(Boolean).join(', ');
+    const addr = [p.address, p.area, many.length ? p.town : ''].filter(Boolean).reduce((a, x) => (a.includes(x) ? a : a ? a + ', ' + x : x), '');
     return `<li class="ph"><div class="t"><b>${esc(p.name)}</b>${st}</div>
 <div class="a">${esc(addr)}</div>
 <div class="m">${slots.map((s) => `${kind(s.type)} ${hours(s)}`).join(' · ')}${p.phone ? ` · <a href="tel:${esc(p.phone.replace(/[^\d+]/g, ''))}">${esc(phoneFmt(p.phone))}</a>` : ''} · <a href="${esc(dir(p))}" target="_blank" rel="noopener">Οδηγίες</a></div></li>`;
@@ -29,7 +31,7 @@
 
   function render(data) {
     const now = nowStr(), today = now.slice(0, 10), tmrw = addDay(today, 1);
-    const ps = (data.pharmacies || []).filter((p) => slug === 'patra' || p.r === slug);
+    const ps = (data.pharmacies || []).filter((p) => set.has(p.r || 'patra'));
     const groups = { open: [], duty: [], ext: [], tduty: [], text: [] };
     for (const p of ps) {
       const slots = (p.slots || []).filter((s) => s.to > now);
@@ -62,10 +64,12 @@
   let last = null;
   async function load() {
     try {
-      const u = slug === 'patra' ? '/data/patra.json' : '/data/greece.json';
-      const r = await fetch(u + '?t=' + Math.floor(Date.now() / 60000), { cache: 'no-store' });
-      if (!r.ok) throw new Error(r.status);
-      last = await r.json();
+      const t = '?t=' + Math.floor(Date.now() / 60000);
+      const want = [set.has('patra') && '/data/patra.json', [...set].some((x) => x !== 'patra') && '/data/greece.json'].filter(Boolean);
+      const got = await Promise.all(want.map((u) => fetch(u + t, { cache: 'no-store' }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })));
+      const ph = [], seen = new Set();
+      for (const [i, d] of got.entries()) for (const p of d.pharmacies || []) if (!seen.has(p.id)) { seen.add(p.id); ph.push(want[i].includes('patra') ? { ...p, r: 'patra', town: 'Πάτρα' } : p); }
+      last = { pharmacies: ph, updated: got.map((d) => d.updated).filter(Boolean).sort().at(-1) };
       render(last);
     } catch (e) {
       if (!last) box.innerHTML = '<p class="muted">Δεν φόρτωσαν οι εφημερίες. Έλεγξε τη σύνδεση ή άνοιξε τον <a href="/xartis/">χάρτη</a>.</p>';

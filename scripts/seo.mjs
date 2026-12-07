@@ -31,6 +31,9 @@ const PREF = {
 };
 const prefName = (p) => PREF[p] || (p ? p.charAt(0) + p.slice(1).toLowerCase().replace(/σ$/, 'ς') : '');
 
+const TR = { u: 'ou', α: 'a', β: 'v', γ: 'g', δ: 'd', ε: 'e', ζ: 'z', η: 'i', θ: 'th', ι: 'i', κ: 'k', λ: 'l', μ: 'm', ν: 'n', ξ: 'x', ο: 'o', π: 'p', ρ: 'r', σ: 's', ς: 's', τ: 't', υ: 'y', φ: 'f', χ: 'ch', ψ: 'ps', ω: 'o' };
+const prefSlug = (p) => 'nomos-' + [...norm(prefName(p)).replace(/ου/g, 'u').replace(/ευ/g, 'ev').replace(/αυ/g, 'av')].map((c) => TR[c] ?? (/[a-z0-9]/.test(c) ? c : '-')).join('').replace(/-+/g, '-').replace(/^-|-$/g, '');
+
 // ---- δεδομένα ----
 const areas = (await readJson('data/areas.json', { items: [] })).items;
 if (areas.length < 50) throw new Error('Λίγες περιοχές στο areas.json: ' + areas.length);
@@ -119,9 +122,9 @@ const mapLink = (a) => a.c ? `/xartis/?c=${a.c[0].toFixed(4)},${a.c[1].toFixed(4
 // ---- σελίδα περιοχής ----
 function areaPage(a) {
   const path = `/efimeries/${a.slug}/`;
-  const title = `Εφημερεύοντα φαρμακεία ${a.name} σήμερα – ανοιχτά τώρα`;
+  const title = `Εφημερεύοντα φαρμακεία ${a.name} σήμερα – διανυκτερεύοντα, ανοιχτά τώρα`;
   const nAll = a.roster.length + a.total;
-  const desc = `Εφημερεύοντα φαρμακεία ${a.name} σήμερα και αύριο: ποια είναι ανοιχτά τώρα και ως τι ώρα, με διεύθυνση, τηλέφωνο και οδηγίες${nAll > 3 ? ` για ${nAll} φαρμακεία της περιοχής` : ''}. Ενημερώνεται αυτόματα κάθε μέρα.`;
+  const desc = `Εφημερεύοντα και διανυκτερεύοντα φαρμακεία ${a.name} σήμερα και αύριο: ποια είναι ανοιχτά τώρα και ως τι ώρα, με διεύθυνση, τηλέφωνο και οδηγίες${nAll > 3 ? ` για ${nAll} φαρμακεία της περιοχής` : ''}. Ενημερώνεται αυτόματα κάθε μέρα.`;
   const kinds = (o) => o.k.includes('d') && o.k.includes('e') ? 'εφημερίες και διευρυμένο ωράριο' : o.k.includes('d') ? 'εφημερίες' : 'διευρυμένο ωράριο';
   const rost = a.roster.map((o) => `<li><b>${esc(o.n)}</b>${o.a ? ' — ' + esc(o.a) : ''}${o.ar && !o.a.includes(o.ar) ? ', ' + esc(o.ar) : ''}${o.ph ? ` · <a href="tel:${esc(o.ph.replace(/[^\d+]/g, ''))}">${esc(phoneFmt(o.ph))}</a>` : ''} <span class="muted small">(${kinds(o)})</span></li>`).join('\n');
   const ldList = a.roster.length ? { '@context': 'https://schema.org', '@type': 'ItemList', name: `Φαρμακεία με εφημερίες: ${a.name}`, itemListElement: a.roster.slice(0, 100).map((o, i) => ({ '@type': 'ListItem', position: i + 1, item: { '@type': 'Pharmacy', name: o.n, ...(o.ph ? { telephone: '+30' + o.ph.replace(/\D/g, '') } : {}), address: { '@type': 'PostalAddress', streetAddress: o.a, addressLocality: o.ar || a.name, addressCountry: 'GR' }, ...(o.lat != null ? { geo: { '@type': 'GeoCoordinates', latitude: o.lat, longitude: o.lng } } : {}) } })) } : null;
@@ -132,9 +135,9 @@ function areaPage(a) {
 <body data-slug="${esc(a.slug)}">
 ${top(mapLink(a))}
 <main>
-<nav class="crumbs"><a href="/efimeries/">Εφημερίες ανά περιοχή</a> › <a href="/efimeries/#${esc(a.pref)}">Νομός ${esc(a.pref2)}</a></nav>
+<nav class="crumbs"><a href="/efimeries/">Εφημερίες ανά περιοχή</a> › <a href="/efimeries/${prefSlug(a.pref)}/">Νομός ${esc(a.pref2)}</a></nav>
 <h1>Εφημερεύοντα φαρμακεία ${esc(a.name)}</h1>
-<p class="lead">Ποια φαρμακεία εφημερεύουν σήμερα και ποια είναι ανοιχτά αυτή τη στιγμή — ${esc(a.name)}, νομός ${esc(a.pref2)}. Με διευθύνσεις, τηλέφωνα και ωράρια.</p>
+<p class="lead">Ποια φαρμακεία εφημερεύουν και διανυκτερεύουν σήμερα και ποια είναι ανοιχτά αυτή τη στιγμή — ${esc(a.name)}, <a href="/efimeries/${prefSlug(a.pref)}/">νομός ${esc(a.pref2)}</a>. Με διευθύνσεις, τηλέφωνα και ωράρια.</p>
 <a class="cta" href="${mapLink(a)}">Δες τα στον χάρτη</a>
 
 <section id="live" aria-live="polite">
@@ -143,7 +146,7 @@ ${top(mapLink(a))}
 </section>
 
 <h2>Πώς λειτουργούν οι εφημερίες εδώ</h2>
-<p>Το πρόγραμμα των εφημεριών για την περιοχή ${esc(a.name)} το ορίζει ο τοπικός Φαρμακευτικός Σύλλογος. Κάθε μέρα μερικά φαρμακεία μένουν ανοιχτά και μετά το κανονικό ωράριο (εφημερία), ενώ κάποια άλλα έχουν <b>διευρυμένο ωράριο</b>, δηλαδή ανοιχτά συνεχόμενα από το πρωί ως το βράδυ. Η λίστα πιο πάνω ενημερώνεται αυτόματα πολλές φορές την ημέρα. Επειδή το πρόγραμμα αλλάζει καμιά φορά τελευταία στιγμή, καλό είναι να τηλεφωνείς πριν πας. Περισσότερα στον <a href="/odigos.html">οδηγό εφημεριών</a>.</p>
+<p>Το πρόγραμμα των εφημεριών για την περιοχή ${esc(a.name)} το ορίζει ο τοπικός Φαρμακευτικός Σύλλογος. Κάθε μέρα μερικά φαρμακεία μένουν ανοιχτά και μετά το κανονικό ωράριο (εφημερία), και κάποια από αυτά όλη τη νύχτα (διανυκτερεύοντα), ενώ κάποια άλλα έχουν <b>διευρυμένο ωράριο</b>, δηλαδή ανοιχτά συνεχόμενα από το πρωί ως το βράδυ. Η λίστα πιο πάνω ενημερώνεται αυτόματα πολλές φορές την ημέρα. Επειδή το πρόγραμμα αλλάζει καμιά φορά τελευταία στιγμή, καλό είναι να τηλεφωνείς πριν πας. Περισσότερα στον <a href="/odigos.html">οδηγό εφημεριών</a>.</p>
 ${a.roster.length ? `
 <h2>Φαρμακεία με εφημερίες: ${esc(a.name)} (${a.roster.length})</h2>
 <p class="muted">Τα φαρμακεία της περιοχής που παίρνουν μέρος στο πρόγραμμα εφημεριών ή έχουν διευρυμένο ωράριο, σύμφωνα με τα προγράμματα του Φαρμακευτικού Συλλόγου. Ποια εφημερεύουν σήμερα το βλέπεις πιο πάνω.</p>
@@ -175,7 +178,7 @@ function indexPage() {
   const big = ['athina', 'thessaloniki', 'patra', 'irakleio', 'larisa', 'bolos', 'ioannina', 'trikala', 'xania', 'lamia', 'kalamata', 'serres', 'peristeri', 'glyfada'];
   const bigLinks = big.map((s) => list.find((a) => a.slug === s)).filter(Boolean).map((a) => `<a href="/efimeries/${a.slug}/">${esc(a.name)}</a>`).join('');
   const body = sorted.map(([p, as]) => `<section class="pref" id="${esc(p)}">
-<h2>Νομός ${esc(prefName(p))}</h2>
+<h2><a href="/efimeries/${prefSlug(p)}/">Νομός ${esc(prefName(p))}</a></h2>
 <div class="chips">${as.sort((x, y) => x.name.localeCompare(y.name, 'el')).map((a) => `<a href="/efimeries/${a.slug}/">${esc(a.name)}</a>`).join('')}</div>
 </section>`).join('\n');
   const path = '/efimeries/';
@@ -190,6 +193,40 @@ ${top('/xartis/')}
 ${body}
 </main>
 ${foot}
+</body>
+</html>
+`;
+}
+
+
+// ---- σελίδα νομού: όλες οι περιοχές του + ζωντανές εφημερίες όλου του νομού ----
+function prefPage(p, as) {
+  const name = prefName(p), path = `/efimeries/${prefSlug(p)}/`;
+  const sorted = [...as].sort((x, y) => x.name.localeCompare(y.name, 'el'));
+  const nRost = as.reduce((n, a) => n + a.roster.length, 0);
+  const title = `Εφημερεύοντα φαρμακεία νομού ${name} σήμερα – διανυκτερεύοντα, ανοιχτά τώρα`;
+  const desc = `Εφημερεύοντα και διανυκτερεύοντα φαρμακεία σε όλο τον νομό ${name} σήμερα και αύριο: ${as.length} περιοχές${nRost ? `, ${nRost} φαρμακεία με εφημερίες` : ''}, με ωράρια, τηλέφωνα και οδηγίες.`;
+  const c = as.filter((a) => a.c), mid = c.length ? [median(c.map((a) => a.c[0])), median(c.map((a) => a.c[1]))] : null;
+  const mapHref = mid ? `/xartis/?c=${mid[0].toFixed(4)},${mid[1].toFixed(4)}` : '/xartis/';
+  return `${head({ title: title + ' | Ανοιχτά Φαρμακεία', desc, path, jsonld: crumbs([['Ανοιχτά Φαρμακεία', '/'], ['Εφημερίες ανά περιοχή', '/efimeries/'], ['Νομός ' + name, path]]) })}
+<body data-slugs="${esc(as.map((a) => a.slug).join(','))}">
+${top(mapHref)}
+<main>
+<nav class="crumbs"><a href="/efimeries/">Εφημερίες ανά περιοχή</a></nav>
+<h1>Εφημερεύοντα φαρμακεία νομού ${esc(name)}</h1>
+<p class="lead">Ποια φαρμακεία εφημερεύουν και διανυκτερεύουν σήμερα σε όλο τον νομό ${esc(name)} και ποια είναι ανοιχτά αυτή τη στιγμή. Διάλεξε περιοχή για πιο αναλυτικά.</p>
+<h2>Περιοχές του νομού (${as.length})</h2>
+<div class="chips">${sorted.map((a) => `<a href="/efimeries/${a.slug}/">${esc(a.name)}</a>`).join('')}</div>
+<a class="cta" href="${mapHref}" style="margin-top:8px">Δες τα στον χάρτη</a>
+<section id="live" aria-live="polite">
+<p class="muted">Εδώ εμφανίζονται αυτόματα τα φαρμακεία που εφημερεύουν σήμερα και αύριο σε όλο τον νομό ${esc(name)}, με το ωράριό τους και αν είναι ανοιχτά αυτή τη στιγμή.</p>
+<noscript><p>Για τις σημερινές εφημερίες διάλεξε περιοχή πιο πάνω ή άνοιξε τον <a href="${mapHref}">χάρτη</a>.</p></noscript>
+</section>
+<h2>Πώς λειτουργούν οι εφημερίες</h2>
+<p>Τα προγράμματα εφημεριών τα ορίζουν οι Φαρμακευτικοί Σύλλογοι. Κάθε μέρα κάποια φαρμακεία μένουν ανοιχτά μετά το κανονικό ωράριο, το βράδυ, τη νύχτα, τα Σαββατοκύριακα και τις αργίες. Πάρε τηλέφωνο πριν πας, γιατί καμιά φορά αλλάζουν τελευταία στιγμή. Περισσότερα στον <a href="/odigos.html">οδηγό εφημεριών</a> και στο <a href="/odigoi/orario-farmakeion/">ωράριο φαρμακείων</a>.</p>
+</main>
+${foot}
+<script src="/efimeries/area.js" defer></script>
 </body>
 </html>
 `;
@@ -276,8 +313,11 @@ for (const a of list) { await mkdir(new URL(a.slug + '/', out), { recursive: tru
 for (const g of GUIDES) { await mkdir(new URL(`odigoi/${g.slug}/`, ROOT), { recursive: true }); await writeFile(new URL(`odigoi/${g.slug}/index.html`, ROOT), guidePage(g)); }
 await writeFile(new URL('odigoi/index.html', ROOT), guidesIndex());
 // Σελίδες περιοχών δεν σβήνονται ποτέ: μπορεί να είναι ήδη στη Google.
+const prefs = new Map();
+for (const a of list) { if (!prefs.has(a.pref)) prefs.set(a.pref, []); prefs.get(a.pref).push(a); }
+for (const [p, as] of prefs) { await mkdir(new URL(prefSlug(p) + '/', out), { recursive: true }); await writeFile(new URL(prefSlug(p) + '/index.html', out), prefPage(p, as)); }
 
-const urls = ['/', '/xartis/', '/efimeries/', ...list.filter((a) => !a.thin).map((a) => `/efimeries/${a.slug}/`), '/odigoi/', ...GUIDES.map((g) => `/odigoi/${g.slug}/`), '/odigos.html', '/about.html', '/privacy.html'];
+const urls = ['/', '/xartis/', '/efimeries/', ...[...new Set(list.map((a) => a.pref))].map((p) => `/efimeries/${prefSlug(p)}/`), ...list.filter((a) => !a.thin).map((a) => `/efimeries/${a.slug}/`), '/odigoi/', ...GUIDES.map((g) => `/odigoi/${g.slug}/`), '/odigos.html', '/about.html', '/privacy.html'];
 const freq = (u) => (u === '/' || u === '/xartis/' || u.startsWith('/efimeries/') ? 'daily' : 'monthly');
 await writeFile(new URL('sitemap.xml', ROOT), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
