@@ -190,7 +190,7 @@ html[data-d] .name{font:620 15.5px/1.3 var(--body)}
 html[data-d] .st{font:600 13.5px/1.3 var(--body);font-variant-numeric:tabular-nums}
 html[data-d] .dist b{font:650 15px/1 var(--body);font-variant-numeric:tabular-nums}
 html[data-d] .search{background:var(--soft);border:1px solid var(--line);border-radius:10px;height:42px}
-html[data-d] .item:hover{background:color-mix(in srgb,var(--soft) 45%,transparent)}
+html[data-d] .item.hov,html[data-d] .item:hover{background:color-mix(in srgb,var(--soft) 45%,transparent)}
 html[data-d] .btns a{border-radius:9px;height:42px;font:650 15px/1 var(--body)}
 html[data-d] .dir{border:1px solid var(--line)}
 html[data-d] .fab{border-radius:10px;background:var(--card);box-shadow:0 0 0 1px var(--line),0 4px 12px var(--shadow)}
@@ -304,6 +304,8 @@ function athensParts(d = new Date()) {
   return Object.fromEntries(ATH.formatToParts(d).map(x => [x.type, x.value]));
 }
 // η ώρα διαβάζεται μία φορά το δευτερόλεπτο (όχι χιλιάδες φορές ανά ανανέωση)
+const HOVER = matchMedia('(hover: hover)').matches;
+let hlP = null, hovEl = null;
 let _now = '', _nowT = 0;
 const nowStr = () => { const t = Date.now(); if (t - _nowT > 1000) { const p = athensParts(); _now = `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`; _nowT = t; } return _now; };
 const pad = n => String(n).padStart(2, '0');
@@ -426,6 +428,7 @@ function card(p, st, extra) {
   if (!p.phone) el.querySelector('.call').remove();
   if (p.oh) el.querySelector('.addr').textContent += '. Ωράριο στο OpenStreetMap: ' + p.oh;
   el.querySelector('.row').onclick = () => select(p === state.sel ? null : p, true);
+  if (HOVER) { el.onmouseenter = () => hl(p); el.onmouseleave = () => hl(null); }
   el.querySelector('.share').onclick = e => share(p, e.currentTarget);
   el.querySelector('.rep').href = repUrl(p, st);
   return el;
@@ -697,6 +700,9 @@ function setupLayers() {
       'circle-stroke-color': P.stroke, 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 10, sat ? 0.8 : 0.6, 15, 1.5],
       // κλειστά (π.χ. τη νύχτα): λίγο πιο αχνά από τα ανοιχτά, αλλά να φαίνονται καθαρά
       'circle-opacity': ['case', ['==', ['get', 'o'], 1], 1, 0.85] } });
+  // αόρατος μεγαλύτερος κύκλος γύρω από κάθε κουκίδα: πιο εύκολο να την πετύχεις με το ποντίκι
+  map.addLayer({ id: 'reg-hit', type: 'circle', source: 'reg', minzoom: 9.5,
+    paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 9.5, 7, 12, 9, 16, 14], 'circle-color': '#000', 'circle-opacity': 0 } });
   map.addSource('ph', { type: 'geojson', data: geojson([]) });
   map.addLayer({ id: 'ph-halo', type: 'circle', source: 'ph', filter: ['==', ['get', 'k'], 'open'],
     paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 6, 4, 12, 13, 16, 22],
@@ -710,6 +716,13 @@ function setupLayers() {
       'circle-stroke-color': P.stroke, 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 6, 0.5, 12, 2, 16, 2.5] } });
   map.addLayer({ id: 'ph-cross', type: 'symbol', source: 'ph', minzoom: 11.5,
     layout: { 'symbol-sort-key': ['match', ['get', 'k'], 'open', 2, 'later', 1, 0], 'icon-image': 'ph-plus', 'icon-size': ['interpolate', ['linear'], ['zoom'], 11.5, 0.45, 16, 0.85], 'icon-allow-overlap': true } });
+  map.addLayer({ id: 'ph-hit', type: 'circle', source: 'ph',
+    paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 6, 7, 12, 14, 16, 20], 'circle-color': '#000', 'circle-opacity': 0 } });
+  // δαχτυλίδι γύρω από το φαρμακείο που δείχνεις (στον χάρτη ή στη λίστα)
+  map.addSource('hl', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+  map.addLayer({ id: 'hl-ring', type: 'circle', source: 'hl',
+    paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 6, 10, 12, 17, 16, 25], 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': P.halo, 'circle-stroke-width': 4 } });
+  hlP = null;
   // Νοσοκομεία σε εφημερία: η μπλε πινακίδα «H»
   const himg = new Image(56, 56);
   himg.onload = () => { if (!map.hasImage('hosp-h')) map.addImage('hosp-h', himg, { pixelRatio: 2 }); };
@@ -722,17 +735,17 @@ function setupLayers() {
   map.on('click', 'hosp', e => { const f = e.features && e.features[0]; if (f) { clickedPin = true; hospPopup(state.hosp[f.properties.i], e.lngLat); } });
   map.on('mouseenter', 'hosp', () => map.getCanvas().style.cursor = 'pointer');
   map.on('mouseleave', 'hosp', () => map.getCanvas().style.cursor = '');
-  map.on('click', 'ph-dot', e => { const f = e.features && e.features[0]; if (f) { e.originalEvent.cancelBubble = true; clickedPin = true; select(byN[f.properties.i], false); } });
-  map.on('mouseenter', 'ph-dot', () => map.getCanvas().style.cursor = 'pointer');
-  map.on('mouseleave', 'ph-dot', () => map.getCanvas().style.cursor = '');
-  map.on('click', 'reg-dot', e => { const f = e.features && e.features[0]; if (f && !clickedPin) { clickedPin = true; select(state.reg[f.properties.i], false); } });
-  map.on('mouseenter', 'reg-dot', () => map.getCanvas().style.cursor = 'pointer');
-  map.on('mouseleave', 'reg-dot', () => map.getCanvas().style.cursor = '');
-  // Με το ποντίκι πάνω σε φαρμακείο: μικρό καρτελάκι με τα στοιχεία του
-  if (matchMedia('(hover: hover)').matches) {
-    const hov = (lay, get) => { map.on('mousemove', lay, e => { const f = e.features && e.features[0]; if (f) hoverTip(get(f.properties.i), e.lngLat); }); map.on('mouseleave', lay, () => hoverTip(null)); };
-    hov('ph-dot', i => byN[i]); hov('reg-dot', i => state.reg[i]);
-  } }
+  map.on('click', 'ph-hit', e => { const f = e.features && e.features[0]; if (f) { e.originalEvent.cancelBubble = true; clickedPin = true; select(byN[f.properties.i], false); } });
+  map.on('click', 'reg-hit', e => { const f = e.features && e.features[0]; if (f && !clickedPin) { clickedPin = true; select(state.reg[f.properties.i], false); } });
+  // Με το ποντίκι πάνω σε φαρμακείο: καρτελάκι με τα στοιχεία του και φωτισμένη η γραμμή του στη λίστα
+  map.on('mousemove', e => {
+    const L = ['hosp', 'ph-hit', 'reg-hit'].filter(l => map.getLayer(l));
+    const f = mapReady ? map.queryRenderedFeatures(e.point, { layers: L })[0] : null;
+    const id = f && f.layer.id, p = id === 'ph-hit' ? byN[f.properties.i] : id === 'reg-hit' ? state.reg[f.properties.i] : null;
+    map.getCanvas().style.cursor = f ? 'pointer' : '';
+    if (HOVER) { hoverTip(p, e.lngLat); hoverItem(p); hl(p); }
+  });
+  map.getCanvas().addEventListener('mouseleave', () => { hoverTip(null); hoverItem(null); hl(null); }); }
   regPainted = state.regVer + '|' + regStatus().k; // η πηγή 'reg' μόλις γέμισε με τα τωρινά δεδομένα
   mapReady = true;
   render();
@@ -747,6 +760,16 @@ function paintHosp() {
   const k = state.hosp.length + '|' + nowStr().slice(0, 15);
   if (k === hospPainted) return; hospPainted = k;
   map.getSource('hosp').setData(hospGeojson());
+}
+function hl(p) {
+  if (p === hlP || !mapReady || !map.getSource('hl')) return; hlP = p;
+  map.getSource('hl').setData({ type: 'FeatureCollection', features: p && p.lat != null ? [{ type: 'Feature', geometry: { type: 'Point', coordinates: [p.lng, p.lat] }, properties: {} }] : [] });
+}
+function hoverItem(p) {
+  const el = p ? document.querySelector(`.item[data-id="${CSS.escape(p.id)}"]`) : null;
+  if (el === hovEl) return;
+  if (hovEl) hovEl.classList.remove('hov');
+  hovEl = el; if (el) el.classList.add('hov');
 }
 let tip = null, tipP = null;
 function hoverTip(p, ll) {
