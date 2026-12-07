@@ -64,6 +64,9 @@ main.lp{max-width:none;padding:0}
 .gohosp .hsign{width:28px;height:28px;font-size:17px;border-radius:5px}
 .gohosp b{display:block;font-weight:680}
 .gohosp small{display:block;color:var(--ink2);font-size:15px;line-height:1.35}
+.gohol{margin-top:8px;border-color:rgba(245,158,11,.45)}
+.gohol[hidden]{display:none}
+.gohol .star{flex:none;width:28px;height:28px;border-radius:5px;display:grid;place-items:center;background:rgba(245,158,11,.16);color:#FBBF24}
 
 /* η λίστα «ανοιχτά τώρα»: σαν το χαρτί με τις εφημερίες στην πόρτα του φαρμακείου */
 #res{margin-top:22px}
@@ -189,6 +192,9 @@ footer.sf{display:block;max-width:none;margin:48px 0 0;padding:0;border-top:1px 
       <div class="sugg" id="sugg" hidden></div>
     </form>
     <a class="gohosp" href="/nosokomeia/"><i class="hsign">H</i><span><b>Εφημερεύοντα νοσοκομεία</b><small id="hBtn">Ποιο νοσοκομείο εφημερεύει τώρα, ανά κλινική και ώρα</small></span></a>
+    <!-- Γιορτές (20/12–7/1): εμφανής σύνδεσμος για τις εφημερίες στις αργίες -->
+    <a class="gohosp gohol" id="hol" href="/efimeries/argies/" hidden><i class="star" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7.1L12 17.3 5.8 21l1.6-7.1L2 9.2l7.1-.6z"/></svg></i><span><b>Φαρμακεία στις γιορτές</b><small>Χριστούγεννα και Πρωτοχρονιά: ποια εφημερεύουν</small></span></a>
+    <script>try{const d=new Date().toLocaleDateString('en-CA',{timeZone:'Europe/Athens'}).slice(5);if(d>='12-20'||d<='01-07')document.getElementById('hol').hidden=false}catch(e){}</script>
   </div>
   <div id="res" class="sheet" aria-live="polite"></div>
   <div class="h-meta">

@@ -116,3 +116,10 @@ button.cta{border:0;font:inherit;font-weight:700;cursor:pointer}
 .pick{display:grid;gap:8px;max-width:26rem;font-weight:700}
 .pick select{width:100%;font:inherit;font-weight:500;padding:10px 12px;border:1px solid var(--rule);border-radius:10px;background:var(--paper);color:var(--ink)}
 #res:empty{display:none}
+/* πίνακας ωραρίου (οδηγός) */
+table.hours{width:100%;border-collapse:collapse;margin:8px 0 14px;font-variant-numeric:tabular-nums}
+table.hours th,table.hours td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}
+table.hours th{color:var(--ink2);font-weight:600;font-size:14px}
+/* συχνές ερωτήσεις */
+.faq h3{font-size:16.5px;margin:18px 0 4px}
+.faq p{margin:0 0 6px}
