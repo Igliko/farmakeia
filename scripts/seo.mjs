@@ -741,10 +741,12 @@ for (const a of list) { if (!prefs.has(a.pref)) prefs.set(a.pref, []); prefs.get
 for (const [p, as] of prefs) { await mkdir(new URL(prefSlug(p) + '/', out), { recursive: true }); await writeFile(new URL(prefSlug(p) + '/index.html', out), prefPage(p, as)); }
 
 const urls = ['/', '/xartis/', '/efimeries/', '/efimeries/argies/', ...[...new Set(list.map((a) => a.pref))].map((p) => `/efimeries/${prefSlug(p)}/`), ...list.filter((a) => !a.thin).map((a) => `/efimeries/${a.slug}/`), ...Object.keys(HCITY).map((k) => (k ? `/nosokomeia/${HCITY[k][0]}/` : '/nosokomeia/')), ...Object.keys(HCITY).filter(Boolean).flatMap((k) => clinicsOf(k).map((c) => `/nosokomeia/${HCITY[k][0]}/${clinicSlug(c)}/`)), '/nosokomeia/xartis/', '/en/', '/en/hospitals/', ...EN_LIST.map(([a]) => `/en/pharmacies/${a.slug}/`), '/odigoi/', ...GUIDES.map((g) => `/odigoi/${g.slug}/`), '/odigos.html', '/about.html', '/privacy.html'];
+// lastmod: οι σελίδες με εφημερίες αλλάζουν κάθε μέρα — το Google κοιτάει αυτό, όχι το changefreq
+const TODAY_ATH = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Athens' });
 const freq = (u) => (u === '/' || u === '/xartis/' || /^\/(efimeries|nosokomeia|en)\//.test(u) ? 'daily' : 'monthly');
 await writeFile(new URL('sitemap.xml', ROOT), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map((u) => `  <url><loc>${SITE}${u}</loc><changefreq>${freq(u)}</changefreq>${u === '/' ? '<priority>1.0</priority>' : ''}</url>`).join('\n')}
+${urls.map((u) => `  <url><loc>${SITE}${u}</loc>${freq(u) === 'daily' ? `<lastmod>${TODAY_ATH}</lastmod>` : ''}<changefreq>${freq(u)}</changefreq>${u === '/' ? '<priority>1.0</priority>' : ''}</url>`).join('\n')}
 </urlset>
 `);
 console.log(`Χωρίς περιεχόμενο (noindex): ${list.filter((a) => a.thin).length}`);
