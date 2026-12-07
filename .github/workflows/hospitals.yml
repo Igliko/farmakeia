@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["scripts/hospitals.mjs", ".github/workflows/hospitals.yml"]
+    paths: ["scripts/hospitals.mjs", "data/hospitals-base.json", ".github/workflows/hospitals.yml"]
 
 permissions:
   contents: write

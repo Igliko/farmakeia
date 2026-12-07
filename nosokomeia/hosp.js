@@ -30,7 +30,7 @@
       const st = cur ? `<span class="st open">Εφημερεύει ως ${when(cur.to, now)}</span>` : `<span class="st">Από ${when(h.slots[0].from, now)}</span>`;
       const rows = (h.daily ? h.slots.slice(0, 1) : h.slots).map((s) => `<div class="m"><b>${hm(s.from)} – ${hm(s.to)}${s.to.slice(0, 10) > s.from.slice(0, 10) ? ' (επόμενης)' : ''}</b> · ${esc(s.clinics.join(', ') || 'Γενική εφημερία')}</div>`).join('');
       return `<li class="ph"><div class="t"><b>${esc(h.name)}</b>${st}</div><div class="a">${esc([h.address, townName(h)].filter(Boolean).join(', '))}${!city && data.cities ? ' · ' + esc(data.cities[h.city] || '') : ''}</div>${rows}
-${h.daily ? '<div class="m">Εφημερεύει κάθε μέρα (το νοσοκομείο της περιοχής). Για συγκεκριμένη κλινική πάρε τηλέφωνο.</div>' : ''}<div class="m">${h.phone ? `<a href="tel:${esc(h.phone)}">${esc(phoneFmt(h.phone))}</a> · ` : ''}<a href="${esc(dir(h))}" target="_blank" rel="noopener">Οδηγίες</a></div></li>`;
+${h.daily ? `<div class="m">${esc(h.note || 'Εφημερεύει κάθε μέρα (το νοσοκομείο της περιοχής). Για συγκεκριμένη κλινική πάρε τηλέφωνο.')}</div>` : ''}<div class="m">${h.phone ? `<a href="tel:${esc(h.phone)}">${esc(phoneFmt(h.phone))}</a> · ` : ''}<a href="${esc(dir(h))}" target="_blank" rel="noopener">Οδηγίες</a></div></li>`;
     };
     const chips = clinics.length > 1 ? `<div class="chips clin"><button type="button" data-c="" class="${pick ? '' : 'on'}">Όλες οι κλινικές</button>${clinics.map((c) => `<button type="button" data-c="${esc(c)}" class="${c === pick ? 'on' : ''}">${esc(c)}</button>`).join('')}</div>` : '';
     box.innerHTML = `<h2>Σήμερα, ${dayName(now.slice(0, 10))}</h2>${chips}` +

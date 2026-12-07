@@ -109,7 +109,9 @@ header .ph{padding:7px 12px;border-radius:8px;background:var(--green);color:#041
 
   let shown = [], popup = null;
   function pick(i, fromMap) {
-    const h = S.data.hospitals[i]; S.sel = i; render(false);
+    const h = S.data.hospitals[i]; S.sel = i;
+    if (S.city && h.city !== S.city) { S.city = h.city; try { localStorage.setItem('hcity', S.city); } catch (e) {} } // πάτησες νοσοκομείο άλλης πόλης: η λίστα πάει σε εκείνη
+    render(false);
     if (popup) popup.remove();
     popup = new maplibregl.Popup({ offset: 14, closeButton: false }).setLngLat([h.lng, h.lat]).setText(h.name).addTo(map);
     if (!fromMap) map.flyTo({ center: [h.lng, h.lat], zoom: Math.max(map.getZoom(), 13.5), duration: 600 });
@@ -122,12 +124,15 @@ header .ph{padding:7px 12px;border-radius:8px;background:var(--green);color:#041
     const cities = S.data.cities || {};
     $('cities').innerHTML = `<button data-c="" class="${S.city ? '' : 'on'}">Όλες</button>` + Object.entries(cities).sort((a, b) => a[1].localeCompare(b[1], 'el')).map(([k, v]) => `<button data-c="${esc(k)}" class="${S.city === k ? 'on' : ''}">${esc(v)}</button>`).join('');
     $('cities').querySelectorAll('button').forEach((b) => (b.onclick = () => { S.city = b.dataset.c; S.clin = ''; S.sel = null; try { localStorage.setItem('hcity', S.city); } catch (e) {} render(true); }));
-    let hs = S.data.hospitals.map((h, i) => ({ ...h, i, slots: h.slots.filter((s) => s.to > n) })).filter((h) => h.slots.length && (!S.city || h.city === S.city));
+    // στον χάρτη φαίνονται ΟΛΑ τα νοσοκομεία (για να βλέπεις και τα γύρω όταν κάνεις ζουμ έξω)· η λίστα μόνο της πόλης που διάλεξες
+    let every = S.data.hospitals.map((h, i) => ({ ...h, i, slots: h.slots.filter((s) => s.to > n) })).filter((h) => h.slots.length);
+    let hs = every.filter((h) => !S.city || h.city === S.city);
     const clinics = [...new Set(hs.flatMap((h) => h.slots.flatMap((s) => s.clinics)))].sort((a, b) => a.localeCompare(b, 'el'));
     if (S.clin && !clinics.includes(S.clin)) S.clin = '';
     $('clin').innerHTML = clinics.length > 1 ? `<button data-k="" class="${S.clin ? '' : 'on'}">Όλες οι κλινικές</button>` + clinics.map((c) => `<button data-k="${esc(c)}" class="${S.clin === c ? 'on' : ''}">${esc(c)}</button>`).join('') : '';
     $('clin').querySelectorAll('button').forEach((b) => (b.onclick = () => { S.clin = b.dataset.k; S.sel = null; render(true); }));
-    if (S.clin) hs = hs.map((h) => ({ ...h, slots: h.slots.filter((s) => s.clinics.includes(S.clin)) })).filter((h) => h.slots.length);
+    if (S.clin) { const fc = (a) => a.map((h) => ({ ...h, slots: h.slots.filter((s) => s.clinics.includes(S.clin)) })).filter((h) => h.slots.length); hs = fc(hs); every = fc(every); }
+    every.forEach((h) => { h.cur = h.slots.find((s) => s.from <= n && n < s.to); h.on = !!h.cur; });
     hs.forEach((h) => { h.cur = h.slots.find((s) => s.from <= n && n < s.to); h.on = !!h.cur; h.d = S.me && h.lat != null ? km(S.me, [h.lat, h.lng]) * 1.3 : null; });
     hs.sort((a, b) => (b.on - a.on) || (a.d != null && b.d != null ? a.d - b.d : a.name.localeCompare(b.name, 'el')));
     shown = hs;
@@ -136,12 +141,12 @@ header .ph{padding:7px 12px;border-radius:8px;background:var(--green);color:#041
     $('small').textContent = (S.city ? cities[S.city] : 'Όλες οι πόλεις') + (S.clin ? ' · ' + S.clin : '') + (S.me ? ' · τα πιο κοντινά πρώτα' : ' · πάτα το βελάκι για απόσταση');
     $('list').innerHTML = hs.length ? hs.map((h) => `<div class="card${S.sel === h.i ? ' sel' : ''}" data-i="${h.i}"><div class="t"><b>${esc(h.name)}</b><span class="st${h.on ? ' on' : ''}">${h.on ? 'Ως ' + when(h.cur.to, n) : 'Από ' + when(h.slots[0].from, n)}</span></div>
 <div class="a">${esc(h.address)}${h.d != null ? ` · <b style="color:var(--fg)">${h.d < 1 ? Math.round(h.d * 100) * 10 + ' μ.' : h.d.toFixed(1).replace('.', ',') + ' χλμ'}</b>` : ''}</div>
-${(h.daily ? h.slots.slice(0, 1) : h.slots).map((s) => `<div class="k"><b>${hm(s.from)}–${hm(s.to)}</b> ${esc(s.clinics.join(', ') || 'Γενική εφημερία')}</div>`).join('')}${h.daily ? '<div class="k">Εφημερεύει κάθε μέρα. Για συγκεκριμένη κλινική πάρε τηλέφωνο.</div>' : ''}
+${(h.daily ? h.slots.slice(0, 1) : h.slots).map((s) => `<div class="k"><b>${hm(s.from)}–${hm(s.to)}</b> ${esc(s.clinics.join(', ') || 'Γενική εφημερία')}</div>`).join('')}${h.daily ? `<div class="k">${esc(h.note || 'Εφημερεύει κάθε μέρα. Για συγκεκριμένη κλινική πάρε τηλέφωνο.')}</div>` : ''}
 <div class="b">${h.phone ? `<a href="tel:+30${esc(h.phone)}">Κλήση ${esc(phoneFmt(h.phone))}</a>` : ''}<a class="p" href="https://www.google.com/maps/dir/?api=1&destination=${h.lat},${h.lng}" target="_blank" rel="noopener">Οδηγίες</a></div></div>`).join('')
       : '<p class="foot">Δεν βρέθηκε εφημερία για αυτή την επιλογή. Σε επείγον πάρε 166.</p>';
     $('list').querySelectorAll('.card').forEach((c) => (c.onclick = (e) => { if (!e.target.closest('a')) pick(+c.dataset.i, false); }));
     if (ready) {
-      map.getSource('h').setData(gj(hs));
+      map.getSource('h').setData(gj(every));
       if (fit && hs.length && S.sel == null) {
         const pts = (S.me && !S.city ? hs.slice(0, 5) : hs).filter((h) => h.lat != null).map((h) => [h.lng, h.lat]).concat(S.me && !S.city ? [[S.me[1], S.me[0]]] : []);
         if (pts.length) { const bb = pts.reduce((b, p) => b.extend(p), new maplibregl.LngLatBounds(pts[0], pts[0])); map.fitBounds(bb, { padding: 50, maxZoom: 13.5, duration: 600 }); }

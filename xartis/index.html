@@ -120,6 +120,7 @@ h1{margin:0;font:700 19px/1.1 var(--display);letter-spacing:.2px}
 .btns a{flex:1;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:8px;font:600 15px/1 var(--body);text-decoration:none}
 .call{background:var(--green);color:var(--onGreen)}
 .dir{border:1.5px solid var(--line);color:var(--fg)}
+.wide{margin:4px 0 8px;font:500 12.5px/1.4 var(--body);color:var(--muted)}
 .phone{font:500 13px/1.3 var(--body);color:var(--muted);font-variant-numeric:tabular-nums;user-select:all}
 .rep{display:block;margin-top:8px;font:500 12.5px/1.3 var(--body);color:var(--muted);text-decoration:underline;text-underline-offset:2px}
 .item.quick:not(.on) .rep{display:none}
@@ -498,7 +499,14 @@ function render() {
     box.prepend(el);
   }
 }
-function renderList() { _ref = state.data ? ref() : null; try { renderList0(); } finally { _ref = null; } }
+function renderList() {
+  _ref = state.data ? ref() : null; try { renderList0(); } finally { _ref = null; }
+  if (state.wide != null) {
+    const n = document.createElement('p'); n.className = 'wide';
+    n.textContent = `Μακρινή ματιά: στη λίστα τα πιο κοντινά ${state.me ? 'σε σένα' : 'στο κέντρο του χάρτη'}. Στον χάρτη φαίνονται όλα (${state.wide.toLocaleString('el-GR')} ανοιχτά σε όλη την Ελλάδα).`;
+    $('list').prepend(n);
+  }
+}
 function renderList0() {
   const data = state.data; if (!data) return;
   const n = nowStr(), today = n.slice(0, 10), tm = addDays(today, 1);
@@ -510,7 +518,7 @@ function renderList0() {
   tmBtn.hidden = !renderList0.hasTm;
   if (!renderList0.hasTm && state.view === 'tomorrow') { state.view = 'now'; document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-selected', x.dataset.view === 'now')); }
   const all = data.pharmacies.filter(inView).filter(p => !state.dutyOnly || p.slots.some(s => s.type === 'duty'));
-  const ph = nearby(all);
+  let ph = nearby(all);
   $('dutyOnly').setAttribute('aria-pressed', state.dutyOnly);
   $('mode').hidden = !state.me || state.view !== 'now';
   document.querySelectorAll('#mode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === modePref));
@@ -519,13 +527,13 @@ function renderList0() {
   $('upd').textContent = data.updated ? data.updated.slice(8, 10) + '/' + data.updated.slice(5, 7) + ' ' + hhmm(data.updated) : '–';
   clock();
 
+  // Μακρινό ζουμ: η λίστα δείχνει τα πιο κοντινά (σε μένα ή στο κέντρο του χάρτη), όχι κενό
+  state.wide = null;
   if (!ph) {
-    $('big').textContent = (all.filter(p => status(p).k === 'open').length + (state.view === 'now' && regStatus().k === 'open' ? state.reg.length : 0)).toLocaleString('el-GR') + ' ανοιχτά σε όλη την Ελλάδα';
-    $('small').textContent = 'Ψάξε πόλη ή πάτα το βελάκι';
-    list.innerHTML = '<div class="empty"><b>Μεγάλωσε τον χάρτη σε μια πόλη</b>Ή γράψε το όνομα της πόλης στην αναζήτηση από πάνω.</div>';
-    return;
+    const total = all.filter(p => status(p).k === 'open').length;
+    ph = all.filter(p => p.lat != null).map(p => [sortKey(p), p]).sort((a, b) => a[0] - b[0]).slice(0, MAX_ITEMS).map(x => x[1]);
+    state.wide = total;
   }
-
   if (state.view === 'now') {
     const rk = p => { const r = reach(p, status(p)); return r && !r.ok ? 1 : 0; };
     const open = ph.filter(p => status(p).k === 'open' && (!state.dutyOnly || isDuty(p, status(p)))).sort((a, b) => rk(a) - rk(b) || sortKey(a) - sortKey(b));
