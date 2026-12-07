@@ -20,10 +20,20 @@ export function exactPos(p, items, byPhone) {
     if (c.length) return [c[0][0], c[0][1]];
   }
   if (p.lat == null) return null;
+  const dist = (it) => km([p.lat, p.lng], it);
+  // 1) ίδια οδός και αριθμός (π.χ. «Δελφών 153»)
+  const st = norm((p.address || '').split(',')[0]), num = (st.match(/\d+/) || [])[0];
+  const sw = st.split(/[^a-zα-ω]+/).filter((w) => w.length > 3)[0];
+  if (sw && num) {
+    const c = items.filter((it) => near(it, 10) && norm(it[3]).includes(sw) && new RegExp('(^|\\D)' + num + '(\\D|$)').test(it[3] || ''));
+    if (c.length) return [c[0][0], c[0][1]];
+  }
+  // 2) ίδιο επώνυμο κοντά: αν είναι ένα, αυτό· αν είναι πολλά, το πιο κοντινό ως 3 χλμ
   const words = norm(p.name).split(/[^a-zα-ω]+/).filter((w) => w.length > 3 && !STOP.has(w)).slice(0, 2);
   if (!words.length) return null;
-  const c = items.filter((it) => near(it, 15) && words.some((w) => norm(it[2]).includes(w)));
-  return c.length === 1 ? [c[0][0], c[0][1]] : null;
+  const c = items.filter((it) => near(it, 10) && words.some((w) => norm(it[2]).includes(w))).sort((a, b) => dist(a) - dist(b));
+  if (c.length === 1 || (c.length > 1 && dist(c[0]) < 3)) return [c[0][0], c[0][1]];
+  return null;
 }
 
 export function phoneIndex(items) {

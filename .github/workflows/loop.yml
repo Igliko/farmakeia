@@ -56,6 +56,7 @@ jobs:
             now=$(date +%s)
             if [ $(( now - last_gr )) -ge 7000 ] && [ $(( end - now )) -ge 2700 ]; then
               node scripts/greece.mjs || echo "Η Ελλάδα απέτυχε αυτή τη φορά"
+              node scripts/positions.mjs || echo "Οι θέσεις απέτυχαν αυτή τη φορά"
               save "Ελλάδα: ενημέρωση"
               last_gr=$now
             fi
