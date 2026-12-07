@@ -657,12 +657,14 @@ function setupLayers() {
     paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 6, STYLES[styleKey].glow ? 8 : 4, 12, STYLES[styleKey].glow ? 24 : 13, 16, STYLES[styleKey].glow ? 36 : 22],
       'circle-color': STYLES[styleKey].glow ? '#3DDC97' : '#12A464', 'circle-opacity': STYLES[styleKey].glow ? 0.35 : 0.22, 'circle-blur': STYLES[styleKey].glow ? 0.9 : 0 } });
   map.addLayer({ id: 'ph-dot', type: 'circle', source: 'ph',
+    // τα ανοιχτά πάντα από πάνω (αν δύο φαρμακεία πέφτουν στο ίδιο σημείο, να μη σκεπάζει το γκρι το πράσινο)
+    layout: { 'circle-sort-key': ['match', ['get', 'k'], 'open', 2, 'later', 1, 0] },
     paint: {
       'circle-radius': ['interpolate', ['linear'], ['zoom'], 6, ['match', ['get', 'k'], 'off', 1.5, 2.5], 12, ['case', ['==', ['get', 'sel'], 1], 14, ['match', ['get', 'k'], 'off', 6, 9]], 16, ['case', ['==', ['get', 'sel'], 1], 20, ['match', ['get', 'k'], 'off', 9, 15]]],
       'circle-color': ['match', ['get', 'k'], 'open', COLORS.open, 'later', sat ? '#C9CED4' : COLORS.later, sat ? '#C9CED4' : COLORS.off],
       'circle-stroke-color': sat ? '#ffffff' : STROKE, 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 6, 0.5, 12, 2, 16, 2.5] } });
   map.addLayer({ id: 'ph-cross', type: 'symbol', source: 'ph', minzoom: 11.5,
-    layout: { 'icon-image': 'ph-plus', 'icon-size': ['interpolate', ['linear'], ['zoom'], 11.5, 0.45, 16, 0.85], 'icon-allow-overlap': true } });
+    layout: { 'symbol-sort-key': ['match', ['get', 'k'], 'open', 2, 'later', 1, 0], 'icon-image': 'ph-plus', 'icon-size': ['interpolate', ['linear'], ['zoom'], 11.5, 0.45, 16, 0.85], 'icon-allow-overlap': true } });
   // Νοσοκομεία σε εφημερία: κόκκινο «H»
   const himg = new Image(56, 56);
   himg.onload = () => { if (!map.hasImage('hosp-h')) map.addImage('hosp-h', himg, { pixelRatio: 2 }); };

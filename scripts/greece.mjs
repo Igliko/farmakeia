@@ -7,6 +7,7 @@ import { parseList, parseCoords, merge, clean } from './parse.mjs';
 import { geocode } from './geocode.mjs';
 import { buildTowns, CITY } from './towns.mjs';
 import { addToRoster } from './roster.mjs';
+import { loadAll, exactPos, phoneIndex } from './fixpos.mjs';
 
 const BASE = 'https://www.vrisko.gr';
 const f = (p) => new URL('../data/' + p, import.meta.url);
@@ -130,6 +131,20 @@ for (const p of all.values()) {
 }
 await save('geo-gr.json', geo);
 console.log(`Θέσεις από OpenStreetMap: ${osm} από ${osmTried}`);
+
+// 3γ) Θέσεις «κατά προσέγγιση» (κέντρο πόλης) ή καθόλου: ακριβής θέση από OpenStreetMap/Overture, με τηλέφωνο ή επώνυμο
+{
+  const items = await loadAll(), byPhone = phoneIndex(items);
+  let fixed = 0;
+  for (const p of all.values()) {
+    const c = geo[p.id] || patraGeo[p.id];
+    if (c && !c[2]) continue; // ήδη ακριβής
+    const e = exactPos({ name: p.name, phone: p.phone, lat: c ? c[0] : null, lng: c ? c[1] : null }, items, byPhone);
+    if (e) { geo[p.id] = e; fixed++; }
+  }
+  if (fixed) await save('geo-gr.json', geo);
+  console.log('Ακριβής θέση από OpenStreetMap/Overture για', fixed, 'φαρμακεία');
+}
 
 // 4) Αρχείο για το σάιτ (σύντομα ονόματα πεδίων για μικρό μέγεθος)
 const names = Object.fromEntries(areas.items.map((a) => [a.slug, a.name]));
