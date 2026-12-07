@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-07T14:40",
+ "updated": "2026-12-07T15:18",
  "source": "https://www.vrisko.gr/efimeries-farmakeion/patra/",
  "pharmacies": [
   {
@@ -37,6 +37,24 @@
    ],
    "lat": 38.240806,
    "lng": 21.728663
+  },
+  {
+   "id": "5a_a__aja17eafaj760a6k0436df1571",
+   "name": "Παπαδόπουλος Παναγιώτης Φ. (PHARMACY4U.GR - ΠΑΠΑΔΟΠΟΥΛΟΣ ΠΑΝΑΓΙΩΤΗΣ ΚΑΙ ΣΙΑ ΟΕ)",
+   "address": "Γιαννιτσών 4, Έναντι ΙΚΑ Αγίου Αλεξίου",
+   "area": "Πάτρα",
+   "zip": "26223",
+   "phone": "2610461563",
+   "mapUrl": "https://www.vrisko.gr/details/map/5a_a__aja17eafaj760a6k0436df1571",
+   "slots": [
+    {
+     "from": "2026-12-07T08:00",
+     "to": "2026-12-07T21:00",
+     "type": "extended"
+    }
+   ],
+   "lat": 38.255745,
+   "lng": 21.73892
   },
   {
    "id": "6f3gb116__cfde7g0b661a7c1eck3j7b",
@@ -91,24 +109,6 @@
    ],
    "lat": 38.233958,
    "lng": 21.745693
-  },
-  {
-   "id": "5a_a__aja17eafaj760a6k0436df1571",
-   "name": "Παπαδόπουλος Παναγιώτης Φ. (PHARMACY4U.GR - ΠΑΠΑΔΟΠΟΥΛΟΣ ΠΑΝΑΓΙΩΤΗΣ ΚΑΙ ΣΙΑ ΟΕ)",
-   "address": "Γιαννιτσών 4, Έναντι ΙΚΑ Αγίου Αλεξίου",
-   "area": "Πάτρα",
-   "zip": "26223",
-   "phone": "2610461563",
-   "mapUrl": "https://www.vrisko.gr/details/map/5a_a__aja17eafaj760a6k0436df1571",
-   "slots": [
-    {
-     "from": "2026-12-07T08:00",
-     "to": "2026-12-07T21:00",
-     "type": "extended"
-    }
-   ],
-   "lat": 38.255745,
-   "lng": 21.73892
   },
   {
    "id": "ad1616be7f2e152b4_a6204_0k_f14b1",
