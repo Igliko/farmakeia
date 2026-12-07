@@ -1,13 +1,9 @@
 # Φτιάχνει τις σελίδες κειμένου του σάιτ (Σχετικά, Απόρρητο, Οδηγός).
-# Το email επικοινωνίας μπαίνει από τη μεταβλητή CONTACT_EMAIL (μεταβλητή του repo στο GitHub). Χωρίς αυτό δεν φτιάχνει τίποτα.
-#   CONTACT_EMAIL=... python3 scripts/pages.py
+# Το email επικοινωνίας του σάιτ (προωθείται μέσω Papaki).
 import os
 
 ROOT = os.path.join(os.path.dirname(__file__), '..')
-MAIL = os.environ.get('CONTACT_EMAIL', '').strip()
-if '@' not in MAIL:
-    print('Λείπει το CONTACT_EMAIL (GitHub → Settings → Secrets and variables → Actions → Variables): δεν φτιάχτηκαν σελίδες.')
-    raise SystemExit(0)
+MAIL = 'info@anoixtafarmakeia.gr'
 P = "M6.5 1h5v5.5H17v5h-5.5V17h-5v-5.5H1v-5h5.5z"
 TOKEN = "8d05bf1d312e4c21b231c05e9d08e3b6"  # Cloudflare Web Analytics (δημόσιο)
 ADS = "ca-pub-9034108335136717"  # Google AdSense (δημόσιο)
