@@ -82,6 +82,14 @@ h1{margin:0;font:700 19px/1.1 var(--display);letter-spacing:.2px}
 .chipsrow{display:flex;gap:6px;margin:8px 0 2px}
 .chipsrow button{height:30px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:none;color:var(--muted);font:600 13px/1 var(--body);cursor:pointer}
 .chipsrow button[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:var(--onGreen)}
+.chipsrow .hicon{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:4px;background:#DC2626;color:#fff;font:800 11px/1 var(--body);margin-right:4px;vertical-align:-3px}
+.maplibregl-popup-content{background:#15171A;color:#EDEDEF;border:1px solid #2A2D31;border-radius:12px;padding:12px 14px;font:500 13.5px/1.45 var(--body);max-width:270px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.maplibregl-popup-tip{border-top-color:#15171A!important;border-bottom-color:#15171A!important}
+.maplibregl-popup-close-button{color:#A3A9B2;font-size:18px;padding:2px 7px}
+.hpop b{display:block;font-size:14.5px;margin:0 18px 3px 0}
+.hpop .on{color:#F87171;font-weight:700}
+.hpop .cl{color:#A3A9B2;margin:4px 0}
+.hpop a{color:#4ADE80;font-weight:600;text-decoration:none;margin-right:12px}
 .big{margin:0;font:700 26px/1.05 var(--display)}
 .small{margin:3px 0 0;font:500 13.5px/1.3 var(--body);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .livedot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--green);margin:0 6px 1px 0;vertical-align:middle;box-shadow:0 0 6px var(--green)}
@@ -250,7 +258,7 @@ html[data-d="dark"] .btns .share{width:42px;height:38px;border-radius:7px;border
       <button role="tab" data-view="today" aria-selected="false">Σήμερα</button>
       <button role="tab" data-view="tomorrow" aria-selected="false">Αύριο</button>
     </div>
-    <div class="chipsrow"><button type="button" id="dutyOnly" aria-pressed="false">Μόνο εφημερίες</button></div>
+    <div class="chipsrow"><button type="button" id="dutyOnly" aria-pressed="false">Μόνο εφημερίες</button><button type="button" id="hospBtn" aria-pressed="true"><span class="hicon">H</span> Νοσοκομεία</button></div>
     <div class="sum">
       <div class="sumtext"><p class="big" id="big">Φόρτωση…</p><p class="small" id="small">&nbsp;</p></div>
       <div class="mode" id="mode" role="group" aria-label="Πώς θα πας (αν δεν διαλέξεις: με τα πόδια ως 2 χλμ, μετά με αμάξι)" hidden>
@@ -273,7 +281,8 @@ html[data-d="dark"] .btns .share{width:42px;height:38px;border-radius:7px;border
 <script>
 const CROSS = s => `<svg width="${s}" height="${s}" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.5 1h5v5.5H17v5h-5.5V17h-5v-5.5H1v-5h5.5z"/></svg>`;
 const $ = id => document.getElementById(id);
-const state = { data: null, view: 'now', sel: null, me: null, reg: [], towns: [], ver: 0, regVer: 0, dutyOnly: false };
+const state = { data: null, view: 'now', sel: null, me: null, reg: [], towns: [], ver: 0, regVer: 0, dutyOnly: false, hosp: [], showHosp: true };
+try { state.showHosp = localStorage.getItem('hosp') !== '0'; } catch (e) {}
 try { state.dutyOnly = localStorage.getItem('dutyOnly') === '1'; } catch (e) {}
 // «Μόνο εφημερίες»: κρύβει διευρυμένο και κανονικό ωράριο (τη νύχτα και τις αργίες αυτά ψάχνει ο κόσμος)
 const isDuty = (p, st) => !p.reg && st.slot && st.slot.type === 'duty';
@@ -492,7 +501,7 @@ function renderList0() {
   $('mode').hidden = !state.me || state.view !== 'now';
   document.querySelectorAll('#mode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === modePref));
   const where = placeName();
-  paintMarkers(all);
+  paintMarkers(all); paintHosp();
   $('upd').textContent = data.updated ? data.updated.slice(8, 10) + '/' + data.updated.slice(5, 7) + ' ' + hhmm(data.updated) : '–';
   clock();
 
@@ -653,7 +662,19 @@ function setupLayers() {
       'circle-stroke-color': sat ? '#ffffff' : STROKE, 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 6, 0.5, 12, 2, 16, 2.5] } });
   map.addLayer({ id: 'ph-cross', type: 'symbol', source: 'ph', minzoom: 11.5,
     layout: { 'icon-image': 'ph-plus', 'icon-size': ['interpolate', ['linear'], ['zoom'], 11.5, 0.45, 16, 0.85], 'icon-allow-overlap': true } });
-  if (!layerEvents) { layerEvents = true; map.on('click', 'ph-dot', e => { const f = e.features && e.features[0]; if (f) { e.originalEvent.cancelBubble = true; clickedPin = true; select(byN[f.properties.i], false); } });
+  // Νοσοκομεία σε εφημερία: κόκκινο «H»
+  const himg = new Image(56, 56);
+  himg.onload = () => { if (!map.hasImage('hosp-h')) map.addImage('hosp-h', himg, { pixelRatio: 2 }); };
+  himg.src = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 28 28"><rect x="2" y="2" width="24" height="24" rx="6" fill="#DC2626" stroke="#fff" stroke-width="2"/><path d="M9 8v12M19 8v12M9 14h10" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>');
+  map.addSource('hosp', { type: 'geojson', data: hospGeojson() });
+  map.addLayer({ id: 'hosp', type: 'symbol', source: 'hosp', minzoom: 8,
+    layout: { 'icon-image': 'hosp-h', 'icon-size': ['interpolate', ['linear'], ['zoom'], 8, 0.55, 13, 0.85, 16, 1], 'icon-allow-overlap': true, visibility: state.showHosp ? 'visible' : 'none' },
+    paint: { 'icon-opacity': ['case', ['==', ['get', 'on'], 1], 1, 0.55] } });
+  if (!layerEvents) { layerEvents = true;
+  map.on('click', 'hosp', e => { const f = e.features && e.features[0]; if (f) { clickedPin = true; hospPopup(state.hosp[f.properties.i], e.lngLat); } });
+  map.on('mouseenter', 'hosp', () => map.getCanvas().style.cursor = 'pointer');
+  map.on('mouseleave', 'hosp', () => map.getCanvas().style.cursor = '');
+  map.on('click', 'ph-dot', e => { const f = e.features && e.features[0]; if (f) { e.originalEvent.cancelBubble = true; clickedPin = true; select(byN[f.properties.i], false); } });
   map.on('mouseenter', 'ph-dot', () => map.getCanvas().style.cursor = 'pointer');
   map.on('mouseleave', 'ph-dot', () => map.getCanvas().style.cursor = '');
   map.on('click', 'reg-dot', e => { const f = e.features && e.features[0]; if (f && !clickedPin) { clickedPin = true; select(state.reg[f.properties.i], false); } });
@@ -662,6 +683,29 @@ function setupLayers() {
   regPainted = state.regVer + '|' + regStatus().k; // η πηγή 'reg' μόλις γέμισε με τα τωρινά δεδομένα
   mapReady = true;
   render();
+}
+function hospGeojson() {
+  const n = nowStr();
+  return { type: 'FeatureCollection', features: state.hosp.map((h, i) => h.lat == null ? null : ({ type: 'Feature', geometry: { type: 'Point', coordinates: [h.lng, h.lat] }, properties: { i, on: h.slots.some(s => s.from <= n && n < s.to) ? 1 : 0 } })).filter(Boolean) };
+}
+let hospPainted = '';
+function paintHosp() {
+  if (!mapReady || !map.getSource('hosp')) return;
+  const k = state.hosp.length + '|' + nowStr().slice(0, 15);
+  if (k === hospPainted) return; hospPainted = k;
+  map.getSource('hosp').setData(hospGeojson());
+}
+let hpop = null;
+function hospPopup(h, ll) {
+  if (!h) return;
+  const n = nowStr(), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const cur = h.slots.find(s => s.from <= n && n < s.to);
+  const day = s => s.slice(0, 10) === n.slice(0, 10) ? '' : 'αύριο ';
+  const rows = h.slots.filter(s => s.to > n).map(s => `<div class="cl">${hhmm(s.from)}–${hhmm(s.to)}: ${esc(s.clinics.join(', ') || 'Γενική εφημερία')}</div>`).join('');
+  const html = `<div class="hpop"><b>${esc(h.name)}</b>${cur ? `<span class="on">Εφημερεύει ως ${day(cur.to)}${hhmm(cur.to)}</span>` : '<span>Δεν εφημερεύει αυτή τη στιγμή</span>'}${rows}
+    <div style="margin-top:6px">${h.phone ? `<a href="tel:+30${esc(h.phone)}">Κλήση</a>` : ''}<a href="https://www.google.com/maps/dir/?api=1&destination=${h.lat},${h.lng}" target="_blank" rel="noopener">Οδηγίες</a><a href="nosokomeia/">Όλα</a></div></div>`;
+  if (hpop) hpop.remove();
+  hpop = new maplibregl.Popup({ offset: 14, maxWidth: '280px' }).setLngLat(ll).setHTML(html).addTo(map);
 }
 map.on('style.load', setupLayers);
 function setStyleKey(k) {
@@ -735,6 +779,7 @@ let lastLoad = 0;
 async function load(first) {
   if (!first && Date.now() - lastLoad < 120000) return; // όχι πιο συχνά από κάθε 2 λεπτά
   lastLoad = Date.now();
+  getJson('data/hospitals.json').then(d => { state.hosp = (d.hospitals || []).filter(h => h.lat != null); hospPainted = ''; paintHosp(); }).catch(() => {});
   const [pa, gr, tw, al] = await Promise.allSettled([getJson('data/patra.json'), getJson('data/greece.json'), state.towns.length ? Promise.resolve(state.towns) : getJson('data/towns.json', false), state.regRaw ? Promise.resolve(state.regRaw) : getJson('data/all.json', false)]);
   if (pa.status !== 'fulfilled' && gr.status !== 'fulfilled') {
     lastLoad = 0;
@@ -800,6 +845,13 @@ document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
   $('scroll').scrollTop = 0; render();
 });
 $('locate').onclick = () => locate(true);
+$('hospBtn').setAttribute('aria-pressed', state.showHosp);
+$('hospBtn').onclick = () => {
+  state.showHosp = !state.showHosp; $('hospBtn').setAttribute('aria-pressed', state.showHosp);
+  try { localStorage.setItem('hosp', state.showHosp ? '1' : '0'); } catch (e) {}
+  if (map.getLayer('hosp')) map.setLayoutProperty('hosp', 'visibility', state.showHosp ? 'visible' : 'none');
+  if (!state.showHosp && hpop) hpop.remove();
+};
 $('dutyOnly').onclick = () => { state.dutyOnly = !state.dutyOnly; try { localStorage.setItem('dutyOnly', state.dutyOnly ? '1' : '0'); } catch (e) {} state.sel = null; render(); };
 // πάτημα: διαλέγεις πόδια ή αμάξι· ξανά πάτημα στο ίδιο: πάλι αυτόματα
 document.querySelectorAll('#mode button').forEach(b => b.onclick = () => {
