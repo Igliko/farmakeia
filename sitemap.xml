@@ -162,6 +162,7 @@
   <url><loc>https://anoixtafarmakeia.gr/efimeries/psyxiko/</loc><changefreq>daily</changefreq></url>
   <url><loc>https://anoixtafarmakeia.gr/efimeries/agios-athanasios/</loc><changefreq>daily</changefreq></url>
   <url><loc>https://anoixtafarmakeia.gr/efimeries/ampelokipoi/</loc><changefreq>daily</changefreq></url>
+  <url><loc>https://anoixtafarmakeia.gr/efimeries/asbestoxori/</loc><changefreq>daily</changefreq></url>
   <url><loc>https://anoixtafarmakeia.gr/efimeries/asprobalta/</loc><changefreq>daily</changefreq></url>
   <url><loc>https://anoixtafarmakeia.gr/efimeries/gefyra-thessalonikis/</loc><changefreq>daily</changefreq></url>
   <url><loc>https://anoixtafarmakeia.gr/efimeries/eleytherio/</loc><changefreq>daily</changefreq></url>
@@ -178,6 +179,8 @@
   <url><loc>https://anoixtafarmakeia.gr/efimeries/koyfalia/</loc><changefreq>daily</changefreq></url>
   <url><loc>https://anoixtafarmakeia.gr/efimeries/kymina/</loc><changefreq>daily</changefreq></url>
   <url><loc>https://anoixtafarmakeia.gr/efimeries/lagkadas/</loc><changefreq>daily</changefreq></url>
+  <url><loc>https://anoixtafarmakeia.gr/efimeries/liti/</loc><changefreq>daily</changefreq></url>
+  <url><loc>https://anoixtafarmakeia.gr/efimeries/nea-magnisia/</loc><changefreq>daily</changefreq></url>
   <url><loc>https://anoixtafarmakeia.gr/efimeries/nea-mixaniona/</loc><changefreq>daily</changefreq></url>
   <url><loc>https://anoixtafarmakeia.gr/efimeries/nea-raidestos/</loc><changefreq>daily</changefreq></url>
   <url><loc>https://anoixtafarmakeia.gr/efimeries/neapoli-thessalonikis/</loc><changefreq>daily</changefreq></url>
@@ -197,7 +200,11 @@
   <url><loc>https://anoixtafarmakeia.gr/efimeries/xalkidona/</loc><changefreq>daily</changefreq></url>
   <url><loc>https://anoixtafarmakeia.gr/efimeries/xortiatis/</loc><changefreq>daily</changefreq></url>
   <url><loc>https://anoixtafarmakeia.gr/efimeries/oraiokastro/</loc><changefreq>daily</changefreq></url>
+  <url><loc>https://anoixtafarmakeia.gr/efimeries/aigeira/</loc><changefreq>daily</changefreq></url>
   <url><loc>https://anoixtafarmakeia.gr/efimeries/aigio/</loc><changefreq>daily</changefreq></url>
+  <url><loc>https://anoixtafarmakeia.gr/efimeries/aktaio/</loc><changefreq>daily</changefreq></url>
+  <url><loc>https://anoixtafarmakeia.gr/efimeries/braxneika/</loc><changefreq>daily</changefreq></url>
+  <url><loc>https://anoixtafarmakeia.gr/efimeries/demenika-sarabalioy/</loc><changefreq>daily</changefreq></url>
   <url><loc>https://anoixtafarmakeia.gr/efimeries/kalabryta/</loc><changefreq>daily</changefreq></url>
   <url><loc>https://anoixtafarmakeia.gr/efimeries/kamares/</loc><changefreq>daily</changefreq></url>
   <url><loc>https://anoixtafarmakeia.gr/efimeries/kato-axaia/</loc><changefreq>daily</changefreq></url>
