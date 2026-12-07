@@ -243,7 +243,7 @@ details p{margin:8px 0 2px}
   async function show(me, label) {
     const box = $('res');
     box.innerHTML = '<p class="load">Ψάχνω ανοιχτά φαρμακεία…</p>';
-    box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (!label.includes('(η πόλη σου)')) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
     let d;
     try { d = await duty(); } catch (e) { box.innerHTML = '<p class="load">Δεν φόρτωσαν τα φαρμακεία. Έλεγξε τη σύνδεση και ξαναδοκίμασε.</p>'; return; }
     let pool = d.list.filter((p) => p.lat != null);
@@ -290,7 +290,12 @@ details p{margin:8px 0 2px}
     }, () => { if (!auto) $('res').innerHTML = '<p class="load">Δεν μπόρεσα να βρω τη θέση σου. Επίτρεψε την τοποθεσία για το σάιτ ή γράψε την πόλη σου.</p>'; }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 120000 });
   }
   $('go').onclick = () => locate(false);
-  try { if (localStorage.getItem('loc-ok')) locate(true); } catch (e) {} // την έχει δώσει ξανά: απάντηση αμέσως
+  // Την έχει δώσει ξανά: απάντηση αμέσως. Αλλιώς η πόλη που διάλεξε την προηγούμενη φορά.
+  try {
+    const t = JSON.parse(localStorage.getItem('town') || 'null');
+    if (localStorage.getItem('loc-ok')) locate(true);
+    else if (t && t.c) { $('q').value = t.n; show(t.c, t.n + ' (η πόλη σου)'); }
+  } catch (e) {}
 
   // ---- αναζήτηση πόλης ----
   const q = $('q'), sugg = $('sugg');
@@ -305,7 +310,7 @@ details p{margin:8px 0 2px}
       const b = document.createElement('button'); b.type = 'button';
       b.innerHTML = '<b></b><span></span>'; b.querySelector('b').textContent = t.n;
       b.querySelector('span').textContent = t.p ? t.p.charAt(0) + t.p.slice(1).toLowerCase() : '';
-      b.onclick = () => { q.value = t.n; sugg.hidden = true; q.blur(); show(t.c, t.n); };
+      b.onclick = () => { q.value = t.n; sugg.hidden = true; q.blur(); try { localStorage.setItem('town', JSON.stringify({ n: t.n, c: t.c })); } catch (e) {} show(t.c, t.n); };
       sugg.appendChild(b);
     }
     sugg.hidden = false;
