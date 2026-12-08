@@ -1,25 +1,7 @@
 {
- "updated": "2026-12-08T02:08",
+ "updated": "2026-12-08T08:45",
  "source": "https://www.vrisko.gr/efimeries-farmakeion/patra/",
  "pharmacies": [
-  {
-   "id": "2020_13bajcf2_0h2hc05h711j2261ai",
-   "name": "Αλεξανδροπούλου Παναγιώτα Σ.",
-   "address": "Μαιζώνος 2 & Καρόλου",
-   "area": "Πάτρα",
-   "zip": "26223",
-   "phone": "2610623230",
-   "mapUrl": "https://www.vrisko.gr/details/map/2020_13bajcf2_0h2hc05h711j2261ai",
-   "slots": [
-    {
-     "from": "2026-12-07T21:00",
-     "to": "2026-12-08T08:30",
-     "type": "duty"
-    }
-   ],
-   "lat": 38.251471,
-   "lng": 21.741001
-  },
   {
    "id": "a_cb_1660b14c3deaebb4h6ad7_f73be",
    "name": "Νικόλαος Παπανικολάου και Σία ΟΕ",
@@ -40,7 +22,7 @@
   },
   {
    "id": "3a_c6g___b77aa70ag0i7ed_243fc257",
-   "name": "Ξιφαρα Α Καραντωνης Χ ΟΕ",
+   "name": "Ξιφαρά Α Καραντωνης Χ ΟΕ",
    "address": "Κορίνθου 336 & Παπαφλέσσα",
    "area": "Πάτρα",
    "zip": "26222",
