@@ -579,6 +579,9 @@ function renderList0() {
     if (!state.dutyOnly && regStatus().k === 'open' && regNear.length) {
       const g = document.createElement('p'); g.className = 'group'; g.textContent = 'Ανοιχτά με κανονικό ωράριο (' + regNear.length + ')'; list.appendChild(g);
       regNear.sort((a, b) => rk(a) - rk(b) || sortKey(a) - sortKey(b)).slice(0, 25).forEach(p => list.appendChild(card(p, regStatus())));
+      // Το πιο κοντινό ανοιχτό μπορεί να είναι ένα με κανονικό ωράριο (π.χ. στη γειτονιά σου το πρωί)
+      const rn = regNear[0], rd = rn && dist(rn), rr = rn && reach(rn, regStatus());
+      if (rd && (!near || sortKey(rn) < sortKey(near))) $('small').textContent = 'Πιο κοντινό: ' + short(rn.name) + ', ' + (rr && rr.ok ? rr.t + '′' : rd.text);
       $('big').textContent = (open.length + regNear.length) + ' ανοιχτά τώρα';
       if (!d && !open.length) $('small').textContent = (where ? where + ': ' : '') + 'κανονικό ωράριο φαρμακείων';
     }
