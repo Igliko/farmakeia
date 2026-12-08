@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-08T00:00",
+ "updated": "2026-12-08T02:08",
  "source": "https://www.vrisko.gr/efimeries-farmakeion/patra/",
  "pharmacies": [
   {
@@ -19,24 +19,6 @@
    ],
    "lat": 38.251471,
    "lng": 21.741001
-  },
-  {
-   "id": "136_4h2e7b_fad23620e6h0067c0b2bk",
-   "name": "Μαρούδα Μαρία Κ.",
-   "address": "Μεσολογγίου 64Α & Αρχιεπισκόπου Ιερόθεου, Έναντι Ιερού Ναού Αποστόλου Παύλου",
-   "area": "Πάτρα",
-   "zip": "26222",
-   "phone": "2610625696",
-   "mapUrl": "https://www.vrisko.gr/details/map/136_4h2e7b_fad23620e6h0067c0b2bk",
-   "slots": [
-    {
-     "from": "2026-12-07T21:00",
-     "to": "2026-12-08T02:00",
-     "type": "duty"
-    }
-   ],
-   "lat": 38.236603,
-   "lng": 21.732682
   },
   {
    "id": "a_cb_1660b14c3deaebb4h6ad7_f73be",
