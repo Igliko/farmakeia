@@ -25,12 +25,22 @@ export async function merge() {
     if (isDup) { dup++; continue; }
     add(it);
   }
+  // Φαρμακεία που έχουμε δει σε εφημερίες (data/roster.json, από τους Φαρμακευτικούς Συλλόγους): σίγουρα υπαρκτά.
+  // Πολλά λείπουν από OSM/Overture (π.χ. Διγενή Ακρίτα 91, Πάτρα), οπότε μπαίνουν κι αυτά, χωρίς διπλά.
+  const roster = await read('roster.json');
+  let rAdd = 0;
+  for (const o of Object.values(roster || {})) {
+    if (o.lat == null || o.lng == null) continue;
+    const it = [o.lat, o.lng, o.n, o.a.replace(/,\s*[^,]*$/, (t) => (o.ar && t.includes(o.ar) ? '' : t)), o.ar || '', (o.ph || '').replace(/\D/g, ''), ''];
+    if (near(it).some(x => { const d = m(x, it); return d < 60 || (d < 150 && sameName(x[2], it[2])); })) continue;
+    add(it); rAdd++;
+  }
   out.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-  const src = ['OpenStreetMap', ov ? 'Overture Maps' : ''].filter(Boolean).join(' + ');
+  const src = ['OpenStreetMap', ov ? 'Overture Maps' : '', rAdd ? 'Φαρμακευτικοί Σύλλογοι' : ''].filter(Boolean).join(' + ');
   const prev = await read('all.json');
   const same = prev && prev.source === src && JSON.stringify(prev.items) === JSON.stringify(out);
   if (!same) await writeFile(new URL('all.json', D), JSON.stringify({ updated: new Date().toISOString(), source: src, items: out }) + '\n');
-  console.log(`Σύνολο: ${out.length} φαρμακεία (OSM ${osm?.items?.length || 0}, Overture ${ov?.items?.length || 0}, διπλά ${dup})${same ? ' — καμία αλλαγή' : ''}.`);
+  console.log(`Σύνολο: ${out.length} φαρμακεία (OSM ${osm?.items?.length || 0}, Overture ${ov?.items?.length || 0}, διπλά ${dup}, από εφημερίες +${rAdd})${same ? ' — καμία αλλαγή' : ''}.`);
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) await merge();
