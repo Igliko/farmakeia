@@ -1,25 +1,7 @@
 {
- "updated": "2026-12-09T21:10",
+ "updated": "2026-12-09T22:32",
  "source": "https://www.vrisko.gr/efimeries-farmakeion/patra/",
  "pharmacies": [
-  {
-   "id": "616h3j7ac3c_2dcg6ga7ac365e7i5bd_",
-   "name": "Γκούμα Λαμπρινή Γ.",
-   "address": "Καλλιθέα & Εθνική Οδός Πατρών - Τριπόλεως",
-   "area": "Πάτρα",
-   "zip": "26500",
-   "phone": "2610590336",
-   "mapUrl": "https://www.vrisko.gr/details/map/616h3j7ac3c_2dcg6ga7ac365e7i5bd_",
-   "slots": [
-    {
-     "from": "2026-12-09T14:30",
-     "to": "2026-12-09T22:30",
-     "type": "duty"
-    }
-   ],
-   "lat": 38.161822,
-   "lng": 21.728647
-  },
   {
    "id": "c3_gci6bcbb1ccbf43a22344_b1_4kd7",
    "name": "Κοντομίχης Κυπριανός",
