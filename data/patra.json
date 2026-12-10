@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-10T14:34",
+ "updated": "2026-12-10T17:33",
  "source": "https://www.vrisko.gr/efimeries-farmakeion/patra/",
  "pharmacies": [
   {
@@ -111,29 +111,6 @@
    "lng": 21.745693
   },
   {
-   "id": "b0c65d5ebc7id6d2_ab2b12413122kak7a5b303j2h1jci_j527g053da5c_721j",
-   "name": "Ροδοπούλου Γεωργία",
-   "address": "Παλαιών Πατρών Γερμανού 148-150",
-   "area": "Πάτρα",
-   "zip": "26331",
-   "phone": "2610221480",
-   "mapUrl": "https://www.vrisko.gr/advdetails/map/b0c65d5ebc7id6d2_ab2b12413122kak7a5b303j2h1jci_j527g053da5c_721j",
-   "slots": [
-    {
-     "from": "2026-12-10T14:30",
-     "to": "2026-12-10T17:30",
-     "type": "duty"
-    },
-    {
-     "from": "2026-12-10T21:00",
-     "to": "2026-12-11T02:00",
-     "type": "duty"
-    }
-   ],
-   "lat": 38.240845,
-   "lng": 21.742722
-  },
-  {
    "id": "56141jd01jda6b3i615f4461bfc1d32d",
    "name": "Συστεγασμένα φαρμακεία Μαυροειδης Βασίλειος και Μαυροειδης Δημήτριος ΟΕ",
    "address": "Καλαβρύτων 28",
@@ -168,6 +145,24 @@
    ],
    "lat": 38.223307,
    "lng": 21.727612
+  },
+  {
+   "id": "b0c65d5ebc7id6d2_ab2b12413122kak7a5b303j2h1jci_j527g053da5c_721j",
+   "name": "Ροδοπούλου Γεωργία",
+   "address": "Παλαιών Πατρών Γερμανού 148-150",
+   "area": "Πάτρα",
+   "zip": "26331",
+   "phone": "2610221480",
+   "mapUrl": "https://www.vrisko.gr/advdetails/map/b0c65d5ebc7id6d2_ab2b12413122kak7a5b303j2h1jci_j527g053da5c_721j",
+   "slots": [
+    {
+     "from": "2026-12-10T21:00",
+     "to": "2026-12-11T02:00",
+     "type": "duty"
+    }
+   ],
+   "lat": 38.240845,
+   "lng": 21.742722
   },
   {
    "id": "502a6k0g3cab_d2ib53c4j3db430_ade",
