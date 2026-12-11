@@ -403,7 +403,7 @@ ${top('/nosokomeia/xartis/', true)}
 <section id="live" aria-live="polite">
 ${hospToday(vk, clinic)}
 </section>
-<a class="cta blue" href="/nosokomeia/xartis/">Δες τα στον χάρτη νοσοκομείων</a>
+<a class="cta hred" href="/nosokomeia/xartis/">Δες τα στον χάρτη νοσοκομείων</a>
 <h2>Πώς δουλεύει η εφημερία</h2>
 <p>Κάθε μέρα ορίζεται ποιο νοσοκομείο δέχεται τα έκτακτα περιστατικά για ${esc(low)}, συνήθως από τις 08:00 ως τις 08:00 της επόμενης μέρας. Το πρόγραμμα αλλάζει κάθε μέρα και καμιά φορά τελευταία στιγμή, γι' αυτό καλό είναι να τηλεφωνείς πριν πας.</p>
 ${sib ? `<h2>Άλλες κλινικές ${esc(inName)}</h2><div class="chips">${sib}</div>` : ''}
@@ -436,7 +436,7 @@ ${top('/nosokomeia/xartis/', true)}
 <h1>Εφημερεύοντα νοσοκομεία ${vk ? esc(name) + ' σήμερα' : 'σήμερα'}</h1>
 <p class="lead">${vk ? `Ποια νοσοκομεία εφημερεύουν σήμερα ${esc(inName)}${esc(tw)} και για ποιες κλινικές, με ώρες, τηλέφωνο και οδηγίες.` : 'Ποια νοσοκομεία εφημερεύουν σήμερα σε όλη την Ελλάδα, για ποιες κλινικές και ως τι ώρα.'} Διάλεξε κλινική για να δεις μόνο όσα σε αφορούν.</p>
 <div class="box"><b>Σε επείγον μην ψάχνεις: πάρε 166 (ΕΚΑΒ) ή 112.</b> Για δηλητηρίαση: 210 7793777.</div>
-<a class="cta blue" href="/nosokomeia/xartis/" style="margin-top:4px">Δες τα στον χάρτη νοσοκομείων</a>
+<a class="cta hred" href="/nosokomeia/xartis/" style="margin-top:4px">Δες τα στον χάρτη νοσοκομείων</a>
 <section id="live" aria-live="polite">
 ${hospToday(vk) || `<p class="muted">Εδώ εμφανίζονται αυτόματα τα νοσοκομεία που εφημερεύουν σήμερα${vk ? ' ' + esc(inName) : ''}, ανά κλινική και ώρα.</p>`}
 </section>
@@ -692,7 +692,7 @@ ${topEn('/nosokomeia/xartis/')}
 <p class="muted">Today's on-duty hospitals appear here automatically, by specialty and time.</p>
 <noscript><p>This list needs JavaScript. In an emergency call 112.</p></noscript>
 </section>
-<a class="cta blue" href="/nosokomeia/xartis/">Show hospitals on the map</a>
+<a class="cta hred" href="/nosokomeia/xartis/">Show hospitals on the map</a>
 <h2>How hospital duty works in Greece</h2>
 <p>Every day some hospitals are on duty: they take emergency cases for specific specialties, usually from 08:00 until 08:00 the next morning. Not every hospital is on duty for every specialty, so choose the one you need. Smaller towns have one hospital that takes emergencies every day. For anything serious call <b>112</b> or <b>166</b>: the ambulance service knows which hospital is on duty.</p>
 <p>Public hospitals treat emergencies for everyone. Visitors from the EU should bring their European Health Insurance Card (EHIC); others should have their travel insurance details at hand, as charges may apply.</p>

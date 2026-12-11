@@ -14,7 +14,7 @@
   --green:#00733F;      /* κουμπιά, σύνδεσμοι, «ανοιχτό» */
   --green-ink:#FFFFFF;  /* κείμενο πάνω στο πράσινο */
   --blue:#0B4F8A;       /* μπλε: περίγραμμα εστίασης */
-  --hred:#C62828;       /* κόκκινο νοσοκομείων: πινακίδα H και πάνω μπάρα στις σελίδες νοσοκομείων */
+  --hred:#C62828;       /* κόκκινο: μόνο μέσα στις σελίδες νοσοκομείων (πάνω μπάρα, κουμπί χάρτη) */
   --red:#B42318;        /* έκτακτη ανάγκη */
   --amber:#8A5300;      /* «κλείνει σε λίγο» */
   --tint:#E2F2E9;       /* απαλό πράσινο φόντο */
@@ -46,7 +46,7 @@ header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--paper)
 .home svg path+path{display:none}
 .hos{flex:none;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;border:0}
 .hos:hover{background:var(--wash)}
-.hos i,.hb,.hsign{font-style:normal;flex:none;width:20px;height:20px;border-radius:5px;background:#C62828 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M8.5 7.5v13M19.5 7.5v13' stroke='%23fff' stroke-width='2.6' stroke-linecap='round'/%3E%3Cpath d='M8.5 14h2.6l1.5-3.6 2.2 7.4 1.5-3.8h3.2' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat;color:transparent!important;font-size:0!important;display:inline-flex;align-items:center;justify-content:center;line-height:1;overflow:hidden}
+.hos i,.hb,.hsign{font-style:normal;flex:none;width:20px;height:20px;border-radius:5px;background:#0B4F8A url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M8.5 7.5v13M19.5 7.5v13' stroke='%23fff' stroke-width='2.6' stroke-linecap='round'/%3E%3Cpath d='M8.5 14h2.6l1.5-3.6 2.2 7.4 1.5-3.8h3.2' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat;color:transparent!important;font-size:0!important;display:inline-flex;align-items:center;justify-content:center;line-height:1;overflow:hidden}
 .map{flex:none;padding:9px 16px;border-radius:8px;background:var(--green);color:var(--green-ink);text-decoration:none;font-weight:700;font-size:15px}
 @media (max-width:430px){.home{font-size:16px;gap:8px}.home i{width:24px}.home svg{width:22px;height:22px}.hos{font-size:0;gap:0;padding:6px}.hos i{width:28px;height:28px;font-size:17px;border-radius:5px}.map{padding:8px 13px}}
 
@@ -68,7 +68,8 @@ li{margin:5px 0}
 .crumbs{font-size:15px;color:var(--ink2);margin:0 0 12px}
 .crumbs a{color:var(--ink2)}
 .cta{display:inline-block;margin:0 0 8px;padding:12px 20px;border-radius:10px;background:var(--green);color:var(--green-ink);text-decoration:none;font-weight:700}
-.cta.blue{background:#C62828;color:#fff}
+.cta.blue{background:#0B4F8A;color:#fff}
+.cta.hred{background:var(--hred);color:#fff}
 .sep::before{content:"";display:inline-block;width:1px;height:.85em;background:var(--rule);margin:0 9px;vertical-align:-1px}
 
 /* ---- λίστες εφημεριών (σελίδες περιοχών) ---- */
