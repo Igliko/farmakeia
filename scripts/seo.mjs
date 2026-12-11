@@ -175,9 +175,9 @@ const head = ({ title, desc, path, jsonld, jsonld2, noindex, lang = 'el', alt })
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADS}" crossorigin="anonymous"></script>
 <link rel="stylesheet" href="/pages.css">
 ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld)}</script>\n` : ''}${jsonld2 ? `<script type="application/ld+json">${JSON.stringify(jsonld2).replace(/</g, '\\u003c')}</script>\n` : ''}</head>`;
-const top = (mapHref) => `<header><div class="bar">
+const top = (mapHref, hosp) => `<header${hosp ? ' class="hosp"' : ''}><div class="bar">
   <a class="home" href="/"><i><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="${P}" stroke="#4ADE80" stroke-width="1.35"/><path d="${P}" stroke="#E6FFEF" stroke-width=".45"/></svg></i>Ανοιχτά Φαρμακεία</a>
-  <a class="hos" href="/nosokomeia/"><i>H</i>Νοσοκομεία</a>
+  <a class="hos" href="/nosokomeia/"${hosp ? ' aria-current="page"' : ''}><i>H</i>Νοσοκομεία</a>
   <a class="map" href="${mapHref}">Χάρτης</a>
 </div></header>`;
 const BEACON = `<!-- Cloudflare Web Analytics: πόσοι μπαίνουν (χωρίς cookies) --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "${CF}"}'></script><!-- End Cloudflare Web Analytics -->`;
@@ -394,7 +394,7 @@ function clinicPage(vk, clinic) {
   const elsewhere = Object.keys(HCITY).filter((k) => k && k !== vk && clinicsOf(k).includes(clinic)).map((k) => `<a href="/nosokomeia/${HCITY[k][0]}/${cs}/">${esc(HCITY[k][1])}</a>`).join('');
   return `${head({ title, desc, path, jsonld: crumbs([['Ανοιχτά Φαρμακεία', '/'], ['Εφημερεύοντα νοσοκομεία', '/nosokomeia/'], [name, `/nosokomeia/${slug}/`], [clinic, path]]) })}
 <body data-city="${vk}" data-clinic="${esc(clinic)}">
-${top('/xartis/')}
+${top('/nosokomeia/xartis/', true)}
 <main>
 <nav class="crumbs"><a href="/nosokomeia/">Εφημερεύοντα νοσοκομεία</a> › <a href="/nosokomeia/${slug}/">${esc(name)}</a></nav>
 <h1>${esc(clinic)}: εφημερεύοντα νοσοκομεία ${esc(inName)}</h1>
@@ -430,7 +430,7 @@ function hospPage(vk) {
   const ld = hs.length ? { '@context': 'https://schema.org', '@type': 'ItemList', name: title, itemListElement: hs.slice(0, 60).map((h, i) => ({ '@type': 'ListItem', position: i + 1, item: { '@type': 'Hospital', name: h.name, ...(h.phone ? { telephone: '+30' + h.phone } : {}), address: { '@type': 'PostalAddress', streetAddress: h.address, addressLocality: h.town, addressCountry: 'GR' }, ...(h.lat != null ? { geo: { '@type': 'GeoCoordinates', latitude: h.lat, longitude: h.lng } } : {}) } })) } : null;
   return `${head({ title, desc, path, jsonld: crumbs([['Ανοιχτά Φαρμακεία', '/'], ['Εφημερεύοντα νοσοκομεία', '/nosokomeia/'], ...(vk ? [[name, path]] : [])]), jsonld2: ld, alt: vk ? null : { el: '/nosokomeia/', en: '/en/hospitals/' } })}
 <body${vk ? ` data-city="${vk}"` : ''}>
-${top('/xartis/')}
+${top('/nosokomeia/xartis/', true)}
 <main>
 <nav class="crumbs"><a class="lng" href="/en/hospitals/${vk ? '?city=' + vk : ''}" hreflang="en" lang="en">English</a>${vk ? '<a href="/nosokomeia/">Εφημερεύοντα νοσοκομεία</a>' : ''}</nav>
 <h1>Εφημερεύοντα νοσοκομεία ${vk ? esc(name) + ' σήμερα' : 'σήμερα'}</h1>
