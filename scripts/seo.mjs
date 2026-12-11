@@ -3,6 +3,7 @@
 // Οι εφημερίες της ημέρας φορτώνονται ζωντανά στη σελίδα από το efimeries/area.js (ίδια δεδομένα με τον χάρτη).
 // Ξαναφτιάχνει και το sitemap.xml.   Τρέξιμο: node scripts/seo.mjs
 import { readFile, writeFile, mkdir, readdir, rm } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 
 const ROOT = new URL('../', import.meta.url);
 const SITE = 'https://anoixtafarmakeia.gr';
@@ -13,6 +14,8 @@ const readJson = async (p, d) => { try { return JSON.parse(await readFile(new UR
 import { tidyKit } from './names.mjs';
 import { NOMOS } from './hospitals.mjs';
 import { clinicName, clinicSlug, NOT_CLINIC, readRegistry, addToRegistry } from './clinics.mjs';
+// Έκδοση του pages.css στο link (?v=…): όταν αλλάζει το CSS, ο browser το κατεβάζει αμέσως αντί να κρατάει το παλιό έως 10 λεπτά
+const CSSV = createHash('sha1').update(await readFile(new URL('../pages.css', import.meta.url))).digest('hex').slice(0, 8);
 const tidy = await tidyKit();
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const norm = (s) => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/ς/g, 'σ').trim();
@@ -173,7 +176,7 @@ const head = ({ title, desc, path, jsonld, jsonld2, noindex, lang = 'el', alt })
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-FSMVCGVBW1"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',wait_for_update:500});gtag('js',new Date());gtag('config','G-FSMVCGVBW1');</script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADS}" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="/pages.css">
+<link rel="stylesheet" href="/pages.css?v=${CSSV}">
 ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld)}</script>\n` : ''}${jsonld2 ? `<script type="application/ld+json">${JSON.stringify(jsonld2).replace(/</g, '\\u003c')}</script>\n` : ''}</head>`;
 // Στις σελίδες νοσοκομείων: κόκκινη μπάρα, λογότυπο η πινακίδα «H» και «Εφημερεύοντα Νοσοκομεία», και κουμπί πίσω στα φαρμακεία
 const HSIGN = '<svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="6" fill="#fff"/><path d="M10 8v14M20 8v14M10 15h10" stroke="#C62828" stroke-width="3" stroke-linecap="round"/></svg>';
@@ -894,3 +897,9 @@ ${urls.map((u) => `  <url><loc>${SITE}${u}</loc>${freq(u) === 'daily' ? `<lastmo
 console.log(`Χωρίς περιεχόμενο (noindex): ${list.filter((a) => a.thin).length}`);
 console.log(`Αγγλικά: /en/ + /en/hospitals/ + ${EN_LIST.length} προορισμοί (${Object.keys(EN_AREAS).filter((k) => !enOf.has(k)).join(', ') || 'όλοι'} λείπουν)`);
 console.log(`OK: ${list.length} σελίδες περιοχών (${withC.length} με θέση, ${list.reduce((s, a) => s + a.shops.length, 0)} φαρμακεία στις λίστες) + /efimeries/ + sitemap.xml`);
+
+// Οι σελίδες που δεν φτιάχνει αυτό το script (αρχική, Σχετικά, Απόρρητο, οδηγός, 404) παίρνουν κι αυτές την ίδια έκδοση του CSS
+for (const f of ['index.html', 'about.html', 'privacy.html', 'odigos.html', '404.html']) {
+  const u = new URL(f, ROOT), h = await readFile(u, 'utf8').catch(() => null);
+  if (h) await writeFile(u, h.replace(/(href="\/?pages\.css)(\?v=[0-9a-f]*)?"/g, `$1?v=${CSSV}"`));
+}

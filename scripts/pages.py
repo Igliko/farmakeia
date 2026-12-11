@@ -27,7 +27,7 @@ def page(fn, title, desc, body):
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-FSMVCGVBW1"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments)}}gtag('consent','default',{{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',wait_for_update:500}});gtag('js',new Date());gtag('config','G-FSMVCGVBW1');</script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={ADS}" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="pages.css">
+<link rel="stylesheet" href="/pages.css">
 </head>
 <body>
 <header><div class="bar">
