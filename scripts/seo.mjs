@@ -221,6 +221,21 @@ function faqBlock(a) {
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`;
 }
 
+// Μία πρόταση-περίληψη για σήμερα (για τον αναγνώστη και για τις απαντήσεις της Google). Ίδια λογική με το efimeries/area.js
+function daySum(slugs, where) {
+  const ps = slugs.flatMap((sl) => bySlug[sl] || []).map((p) => (p.slots || []).filter((x) => x.from.slice(0, 10) === TODAY)).filter((sl) => sl.length);
+  const duty = ps.filter((sl) => sl.some((x) => x.type === 'duty')), ext = ps.length - duty.length;
+  const night = duty.filter((sl) => sl.some((x) => x.type === 'duty' && x.to.slice(0, 10) > TODAY)).length;
+  if (!ps.length) return '';
+  return `<p class="sum">${esc(`Σήμερα ${where} ` + sumTxt(duty.length, night, ext))}</p>`;
+}
+function sumTxt(duty, night, ext) {
+  const n = (k, one, many) => (k === 1 ? one : many.replace('#', k));
+  const nt = !night ? '' : night === duty ? (duty === 1 ? ' (ανοιχτό και μετά τα μεσάνυχτα)' : ' (και τα ' + duty + ' ανοιχτά και μετά τα μεσάνυχτα)') : n(night, ' (το 1 ανοιχτό και μετά τα μεσάνυχτα)', ' (τα # ανοιχτά και μετά τα μεσάνυχτα)');
+  if (!duty) return `δεν εφημερεύει κανένα φαρμακείο, αλλά ${n(ext, '1 έχει', '# έχουν')} διευρυμένο ωράριο.`;
+  return `${n(duty, 'εφημερεύει 1 φαρμακείο', 'εφημερεύουν # φαρμακεία')}${nt}.${ext ? n(ext, ' Άλλο 1 έχει διευρυμένο ωράριο.', ' Άλλα # έχουν διευρυμένο ωράριο.') : ''}`;
+}
+
 // Όταν η περιοχή δεν έχει σήμερα εφημερία: τα 5 πιο κοντινά φαρμακεία που εφημερεύουν σήμερα σε γειτονικές περιοχές, με απόσταση
 function nearToday(a) {
   if (!a.c) return '';
@@ -263,7 +278,7 @@ function areaPage(a) {
   const shops = full.map((s) => `<li><b>${esc(s.n)}</b>${s.s ? ' — ' + esc(s.s) : ''}${s.t && norm(s.t) !== norm(a.name) ? ', ' + esc(s.t) : ''}${s.ph ? `<span class="sep"></span><a href="tel:${esc(s.ph.replace(/[^\d+]/g, ''))}">${esc(phoneFmt(s.ph))}</a>` : ''}</li>`).join('\n');
   const near = a.near.map((b) => `<a href="/efimeries/${b.slug}/">${esc(b.name)}</a>`).join('');
   return `${head({ title, desc, path, jsonld: crumbs([['Ανοιχτά Φαρμακεία', '/'], ['Εφημερίες ανά περιοχή', '/efimeries/'], [a.name, path]]), jsonld2: ldList, noindex: a.thin, alt: enOf.has(a.slug) ? { el: path, en: `/en/pharmacies/${a.slug}/` } : null })}
-<body data-slug="${esc(a.slug)}">
+<body data-slug="${esc(a.slug)}" data-where="${esc('στην περιοχή ' + a.name)}">
 ${top(mapLink(a))}
 <main>
 <nav class="crumbs">${enOf.has(a.slug) ? `<a class="lng" href="/en/pharmacies/${a.slug}/" hreflang="en" lang="en">English</a>` : ''}<a href="/efimeries/">Εφημερίες ανά περιοχή</a> › <a href="/efimeries/${prefSlug(a.pref)}/">Νομός ${esc(a.pref2)}</a></nav>
@@ -273,7 +288,7 @@ ${top(mapLink(a))}
 ${areaFacts(a, nAll)}
 
 <section id="live" aria-live="polite">
-${todayList([a.slug]) || nearToday(a) || `<p class="muted" id="live-msg">Εδώ εμφανίζονται αυτόματα τα φαρμακεία που εφημερεύουν σήμερα και αύριο στην περιοχή ${esc(a.name)}, με το ωράριό τους και αν είναι ανοιχτά αυτή τη στιγμή.</p>`}
+${daySum([a.slug], 'στην περιοχή ' + a.name)}${todayList([a.slug]) || nearToday(a) || `<p class="muted" id="live-msg">Εδώ εμφανίζονται αυτόματα τα φαρμακεία που εφημερεύουν σήμερα και αύριο στην περιοχή ${esc(a.name)}, με το ωράριό τους και αν είναι ανοιχτά αυτή τη στιγμή.</p>`}
 <noscript><p>Για να δεις τις σημερινές εφημερίες άνοιξε τον <a href="${mapLink(a)}">χάρτη</a>.</p></noscript>
 </section>
 
@@ -345,7 +360,7 @@ function prefPage(p, as) {
   const c = as.filter((a) => a.c), mid = c.length ? [median(c.map((a) => a.c[0])), median(c.map((a) => a.c[1]))] : null;
   const mapHref = mid ? `/xartis/#c=${mid[0].toFixed(4)},${mid[1].toFixed(4)}` : '/xartis/';
   return `${head({ title, desc, path, jsonld: crumbs([['Ανοιχτά Φαρμακεία', '/'], ['Εφημερίες ανά περιοχή', '/efimeries/'], ['Νομός ' + name, path]]) })}
-<body data-slugs="${esc(as.map((a) => a.slug).join(','))}">
+<body data-slugs="${esc(as.map((a) => a.slug).join(','))}" data-where="${esc('στον νομό ' + name)}">
 ${top(mapHref)}
 <main>
 <nav class="crumbs"><a href="/efimeries/">Εφημερίες ανά περιοχή</a></nav>
@@ -355,7 +370,7 @@ ${top(mapHref)}
 <div class="chips">${sorted.map((a) => `<a href="/efimeries/${a.slug}/">${esc(a.name)}</a>`).join('')}</div>
 <a class="cta" href="${mapHref}" style="margin-top:8px">Δες τα στον χάρτη</a>
 <section id="live" aria-live="polite">
-${todayList(as.map((a) => a.slug)) || `<p class="muted">Εδώ εμφανίζονται αυτόματα τα φαρμακεία που εφημερεύουν σήμερα και αύριο σε όλο τον νομό ${esc(name)}, με το ωράριό τους και αν είναι ανοιχτά αυτή τη στιγμή.</p>`}
+${daySum(as.map((a) => a.slug), 'στον νομό ' + name)}${todayList(as.map((a) => a.slug)) || `<p class="muted">Εδώ εμφανίζονται αυτόματα τα φαρμακεία που εφημερεύουν σήμερα και αύριο σε όλο τον νομό ${esc(name)}, με το ωράριό τους και αν είναι ανοιχτά αυτή τη στιγμή.</p>`}
 <noscript><p>Για τις σημερινές εφημερίες διάλεξε περιοχή πιο πάνω ή άνοιξε τον <a href="${mapHref}">χάρτη</a>.</p></noscript>
 </section>
 ${hospBox(mid)}

@@ -31,6 +31,14 @@
 <div class="m">${slots.map((s) => `<span class="kb ${s.type === 'duty' ? 'kd' : 'ke'}">${kind(s.type)}</span> ${hours(s)}`).join('<span class="sep"></span>')}${p.phone ? `<span class="sep"></span><a href="tel:${esc(p.phone.replace(/[^\d+]/g, ''))}">${esc(phoneFmt(p.phone))}</a>` : ''}<span class="sep"></span><a href="${esc(dir(p))}" target="_blank" rel="noopener">${L('Οδηγίες', 'Directions')}</a></div></li>`;
   }
 
+  // Κείμενο περίληψης: ίδιο με το sumTxt του scripts/seo.mjs
+  function sumTxt(duty, night, ext) {
+    const n = (k, one, many) => (k === 1 ? one : many.replace('#', k));
+    const nt = !night ? '' : night === duty ? (duty === 1 ? ' (ανοιχτό και μετά τα μεσάνυχτα)' : ' (και τα ' + duty + ' ανοιχτά και μετά τα μεσάνυχτα)') : n(night, ' (το 1 ανοιχτό και μετά τα μεσάνυχτα)', ' (τα # ανοιχτά και μετά τα μεσάνυχτα)');
+    if (!duty) return `δεν εφημερεύει κανένα φαρμακείο, αλλά ${n(ext, '1 έχει', '# έχουν')} διευρυμένο ωράριο.`;
+    return `${n(duty, 'εφημερεύει 1 φαρμακείο', 'εφημερεύουν # φαρμακεία')}${nt}.${ext ? n(ext, ' Άλλο 1 έχει διευρυμένο ωράριο.', ' Άλλα # έχουν διευρυμένο ωράριο.') : ''}`;
+  }
+
   function render(data) {
     const now = nowStr(), today = now.slice(0, 10), tmrw = addDay(today, 1);
     const ps = (data.pharmacies || []).filter((p) => set.has(p.r || 'patra'));
@@ -49,6 +57,14 @@
     const sec = (title, arr, sortKey) => arr.length ? `<h3>${title} <span class="n">${arr.length}</span></h3><ul class="phs">${arr.sort(by(sortKey)).map(([p, s], i) => item(p, s, now).replace('<li class="ph">', i < 25 ? '<li class="ph">' : '<li class="ph" hidden>')).join('')}</ul>${arr.length > 25 ? `<button type="button" class="more">${L('Δες και τα άλλα', 'Show')} ${arr.length - 25}${L('', ' more')}</button>` : ''}` : '';
     const upd = data.updated ? (EN ? `Last updated: ${dayName(data.updated.slice(0, 10))}, ${hm(data.updated)}. Source: the rota of the local Pharmacists' Association (via vrisko.gr).` : `Τελευταία ενημέρωση${many.length ? '' : ' για αυτή την περιοχή'}: ${dayName(data.updated.slice(0, 10))}, ${hm(data.updated)}. Πηγή: πρόγραμμα του Φαρμακευτικού Συλλόγου (μέσω vrisko.gr).`) : '';
     let html = `<h2>${L('Σήμερα', 'Today')}, ${dayName(today)}</h2>`;
+    // Περίληψη της ημέρας (ίδια με αυτή που γράφει το scripts/seo.mjs στη σελίδα)
+    const where = document.body.dataset.where;
+    if (where && !EN) {
+      const pt = ps.map((p) => (p.slots || []).filter((s) => s.from.slice(0, 10) === today)).filter((sl) => sl.length);
+      const duty = pt.filter((sl) => sl.some((s) => s.type === 'duty')), ext = pt.length - duty.length;
+      const night = duty.filter((sl) => sl.some((s) => s.type === 'duty' && s.to.slice(0, 10) > today)).length;
+      if (pt.length) html = `<p class="sum">${esc(`Σήμερα ${where} ` + sumTxt(duty.length, night, pt.length - duty.length))}</p>` + html;
+    }
     const todayHtml = sec(L('Ανοιχτά τώρα', 'Open now'), groups.open, 'to') + sec(L('Εφημερεύουν αργότερα σήμερα', 'On duty later today'), groups.duty, 'from') + sec(L('Διευρυμένο ωράριο αργότερα σήμερα', 'Extended hours later today'), groups.ext, 'from');
     const mapH = esc(document.querySelector('.cta')?.getAttribute('href') || '/xartis/');
     html += todayHtml || (EN ? `<p class="muted">We don't have today's rota for this area yet. Open the <a href="${mapH}">map</a> to see the nearest open pharmacies.</p>` : `<p class="muted">Δεν έχουμε ακόμα εφημερίες για σήμερα σε αυτή την περιοχή. Δες στον <a href="${mapH}">χάρτη</a> τα πιο κοντινά ανοιχτά φαρμακεία.</p>`);

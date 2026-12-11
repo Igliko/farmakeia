@@ -137,3 +137,4 @@ header.hosp .hos.pharm svg path{fill:#00733F}
 @media (max-width:430px){header.hosp .lg{display:none}header.hosp .hos.pharm i{width:28px;height:28px}}
 header.hosp .map{background:#fff;color:var(--hred)}
 .box.gen{border-left:4px solid var(--hred)}
+.sum{font-size:18px;font-weight:650;line-height:1.45;margin:0 0 14px;max-width:62ch}
