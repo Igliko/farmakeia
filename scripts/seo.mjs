@@ -215,6 +215,15 @@ function faqBlock(a) {
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`;
 }
 
+// Λίγες γραμμές που ισχύουν μόνο γι' αυτή την περιοχή (αριθμοί και αποστάσεις από τα δεδομένα), για να μη μοιάζουν όλες οι σελίδες ίδιες
+function areaFacts(a, nAll) {
+  const parts = [];
+  if (nAll) parts.push(`Στην περιοχή ${esc(a.name)} έχουμε ${nAll === 1 ? '1 φαρμακείο' : nAll + ' φαρμακεία'}${a.roster.length ? `, ${a.roster.length === nAll ? (nAll === 1 ? 'που μπαίνει' : 'που όλα μπαίνουν') : `από τα οποία ${a.roster.length === 1 ? 'το 1 μπαίνει' : a.roster.length + ' μπαίνουν'}`} στο πρόγραμμα εφημεριών` : ''}.`);
+  const nb = a.c ? a.near.filter((b) => b.c).slice(0, 3) : [];
+  if (nb.length) parts.push(`Αν δεν βρεις ανοιχτό εδώ, οι πιο κοντινές περιοχές είναι ${nb.map((b) => `<a href="/efimeries/${b.slug}/">${esc(b.name)}</a> (${Math.max(1, Math.round(km(a.c, b.c)))} χλμ)`).join(', ')}.`);
+  return parts.length ? `<p>${parts.join(' ')}</p>` : '';
+}
+
 // ---- σελίδα περιοχής ----
 function areaPage(a) {
   const path = `/efimeries/${a.slug}/`;
@@ -238,6 +247,7 @@ ${top(mapLink(a))}
 <h1>Εφημερεύοντα φαρμακεία ${esc(a.name)}</h1>
 <p class="lead">Ποια φαρμακεία εφημερεύουν και διανυκτερεύουν σήμερα και ποια είναι ανοιχτά αυτή τη στιγμή — ${esc(a.name)}, <a href="/efimeries/${prefSlug(a.pref)}/">νομός ${esc(a.pref2)}</a>. Με διευθύνσεις, τηλέφωνα και ωράρια.</p>
 <a class="cta" href="${mapLink(a)}">Δες τα στον χάρτη</a>
+${areaFacts(a, nAll)}
 
 <section id="live" aria-live="polite">
 ${todayList([a.slug]) || `<p class="muted" id="live-msg">Εδώ εμφανίζονται αυτόματα τα φαρμακεία που εφημερεύουν σήμερα και αύριο στην περιοχή ${esc(a.name)}, με το ωράριό τους και αν είναι ανοιχτά αυτή τη στιγμή.</p>`}
