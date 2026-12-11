@@ -277,7 +277,8 @@ function areaPage(a) {
   const rost = a.roster.map((o) => `<li><b>${esc(o.n)}</b>${o.a ? ' — ' + esc(o.a) : ''}${o.ar && !o.a.includes(o.ar) ? ', ' + esc(o.ar) : ''}${o.ph ? `<span class="sep"></span><a href="tel:${esc(o.ph.replace(/[^\d+]/g, ''))}">${esc(phoneFmt(o.ph))}</a>` : ''} <span class="kb ${o.k.includes('d') ? 'kd' : 'ke'}">${kinds(o)}</span></li>`).join('\n');
   const ldList = a.roster.length ? { '@context': 'https://schema.org', '@type': 'ItemList', name: `Φαρμακεία με εφημερίες: ${a.name}`, itemListElement: a.roster.slice(0, 100).map((o, i) => ({ '@type': 'ListItem', position: i + 1, item: { '@type': 'Pharmacy', name: o.n, ...(o.ph ? { telephone: '+30' + o.ph.replace(/\D/g, '') } : {}), address: { '@type': 'PostalAddress', streetAddress: o.a, addressLocality: o.ar || a.name, addressCountry: 'GR' }, ...(o.lat != null ? { geo: { '@type': 'GeoCoordinates', latitude: o.lat, longitude: o.lng } } : {}) } })) } : null;
   a.thin = !a.roster.length && a.total < 3;
-  const full = a.shops.filter((s) => s.s || s.ph), bare = a.shops.filter((s) => !s.s && !s.ph);
+  // Χωρίς διεύθυνση και τηλέφωνο: δείχνουμε μόνο όσα έχουν πραγματικό όνομα (όχι σκέτο «Φαρμακείο», που δεν βοηθάει κανέναν)
+  const full = a.shops.filter((s) => s.s || s.ph), bare = a.shops.filter((s) => !s.s && !s.ph && !/^φαρμακει[οα]$/i.test(norm(s.n)));
   const shops = full.map((s) => `<li><b>${esc(s.n)}</b>${s.s ? ' — ' + esc(s.s) : ''}${s.t && norm(s.t) !== norm(a.name) ? ', ' + esc(s.t) : ''}${s.ph ? `<span class="sep"></span><a href="tel:${esc(s.ph.replace(/[^\d+]/g, ''))}">${esc(phoneFmt(s.ph))}</a>` : ''}</li>`).join('\n');
   const near = a.near.map((b) => `<a href="/efimeries/${b.slug}/">${esc(b.name)}</a>`).join('');
   return `${head({ title, desc, path, jsonld: crumbs([['Ανοιχτά Φαρμακεία', '/'], ['Εφημερίες ανά περιοχή', '/efimeries/'], [a.name, path]]), jsonld2: ldList, noindex: a.thin, alt: enOf.has(a.slug) ? { el: path, en: `/en/pharmacies/${a.slug}/` } : null })}
@@ -406,7 +407,7 @@ function hospToday(vk, clinic) {
   const g1 = rows.filter((r) => gen(r) && !r.h.daily), gTop = (g1.length ? g1 : rows.filter(gen)).slice(0, 4);
   const short = (h) => { const n = h.name.split(' - ')[0].trim(); return h.address && h.address.length < 26 && !norm(n).includes(norm(h.address)) ? `${n} (${h.address})` : n; };
   const top = vk && !clinic && gTop.length ? `<p class="box gen"><b>Σήμερα γενική εφημερία:</b> ${gTop.map((r) => `<b>${esc(short(r.h))}</b>`).join(', ')}. Για συγκεκριμένη κλινική δες πιο κάτω.</p>` : '';
-  const li = ({ h, sl }) => `<li class="ph"><div class="t"><b>${esc(h.name)}</b></div><div class="a">${esc(h.address || '')}</div>${(h.daily ? sl.slice(0, 1) : sl).map((x) => `<div class="m"><b>${hm(x.from)} – ${hm(x.to)}${x.to.slice(0, 10) > x.from.slice(0, 10) ? ' (επόμενης)' : ''}</b><span class="sep"></span>${esc(x.clinics.join(', ') || 'Γενική εφημερία')}</div>`).join('')}${h.phone ? `<div class="m"><a href="tel:${esc(h.phone)}">${esc(phoneFmt(h.phone))}</a></div>` : ''}</li>`;
+  const li = ({ h, sl }) => `<li class="ph"><div class="t"><b>${esc(h.name)}</b></div><div class="a">${esc(h.address || '')}</div>${(h.daily ? sl.slice(0, 1) : sl).map((x) => `<div class="m"><b>${hm(x.from)} – ${hm(x.to)}${x.to.slice(0, 10) > x.from.slice(0, 10) ? ' (επόμενης)' : ''}</b><span class="sep"></span>${esc(x.clinics.join(', ') || 'Γενική εφημερία')}</div>`).join('')}${h.phone ? `<div class="m"><a href="tel:${esc(h.phone)}">${esc(phoneFmt(h.phone))}</a>${h.phone2 ? `<span class="sep"></span><a href="tel:${esc(h.phone2)}">${esc(phoneFmt(h.phone2))}</a>` : ''}</div>` : '<div class="m muted">Δεν έχουμε τηλέφωνο</div>'}</li>`;
   return `<h2>Σήμερα, ${dayTag}</h2>${top}<ul class="phs">${rows.map(li).join('')}</ul>`;
 }
 function clinicPage(vk, clinic) {
@@ -899,6 +900,17 @@ console.log(`Αγγλικά: /en/ + /en/hospitals/ + ${EN_LIST.length} προο�
 console.log(`OK: ${list.length} σελίδες περιοχών (${withC.length} με θέση, ${list.reduce((s, a) => s + a.shops.length, 0)} φαρμακεία στις λίστες) + /efimeries/ + sitemap.xml`);
 
 // Οι σελίδες που δεν φτιάχνει αυτό το script (αρχική, Σχετικά, Απόρρητο, οδηγός, 404) παίρνουν κι αυτές την ίδια έκδοση του CSS
+// Αρχική: μια πρόταση με τους σημερινούς αριθμούς μέσα στο HTML (για τη Google και πριν φορτώσουν τα ζωντανά νούμερα)
+{
+  const tod = [...greece, ...patra].map((p) => (p.slots || []).filter((x) => x.from.slice(0, 10) === TODAY)).filter((sl) => sl.length);
+  const nd = tod.filter((sl) => sl.some((x) => x.type === 'duty')).length, ne = tod.length - nd;
+  const nh = (hdata.hospitals || []).filter((h) => h.slots.some((x) => x.from.slice(0, 10) <= TODAY && x.to.slice(0, 10) >= TODAY)).length;
+  const fmt = (n) => n.toLocaleString('el-GR');
+  const txt = tod.length ? `Σήμερα, ${dayTag}, εφημερεύουν <b>${fmt(nd)}</b> φαρμακεία σε όλη την Ελλάδα και άλλα <b>${fmt(ne)}</b> έχουν διευρυμένο ωράριο${nh ? `· εφημερεύουν και <b>${fmt(nh)}</b> νοσοκομεία` : ''}.` : 'Οι εφημερίες για σήμερα σε όλη την Ελλάδα.';
+  const u = new URL('index.html', ROOT), h = await readFile(u, 'utf8');
+  await writeFile(u, h.replace(/(<p class="stat" id="statS">)[\s\S]*?(<\/p>)/, `$1${txt}$2`));
+}
+
 for (const f of ['index.html', 'about.html', 'privacy.html', 'odigos.html', '404.html']) {
   const u = new URL(f, ROOT), h = await readFile(u, 'utf8').catch(() => null);
   if (h) await writeFile(u, h.replace(/(href="\/?pages\.css)(\?v=[0-9a-f]*)?"/g, `$1?v=${CSSV}"`));

@@ -149,6 +149,13 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   } catch (e) { console.warn('hospitals-base:', e.message); }
   const hospitals = [...by.values()].map((h) => ({ ...h, slots: h.slots.filter((s) => s.to > now).sort((a, b) => a.from.localeCompare(b.from)) })).filter((h) => h.slots.length)
     .sort((a, b) => a.city.localeCompare(b.city) || a.name.localeCompare(b.name, 'el'));
+  // Ενιαία ονόματα κλινικών (Ορθοπεδική -> Ορθοπαιδική κ.λπ.) και τηλέφωνα: αν η πηγή κόλλησε δύο αριθμούς (20 ψηφία), κρατάμε τον πρώτο
+  const { clinicName } = await import('./clinics.mjs');
+  for (const h of hospitals) {
+    for (const s of h.slots || []) s.clinics = [...new Set((s.clinics || []).map(clinicName))];
+    const d = (h.phone || '').replace(/\D/g, '');
+    if (d.length === 20) { h.phone = d.slice(0, 10); h.phone2 = d.slice(10); }
+  }
   await writeFile(F, JSON.stringify({ updated: now, source: BASE + ' · ' + XO, cities: Object.fromEntries([...new Set(hospitals.map((h) => h.city))].map((c) => [c, CITY[c] || xoCities[c] || NOMOS[c.replace(/^nomos-/, '')]?.[0] || c])), hospitals }) + '\n');
   console.log(`OK: ${hospitals.length} νοσοκομεία σε ${new Set(hospitals.map((h) => h.city)).size} πόλεις.`);
   try { const { updateRegistry } = await import('./clinics.mjs'); await updateRegistry(hospitals); } catch (e) { console.warn('clinics.json:', e.message); }
