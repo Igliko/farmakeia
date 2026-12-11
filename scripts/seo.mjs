@@ -184,7 +184,7 @@ const BEACON = `<!-- Cloudflare Web Analytics: πόσοι μπαίνουν (χω
 const foot = `<p class="rep">Βρήκες λάθος (κλειστό φαρμακείο, λάθος τηλέφωνο ή διεύθυνση); Γράψε μας στο <a href="mailto:info@anoixtafarmakeia.gr?subject=${encodeURIComponent('Αναφορά λάθους')}">info@anoixtafarmakeia.gr</a></p><footer><a href="/">Αρχική</a><a href="/xartis/">Χάρτης</a><a href="/efimeries/">Εφημερίες ανά περιοχή</a><a href="/nosokomeia/">Νοσοκομεία</a><a href="/odigoi/">Οδηγοί</a><a href="/about.html">Σχετικά &amp; επικοινωνία</a><a href="/privacy.html">Πολιτική απορρήτου</a><span>© 2026 anoixtafarmakeia.gr</span></footer>
 ${BEACON}`;
 const crumbs = (items) => ({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: items.map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE + path })) });
-const mapLink = (a) => a.c ? `/xartis/?c=${a.c[0].toFixed(4)},${a.c[1].toFixed(4)}` : '/xartis/';
+const mapLink = (a) => a.c ? `/xartis/#c=${a.c[0].toFixed(4)},${a.c[1].toFixed(4)}` : '/xartis/';
 
 
 // ---- Συχνές ερωτήσεις ανά περιοχή: απαντήσεις μόνο από τα δεδομένα (σημερινό πρόγραμμα, λίστα φαρμακείων) ----
@@ -213,6 +213,23 @@ function faqBlock(a) {
   return `<h2>Συχνές ερωτήσεις</h2>
 <div class="faq">${qa.map(([q, ans]) => `<h3>${esc(q)}</h3><p>${withLinks(ans)}</p>`).join('\n')}</div>
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`;
+}
+
+// Όταν η περιοχή δεν έχει σήμερα εφημερία: τα 5 πιο κοντινά φαρμακεία που εφημερεύουν σήμερα σε γειτονικές περιοχές, με απόσταση
+function nearToday(a) {
+  if (!a.c) return '';
+  const seen = new Set(), rows = [];
+  for (const b of a.near) for (const p of bySlug[b.slug] || []) {
+    const sl = (p.slots || []).filter((x) => x.from.slice(0, 10) === TODAY);
+    if (!sl.length || seen.has(p.id ?? p.name)) continue;
+    seen.add(p.id ?? p.name);
+    rows.push([km(a.c, p.lat != null ? [p.lat, p.lng] : b.c), p, sl, b]);
+  }
+  if (!rows.length) return '';
+  rows.sort((x, y) => x[0] - y[0]);
+  const hm = (t) => t.slice(11, 16);
+  const li = ([d, p, sl, b]) => `<li class="ph"><div class="t"><b>${esc(p.name)}</b> <span class="muted">· ${Math.max(1, Math.round(d))} χλμ</span></div><div class="a">${p.address ? esc(p.address) + ' — ' : ''}<a href="/efimeries/${b.slug}/">${esc(b.name)}</a></div><div class="m">${sl.map((x) => `<span class="kb ${x.type === 'duty' ? 'kd' : 'ke'}">${x.type === 'duty' ? 'Εφημερία' : 'Διευρυμένο'}</span> ${hm(x.from)} – ${hm(x.to)}`).join('<span class="sep"></span>')}${p.phone ? `<span class="sep"></span><a href="tel:${esc(p.phone.replace(/[^\d+]/g, ''))}">${esc(phoneFmt(p.phone))}</a>` : ''}</div></li>`;
+  return `<h2>Πρόγραμμα σήμερα, ${dayTag}</h2><p class="muted">Σήμερα δεν βρήκαμε φαρμακείο με εφημερία στην περιοχή ${esc(a.name)}. Τα πιο κοντινά που εφημερεύουν:</p><ul class="phs">${rows.slice(0, 5).map(li).join('')}</ul>`;
 }
 
 // Λίγες γραμμές που ισχύουν μόνο γι' αυτή την περιοχή (αριθμοί και αποστάσεις από τα δεδομένα), για να μη μοιάζουν όλες οι σελίδες ίδιες
@@ -250,7 +267,7 @@ ${top(mapLink(a))}
 ${areaFacts(a, nAll)}
 
 <section id="live" aria-live="polite">
-${todayList([a.slug]) || `<p class="muted" id="live-msg">Εδώ εμφανίζονται αυτόματα τα φαρμακεία που εφημερεύουν σήμερα και αύριο στην περιοχή ${esc(a.name)}, με το ωράριό τους και αν είναι ανοιχτά αυτή τη στιγμή.</p>`}
+${todayList([a.slug]) || nearToday(a) || `<p class="muted" id="live-msg">Εδώ εμφανίζονται αυτόματα τα φαρμακεία που εφημερεύουν σήμερα και αύριο στην περιοχή ${esc(a.name)}, με το ωράριό τους και αν είναι ανοιχτά αυτή τη στιγμή.</p>`}
 <noscript><p>Για να δεις τις σημερινές εφημερίες άνοιξε τον <a href="${mapLink(a)}">χάρτη</a>.</p></noscript>
 </section>
 
@@ -320,7 +337,7 @@ function prefPage(p, as) {
   const title = `Εφημερεύοντα φαρμακεία νομού ${name}${HOL ? ' ' + HOL.name : ''} σήμερα – ανοιχτά τώρα`;
   const desc = `Ποια φαρμακεία εφημερεύουν σήμερα στον νομό ${name} και ποια είναι ανοιχτά τώρα, σε ${as.length} περιοχές: ώρες, τηλέφωνο, χάρτης. Ενημερώνεται κάθε μέρα.`;
   const c = as.filter((a) => a.c), mid = c.length ? [median(c.map((a) => a.c[0])), median(c.map((a) => a.c[1]))] : null;
-  const mapHref = mid ? `/xartis/?c=${mid[0].toFixed(4)},${mid[1].toFixed(4)}` : '/xartis/';
+  const mapHref = mid ? `/xartis/#c=${mid[0].toFixed(4)},${mid[1].toFixed(4)}` : '/xartis/';
   return `${head({ title, desc, path, jsonld: crumbs([['Ανοιχτά Φαρμακεία', '/'], ['Εφημερίες ανά περιοχή', '/efimeries/'], ['Νομός ' + name, path]]) })}
 <body data-slugs="${esc(as.map((a) => a.slug).join(','))}">
 ${top(mapHref)}

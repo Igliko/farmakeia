@@ -342,7 +342,7 @@ footer.sf{display:block;max-width:none;margin:48px 0 0;padding:0;border-top:1px 
 (() => {
   // Παλιοί σύνδεσμοι /?c=... -> στον χάρτη
   const c0 = new URLSearchParams(location.search).get('c');
-  if (c0) { location.replace('/xartis/?c=' + encodeURIComponent(c0)); return; }
+  if (c0) { location.replace('/xartis/#c=' + encodeURIComponent(c0)); return; }
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const ATH = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Athens', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
@@ -415,7 +415,7 @@ footer.sf{display:block;max-width:none;margin:48px 0 0;padding:0;border-top:1px 
     const rows = pool.map((p) => ({ p, d: km(me, [p.lat, p.lng]) * 1.3, s: status(p) })).filter((x) => x.d < 52);
     let open = rows.filter((x) => x.s.k === 'open').sort((a, b) => a.d - b.d).slice(0, 5), title = 'Ανοιχτά τώρα';
     if (!open.length) { open = rows.filter((x) => x.s.k === 'later').sort((a, b) => a.s.inM - b.s.inM || a.d - b.d).slice(0, 4); title = 'Τώρα δεν βρήκα ανοιχτό κοντά — ανοίγουν σύντομα'; }
-    const mapHref = `/xartis/?c=${me[0].toFixed(4)},${me[1].toFixed(4)}`;
+    const mapHref = `/xartis/#c=${me[0].toFixed(4)},${me[1].toFixed(4)}`;
     if (!open.length) { box.innerHTML = `<h2>Δεν βρήκα φαρμακείο κοντά</h2><p class="sub">Δεν έχουμε ακόμα εφημερίες σε απόσταση 40 χλμ. Δες τον χάρτη για την ευρύτερη περιοχή.</p><a class="tomap" href="${mapHref}">Άνοιξε τον χάρτη</a>`; return; }
     const dist = (x) => x.d < 1 ? Math.round(x.d * 100) * 10 + ' μ.' : x.d.toFixed(1).replace('.', ',') + ' χλμ';
     const dir = (p) => 'https://www.google.com/maps/dir/?api=1&destination=' + p.lat + ',' + p.lng;

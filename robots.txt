@@ -1,6 +1,4 @@
 User-agent: *
 Allow: /
-# Διευθύνσεις με συντεταγμένες (/?c=…, /xartis/?c=…): ίδια σελίδα με άλλη θέση στον χάρτη, όχι για τη Google
-Disallow: /*?c=
 
 Sitemap: https://anoixtafarmakeia.gr/sitemap.xml
