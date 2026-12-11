@@ -175,9 +175,15 @@ const head = ({ title, desc, path, jsonld, jsonld2, noindex, lang = 'el', alt })
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADS}" crossorigin="anonymous"></script>
 <link rel="stylesheet" href="/pages.css">
 ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld)}</script>\n` : ''}${jsonld2 ? `<script type="application/ld+json">${JSON.stringify(jsonld2).replace(/</g, '\\u003c')}</script>\n` : ''}</head>`;
-const top = (mapHref, hosp) => `<header${hosp ? ' class="hosp"' : ''}><div class="bar">
+// Στις σελίδες νοσοκομείων: κόκκινη μπάρα, λογότυπο η πινακίδα «H» και «Εφημερεύοντα Νοσοκομεία», και κουμπί πίσω στα φαρμακεία
+const HSIGN = '<svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="6" fill="#fff"/><path d="M10 8v14M20 8v14M10 15h10" stroke="#C62828" stroke-width="3" stroke-linecap="round"/></svg>';
+const top = (mapHref, hosp) => hosp ? `<header class="hosp"><div class="bar">
+  <a class="home" href="/nosokomeia/"><i>${HSIGN}</i><span><span class="lg">Εφημερεύοντα </span>Νοσοκομεία</span></a>
+  <a class="hos pharm" href="/"><i><svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="${P}"/></svg></i>Φαρμακεία</a>
+  <a class="map" href="${mapHref}">Χάρτης</a>
+</div></header>` : `<header><div class="bar">
   <a class="home" href="/"><i><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="${P}" stroke="#4ADE80" stroke-width="1.35"/><path d="${P}" stroke="#E6FFEF" stroke-width=".45"/></svg></i>Ανοιχτά Φαρμακεία</a>
-  <a class="hos" href="/nosokomeia/"${hosp ? ' aria-current="page"' : ''}><i>H</i>Νοσοκομεία</a>
+  <a class="hos" href="/nosokomeia/"><i>H</i>Νοσοκομεία</a>
   <a class="map" href="${mapHref}">Χάρτης</a>
 </div></header>`;
 const BEACON = `<!-- Cloudflare Web Analytics: πόσοι μπαίνουν (χωρίς cookies) --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "${CF}"}'></script><!-- End Cloudflare Web Analytics -->`;
