@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- Το widget που μπαίνει μέσα σε άλλα sites (iframe). Δεν είναι για τη Google. -->
+<meta name="robots" content="noindex,follow">
+<title>Εφημερεύοντα φαρμακεία – Ανοιχτά Φαρμακεία</title>
+<style>
+:root{--bg:#fff;--fg:#13201B;--mu:#55655E;--ln:#DCE5E0;--gr:#00733F;--tint:#E2F2E9;--am:#8A5300;--amt:#FDF1DC}
+.dark{--bg:#0E1513;--fg:#E7EFEB;--mu:#9DB0A7;--ln:#26332D;--gr:#3CCB83;--tint:#163024;--am:#F2B54A;--amt:#2B2412}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.w{display:flex;flex-direction:column;height:100vh}
+h1{margin:0;padding:12px 14px 4px;font-size:17px;line-height:1.3}
+.sub{margin:0;padding:0 14px 10px;color:var(--mu);font-size:13px;border-bottom:1px solid var(--ln)}
+ul{list-style:none;margin:0;padding:0 14px;overflow:auto;flex:1}
+li{padding:10px 0;border-bottom:1px solid var(--ln)}
+li b{display:block;font-weight:650}
+.st{font-size:12.5px;font-weight:650;color:var(--gr);margin-left:6px}
+.st.later{color:var(--mu)}
+.a{color:var(--mu);font-size:13.5px}
+.m{font-size:13.5px;margin-top:2px}
+.kb{display:inline-block;padding:0 6px;border-radius:4px;font-size:12px;font-weight:650;background:var(--tint);color:var(--gr);margin-right:4px}
+.kb.e{background:var(--amt);color:var(--am)}
+a{color:var(--gr)}
+.empty{padding:14px;color:var(--mu)}
+.f{padding:8px 14px;border-top:1px solid var(--ln);font-size:12.5px;color:var(--mu);display:flex;justify-content:space-between;gap:8px}
+.f a{font-weight:650;text-decoration:none}
+</style>
+</head>
+<body>
+<div class="w">
+<h1 id="t">Εφημερεύοντα φαρμακεία σήμερα</h1>
+<p class="sub" id="s">Φόρτωση…</p>
+<ul id="l"></ul>
+<div class="f"><span id="u"></span><a id="src" href="https://anoixtafarmakeia.gr/" target="_blank" rel="noopener">anoixtafarmakeia.gr</a></div>
+</div>
+<script>
+(() => {
+  const q = new URLSearchParams(location.search);
+  const slug = (q.get('r') || 'patra').replace(/[^a-z0-9-]/g, '');
+  if (q.get('theme') === 'dark') document.documentElement.className = 'dark';
+  const SITE = 'https://anoixtafarmakeia.gr';
+  document.getElementById('src').href = `${SITE}/efimeries/${slug}/`;
+  const ATH = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Athens', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+  const nowStr = () => { const o = {}; for (const p of ATH.formatToParts(new Date())) o[p.type] = p.value; return `${o.year}-${o.month}-${o.day}T${o.hour}:${o.minute}`; };
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const hm = (s) => s.slice(11, 16);
+  const phoneFmt = (t) => { const d = (t || '').replace(/\D/g, ''); return d.length === 10 ? d.slice(0, 4) + ' ' + d.slice(4) : t || ''; };
+  const dir = (p) => 'https://www.google.com/maps/dir/?api=1&destination=' + (p.lat != null ? p.lat + ',' + p.lng : encodeURIComponent(p.address + ', ' + (p.town || '')));
+  let name = '';
+  function render(data) {
+    const now = nowStr(), today = now.slice(0, 10);
+    const rows = (data.pharmacies || []).filter((p) => (p.r || 'patra') === slug)
+      .map((p) => [p, (p.slots || []).filter((s) => s.to > now && s.from.slice(0, 10) <= today)]).filter((x) => x[1].length)
+      .map(([p, sl]) => [p, sl, sl.some((s) => s.from <= now)])
+      .sort((a, b) => (b[2] - a[2]) || (b[1].some((s) => s.type === 'duty') - a[1].some((s) => s.type === 'duty')) || a[1][0].from.localeCompare(b[1][0].from) || a[0].name.localeCompare(b[0].name, 'el'));
+    const open = rows.filter((r) => r[2]).length;
+    document.getElementById('s').textContent = rows.length ? `${open ? open + (open === 1 ? ' ανοιχτό τώρα' : ' ανοιχτά τώρα') : 'Κανένα ανοιχτό αυτή τη στιγμή'} · ${rows.length} σήμερα` : '';
+    document.getElementById('l').innerHTML = rows.length ? rows.map(([p, sl, on]) => {
+      const cur = sl.find((s) => s.from <= now);
+      const st = cur ? `<span class="st">ανοιχτό ως ${hm(cur.to)}</span>` : `<span class="st later">ανοίγει ${hm(sl[0].from)}</span>`;
+      return `<li><b>${esc(p.name)}${st}</b><div class="a">${esc(p.address || '')}</div><div class="m">${sl.map((s) => `<span class="kb ${s.type === 'duty' ? '' : 'e'}">${s.type === 'duty' ? 'Εφημερία' : 'Διευρυμένο'}</span>${hm(s.from)}–${hm(s.to)}`).join(' ')}${p.phone ? ` · <a href="tel:${esc(p.phone.replace(/[^\d+]/g, ''))}">${esc(phoneFmt(p.phone))}</a>` : ''} · <a href="${esc(dir(p))}" target="_blank" rel="noopener">Οδηγίες</a></div></li>`;
+    }).join('') : `<li class="empty">Δεν βρήκαμε εφημερεύον φαρμακείο εδώ για σήμερα. Δες τα πιο κοντινά στον <a href="${SITE}/xartis/" target="_blank" rel="noopener">χάρτη</a>.</li>`;
+    document.getElementById('u').textContent = data.updated ? `Ενημέρωση ${hm(data.updated)}` : '';
+  }
+  async function load() {
+    try {
+      const t = Math.floor(Date.now() / 600000);
+      const [d, a] = await Promise.all([fetch(`/data/${slug === 'patra' ? 'patra' : 'greece'}.json?t=${t}`).then((r) => r.json()), name ? null : fetch('/data/areas.json').then((r) => r.json()).catch(() => null)]);
+      if (a) { const it = (a.items || []).find((x) => x.slug === slug); if (it) { name = it.name; document.getElementById('t').textContent = `Εφημερεύοντα φαρμακεία ${name} σήμερα`; document.getElementById('src').textContent = `Όλα για ${name} στο anoixtafarmakeia.gr`; } }
+      render(d); window._d = d;
+    } catch (e) { document.getElementById('s').textContent = 'Δεν φόρτωσαν οι εφημερίες.'; }
+  }
+  load();
+  setInterval(() => window._d && render(window._d), 60000);
+  setInterval(load, 15 * 60000);
+})();
+</script>
+</body>
+</html>

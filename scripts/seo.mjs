@@ -187,7 +187,7 @@ const top = (mapHref, hosp) => hosp ? `<header class="hosp"><div class="bar">
   <a class="map" href="${mapHref}">Χάρτης</a>
 </div></header>`;
 const BEACON = `<!-- Cloudflare Web Analytics: πόσοι μπαίνουν (χωρίς cookies) --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "${CF}"}'></script><!-- End Cloudflare Web Analytics -->`;
-const foot = `<p class="rep">Βρήκες λάθος (κλειστό φαρμακείο, λάθος τηλέφωνο ή διεύθυνση); Γράψε μας στο <a href="mailto:info@anoixtafarmakeia.gr?subject=${encodeURIComponent('Αναφορά λάθους')}">info@anoixtafarmakeia.gr</a></p><footer><a href="/">Αρχική</a><a href="/xartis/">Χάρτης</a><a href="/efimeries/">Εφημερίες ανά περιοχή</a><a href="/nosokomeia/">Νοσοκομεία</a><a href="/odigoi/">Οδηγοί</a><a href="/about.html">Σχετικά &amp; επικοινωνία</a><a href="/privacy.html">Πολιτική απορρήτου</a><span>© 2026 anoixtafarmakeia.gr</span></footer>
+const foot = `<p class="rep">Βρήκες λάθος (κλειστό φαρμακείο, λάθος τηλέφωνο ή διεύθυνση); Γράψε μας στο <a href="mailto:info@anoixtafarmakeia.gr?subject=${encodeURIComponent('Αναφορά λάθους')}">info@anoixtafarmakeia.gr</a></p><footer><a href="/">Αρχική</a><a href="/xartis/">Χάρτης</a><a href="/efimeries/">Εφημερίες ανά περιοχή</a><a href="/nosokomeia/">Νοσοκομεία</a><a href="/odigoi/">Οδηγοί</a><a href="/widget/">Widget για το site σου</a><a href="/about.html">Σχετικά &amp; επικοινωνία</a><a href="/privacy.html">Πολιτική απορρήτου</a><span>© 2026 anoixtafarmakeia.gr</span></footer>
 ${BEACON}`;
 const crumbs = (items) => ({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: items.map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE + path })) });
 const mapLink = (a) => a.c ? `/xartis/#c=${a.c[0].toFixed(4)},${a.c[1].toFixed(4)}` : '/xartis/';
@@ -584,6 +584,51 @@ ${foot}
 </html>
 `;
 }
+// ---- widget για άλλα sites (/widget/): διαλέγεις περιοχή, βλέπεις προεπισκόπηση, αντιγράφεις τον κώδικα ----
+// Ο κώδικας έχει ένα κανονικό link κάτω από το iframe: αυτό μετράει στη Google ως link προς τη σελίδα της περιοχής
+function widgetPage() {
+  const path = '/widget/';
+  const opts = [...list].sort((a, b) => a.name.localeCompare(b.name, 'el')).map((a) => `<option value="${esc(a.slug)}"${a.slug === 'patra' ? ' selected' : ''}>${esc(a.name)} (${esc(a.pref2)})</option>`).join('');
+  return `${head({ title: 'Δωρεάν widget με τα εφημερεύοντα φαρμακεία για το site σου | Ανοιχτά Φαρμακεία', desc: 'Βάλε στο site ή στο blog σου τα εφημερεύοντα φαρμακεία της πόλης σου. Δωρεάν, χωρίς εγγραφή, ενημερώνεται μόνο του κάθε μέρα. Αντέγραψε τον κώδικα και έτοιμο.', path, jsonld: crumbs([['Ανοιχτά Φαρμακεία', '/'], ['Widget για το site σου', path]]) })}
+<body>
+${top('/xartis/')}
+<main>
+<h1>Τα εφημερεύοντα φαρμακεία της πόλης σου, στο δικό σου site</h1>
+<p class="lead">Έχεις τοπικό site, blog ή σελίδα δήμου; Βάλε ένα κουτάκι με τα φαρμακεία που εφημερεύουν σήμερα. Είναι δωρεάν, χωρίς εγγραφή, και ενημερώνεται μόνο του, οπότε δεν χρειάζεται να αντιγράφεις τις εφημερίες κάθε μέρα.</p>
+<div class="wg">
+<div>
+<p><label class="pick">Περιοχή <select id="wr">${opts}</select></label></p>
+<p><label class="pick">Χρώματα <select id="wt"><option value="">Ανοιχτά</option><option value="dark">Σκούρα</option></select></label></p>
+<p><b>Ο κώδικας</b> (βάλ' τον εκεί που θες να φαίνεται):</p>
+<textarea id="wc" rows="7" readonly spellcheck="false"></textarea>
+<p><button type="button" class="cta" id="wcopy">Αντιγραφή κώδικα</button></p>
+</div>
+<div><p class="muted small">Προεπισκόπηση</p><div id="wp"></div></div>
+</div>
+<h2>Πώς το βάζω</h2>
+<p>Διάλεξε περιοχή, πάτα «Αντιγραφή κώδικα» και επικόλλησέ τον στη σελίδα σου. Στο WordPress μπαίνει σε ένα μπλοκ «Προσαρμοσμένο HTML», στο Blogger σε gadget «HTML/JavaScript». Το κουτάκι δείχνει ποια φαρμακεία είναι ανοιχτά τώρα και ποια εφημερεύουν αργότερα σήμερα, με τηλέφωνο και οδηγίες, και ανανεώνεται μόνο του.</p>
+<p>Το μόνο που ζητάμε: άφησε το μικρό link κάτω από το κουτάκι. Έτσι βρίσκουν κι άλλοι τη σελίδα με όλες τις εφημερίες της περιοχής. Για οτιδήποτε γράψε μας στο <a href="mailto:info@anoixtafarmakeia.gr">info@anoixtafarmakeia.gr</a>.</p>
+</main>
+${foot}
+<script>
+(() => {
+  const r = document.getElementById('wr'), t = document.getElementById('wt'), c = document.getElementById('wc'), pv = document.getElementById('wp'), b = document.getElementById('wcopy');
+  const SITE = 'https://anoixtafarmakeia.gr';
+  const code = () => {
+    const name = r.options[r.selectedIndex].text.replace(/ \\(.*\\)$/, '');
+    const src = SITE + '/widget/embed.html?r=' + r.value + (t.value ? '&theme=' + t.value : '');
+    return '<iframe src="' + src + '" width="100%" height="460" style="max-width:480px;border:1px solid #d6e0db;border-radius:10px" loading="lazy" title="Εφημερεύοντα φαρμακεία ' + name + '"></iframe>\\n<p style="font-size:13px;margin:4px 0 0">Πηγή: <a href="' + SITE + '/efimeries/' + r.value + '/">εφημερεύοντα φαρμακεία ' + name + '</a></p>';
+  };
+  const upd = () => { c.value = code(); pv.innerHTML = c.value.replace(SITE + '/widget/', '/widget/'); };
+  r.onchange = t.onchange = upd; upd();
+  b.onclick = async () => { try { await navigator.clipboard.writeText(c.value); } catch (e) { c.select(); document.execCommand('copy'); } b.textContent = 'Αντιγράφηκε'; setTimeout(() => (b.textContent = 'Αντιγραφή κώδικα'), 2000); };
+})();
+</script>
+</body>
+</html>
+`;
+}
+
 function guidesIndex() {
   const path = '/odigoi/';
   return `${head({ title: 'Οδηγοί για φαρμακεία και εφημερίες | Ανοιχτά Φαρμακεία', desc: 'Σύντομοι, απλοί οδηγοί: ωράρια φαρμακείων, εφημερίες, φαρμακείο σπιτιού και πώς βρίσκεις ανοιχτό φαρμακείο όπου κι αν είσαι.', path, jsonld: crumbs([['Ανοιχτά Φαρμακεία', '/'], ['Οδηγοί', path]]) })}
@@ -831,12 +876,13 @@ await mkdir(new URL('en/pharmacies/', ROOT), { recursive: true }); await writeFi
 for (const [a, en] of EN_LIST) { await mkdir(new URL(`en/pharmacies/${a.slug}/`, ROOT), { recursive: true }); await writeFile(new URL(`en/pharmacies/${a.slug}/index.html`, ROOT), areaPageEn(a, en)); }
 for (const g of GUIDES) { await mkdir(new URL(`odigoi/${g.slug}/`, ROOT), { recursive: true }); await writeFile(new URL(`odigoi/${g.slug}/index.html`, ROOT), guidePage(g)); }
 await writeFile(new URL('odigoi/index.html', ROOT), guidesIndex());
+await mkdir(new URL('widget/', ROOT), { recursive: true }); await writeFile(new URL('widget/index.html', ROOT), widgetPage());
 // Σελίδες περιοχών δεν σβήνονται ποτέ: μπορεί να είναι ήδη στη Google.
 const prefs = new Map();
 for (const a of list) { if (!prefs.has(a.pref)) prefs.set(a.pref, []); prefs.get(a.pref).push(a); }
 for (const [p, as] of prefs) { await mkdir(new URL(prefSlug(p) + '/', out), { recursive: true }); await writeFile(new URL(prefSlug(p) + '/index.html', out), prefPage(p, as)); }
 
-const urls = ['/', '/xartis/', '/efimeries/', '/efimeries/argies/', ...[...new Set(list.map((a) => a.pref))].map((p) => `/efimeries/${prefSlug(p)}/`), ...list.filter((a) => !a.thin).map((a) => `/efimeries/${a.slug}/`), ...Object.keys(HCITY).map((k) => (k ? `/nosokomeia/${HCITY[k][0]}/` : '/nosokomeia/')), ...Object.keys(HCITY).filter(Boolean).flatMap((k) => clinicsOf(k).map((c) => `/nosokomeia/${HCITY[k][0]}/${clinicSlug(c)}/`)), '/nosokomeia/xartis/', '/en/', '/en/hospitals/', ...EN_LIST.map(([a]) => `/en/pharmacies/${a.slug}/`), '/odigoi/', ...GUIDES.map((g) => `/odigoi/${g.slug}/`), '/odigos.html', '/about.html', '/privacy.html'];
+const urls = ['/', '/xartis/', '/efimeries/', '/efimeries/argies/', ...[...new Set(list.map((a) => a.pref))].map((p) => `/efimeries/${prefSlug(p)}/`), ...list.filter((a) => !a.thin).map((a) => `/efimeries/${a.slug}/`), ...Object.keys(HCITY).map((k) => (k ? `/nosokomeia/${HCITY[k][0]}/` : '/nosokomeia/')), ...Object.keys(HCITY).filter(Boolean).flatMap((k) => clinicsOf(k).map((c) => `/nosokomeia/${HCITY[k][0]}/${clinicSlug(c)}/`)), '/nosokomeia/xartis/', '/en/', '/en/hospitals/', ...EN_LIST.map(([a]) => `/en/pharmacies/${a.slug}/`), '/odigoi/', ...GUIDES.map((g) => `/odigoi/${g.slug}/`), '/odigos.html', '/widget/', '/about.html', '/privacy.html'];
 // lastmod: οι σελίδες με εφημερίες αλλάζουν κάθε μέρα — το Google κοιτάει αυτό, όχι το changefreq
 const TODAY_ATH = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Athens' });
 const freq = (u) => (u === '/' || u === '/xartis/' || /^\/(efimeries|nosokomeia|en)\//.test(u) ? 'daily' : 'monthly');

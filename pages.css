@@ -138,3 +138,8 @@ header.hosp .hos.pharm svg path{fill:#00733F}
 header.hosp .map{background:#fff;color:var(--hred)}
 .box.gen{border-left:4px solid var(--hred)}
 .sum{font-size:18px;font-weight:650;line-height:1.45;margin:0 0 14px;max-width:62ch}
+/* /widget/: επιλογές αριστερά, προεπισκόπηση δεξιά */
+.wg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start;margin:8px 0 18px}
+.wg textarea{width:100%;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;padding:10px 12px;border:1px solid var(--rule);border-radius:10px;background:var(--paper);color:var(--ink);resize:vertical}
+.wg .cta{border:0;cursor:pointer;font:inherit;font-weight:700}
+@media (max-width:760px){.wg{grid-template-columns:1fr}}
