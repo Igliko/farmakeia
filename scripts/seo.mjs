@@ -375,8 +375,15 @@ function hospToday(vk, clinic) {
   const rows = (hdata.hospitals || []).filter((h) => !vk || h.city === vk).map((h) => ({ h, sl: h.slots.filter((x) => (x.from.slice(0, 10) === TODAY || (x.from.slice(0, 10) < TODAY && x.to.slice(0, 10) >= TODAY)) && (!clinic || x.clinics.some((c) => clinicName(c) === clinic))) })).filter((x) => x.sl.length);
   if (!rows.length) return clinic ? `<p class="muted">Σήμερα, ${dayTag}, δεν βρήκαμε νοσοκομείο που να εφημερεύει για ${esc(clinic.toLowerCase())} εδώ. Δες <a href="../">όλες τις εφημερίες της πόλης</a>. Σε επείγον πάρε <b>166</b>.</p>` : '';
   const hm = (t) => t.slice(11, 16);
+  // Ίδια σειρά με το hosp.js: γενική εφημερία πρώτα, μετά περισσότερες κλινικές, στο τέλος όσα εφημερεύουν κάθε μέρα
+  const gen = ({ sl }) => sl.some((x) => !x.clinics.length || x.clinics.some((c) => c === 'Γενική εφημερία' || c === 'Επείγοντα (24ωρο)'));
+  const rank = (r) => (r.h.daily ? 2000 : 0) + (gen(r) ? 0 : 1000) - new Set(r.sl.flatMap((x) => x.clinics)).size;
+  rows.sort((a, b) => rank(a) - rank(b));
+  const g1 = rows.filter((r) => gen(r) && !r.h.daily), gTop = (g1.length ? g1 : rows.filter(gen)).slice(0, 4);
+  const short = (h) => { const n = h.name.split(' - ')[0].trim(); return h.address && h.address.length < 26 && !norm(n).includes(norm(h.address)) ? `${n} (${h.address})` : n; };
+  const top = vk && !clinic && gTop.length ? `<p class="box gen"><b>Σήμερα γενική εφημερία:</b> ${gTop.map((r) => `<b>${esc(short(r.h))}</b>`).join(', ')}. Για συγκεκριμένη κλινική δες πιο κάτω.</p>` : '';
   const li = ({ h, sl }) => `<li class="ph"><div class="t"><b>${esc(h.name)}</b></div><div class="a">${esc(h.address || '')}</div>${(h.daily ? sl.slice(0, 1) : sl).map((x) => `<div class="m"><b>${hm(x.from)} – ${hm(x.to)}${x.to.slice(0, 10) > x.from.slice(0, 10) ? ' (επόμενης)' : ''}</b><span class="sep"></span>${esc(x.clinics.join(', ') || 'Γενική εφημερία')}</div>`).join('')}${h.phone ? `<div class="m"><a href="tel:${esc(h.phone)}">${esc(phoneFmt(h.phone))}</a></div>` : ''}</li>`;
-  return `<h2>Σήμερα, ${dayTag}</h2><ul class="phs">${rows.map(li).join('')}</ul>`;
+  return `<h2>Σήμερα, ${dayTag}</h2>${top}<ul class="phs">${rows.map(li).join('')}</ul>`;
 }
 function clinicPage(vk, clinic) {
   const [slug, name, inName] = HCITY[vk], cs = clinicSlug(clinic), path = `/nosokomeia/${slug}/${cs}/`;

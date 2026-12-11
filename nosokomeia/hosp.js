@@ -22,6 +22,7 @@
   // Σελίδα κλινικής (/nosokomeia/<πόλη>/<κλινική>/): data-clinic="Παιδιατρική" -> μόνο αυτή, χωρίς κουμπιά κλινικών
   const FIX = { 'Ορθοπεδική': 'Ορθοπαιδική', 'Παιδιατρικό': 'Παιδιατρική', 'Παιδοψυχιατρικό': 'Παιδοψυχιατρική', 'Διαβητολογικό Κέντρο': 'Διαβητολογική' };
   const cn = (c) => FIX[c] || c;
+  const GEN = new Set(['Γενική εφημερία', 'Επείγοντα (24ωρο)']);
   const fixed = document.body.dataset.clinic || '';
   let data = null, pick = fixed;
   if (sel) {
@@ -45,7 +46,17 @@
     const clinics = [...new Set(hs.flatMap((h) => h.slots.flatMap((s) => s.clinics.map(cn))))].sort((a, b) => cl(a).localeCompare(cl(b), EN ? 'en' : 'el'));
     if (pick && !fixed && !clinics.includes(pick)) pick = '';
     if (pick) hs = hs.map((h) => ({ ...h, slots: h.slots.filter((s) => s.clinics.some((c) => cn(c) === pick)) })).filter((h) => h.slots.length);
+    // Σειρά: πρώτα όσα έχουν γενική εφημερία (π.χ. στην Πάτρα το Ρίο ή ο Άγιος Ανδρέας), μετά όσα έχουν τις περισσότερες κλινικές,
+    // και στο τέλος τα νοσοκομεία της περιοχής που εφημερεύουν κάθε μέρα (Αίγιο, Καλάβρυτα κ.λπ.)
+    const gen = (h) => h.slots.some((s) => !s.clinics.length || s.clinics.some((c) => GEN.has(c)));
+    const nCl = (h) => new Set(h.slots.flatMap((s) => s.clinics)).size;
+    const rank = (h) => (h.daily ? 2000 : 0) + (gen(h) ? 0 : 1000) - nCl(h);
+    hs = hs.map((h, i) => [h, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map((x) => x[0]);
     const open = hs.filter((h) => h.slots.some((s) => s.from <= now)), later = hs.filter((h) => !h.slots.some((s) => s.from <= now));
+    // Πάνω πάνω, με μία ματιά: ποιο νοσοκομείο έχει σήμερα τη γενική εφημερία
+    const g1 = open.filter((h) => gen(h) && !h.daily), gTop = (g1.length ? g1 : open.filter((h) => gen(h))).slice(0, 4);
+    const short = (h) => { const n = h.name.split(' - ')[0].trim(); return h.address && h.address.length < 26 && !norm(n).includes(norm(h.address)) ? `${n} (${h.address})` : n; };
+    const top = city && !pick && gTop.length ? `<p class="box gen"><b>${L('Σήμερα γενική εφημερία', 'General emergency today')}:</b> ${gTop.map((h) => `<b>${esc(short(h))}</b>`).join(', ')}${L('. Για συγκεκριμένη κλινική δες πιο κάτω.', '. For a specific specialty see below.')}</p>` : '';
     const card = (h) => {
       const cur = h.slots.find((s) => s.from <= now && now < s.to);
       const st = cur ? `<span class="st open">${L('Εφημερεύει ως', 'On duty until')} ${when(cur.to, now)}</span>` : `<span class="st">${L('Από', 'From')} ${when(h.slots[0].from, now)}</span>`;
@@ -54,7 +65,7 @@
 ${h.daily ? `<div class="m">${esc(EN ? "Takes emergencies every day (the area's hospital). Call ahead for a specific specialty." : h.note || 'Εφημερεύει κάθε μέρα (το νοσοκομείο της περιοχής). Για συγκεκριμένη κλινική πάρε τηλέφωνο.')}</div>` : ''}<div class="m">${h.phone ? `<a href="tel:${esc(h.phone)}">${esc(phoneFmt(h.phone))}</a><span class="sep"></span>` : ''}<a href="${esc(dir(h))}" target="_blank" rel="noopener">${L('Οδηγίες', 'Directions')}</a></div></li>`;
     };
     const chips = !fixed && clinics.length > 1 ? `<div class="chips clin"><button type="button" data-c="" class="${pick ? '' : 'on'}">${L('Όλες οι κλινικές', 'All specialties')}</button>${clinics.map((c) => `<button type="button" data-c="${esc(c)}" class="${c === pick ? 'on' : ''}">${esc(cl(c))}</button>`).join('')}</div>` : '';
-    box.innerHTML = `<h2>${L('Σήμερα', 'Today')}, ${dayName(now.slice(0, 10))}</h2>${chips}` +
+    box.innerHTML = `<h2>${L('Σήμερα', 'Today')}, ${dayName(now.slice(0, 10))}</h2>${top}${chips}` +
       (open.length ? `<h3>${L('Εφημερεύουν τώρα', 'On duty now')} <span class="n">${open.length}</span></h3><ul class="phs">${open.map(card).join('')}</ul>` : '') +
       (later.length ? `<h3>${L('Αργότερα', 'Later today')} <span class="n">${later.length}</span></h3><ul class="phs">${later.map(card).join('')}</ul>` : '') +
       (!hs.length ? (fixed ? `<p class="muted">Τώρα δεν βρήκαμε νοσοκομείο που να εφημερεύει για ${esc(fixed.toLowerCase())} εδώ. Δες <a href="../">όλες τις εφημερίες της πόλης</a>. Σε επείγον πάρε <b>166</b>.</p>` : L('<p class="muted">Δεν βρήκαμε εφημερία για αυτή την επιλογή. Σε επείγον πάρε <b>166</b>.</p>', '<p class="muted">No on-duty hospital found for this choice. In an emergency call <b>112</b>.</p>')) : '') +
