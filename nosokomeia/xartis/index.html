@@ -34,7 +34,7 @@ a{color:var(--green)}
 .app{display:grid;grid-template-rows:auto 46vh 1fr;height:100%}
 header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) 10px max(14px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line);background:var(--bg)}
 header a.home{display:flex;align-items:center;gap:10px;color:var(--fg);text-decoration:none;font-weight:700;letter-spacing:-.01em}
-header .h{width:30px;height:30px;border-radius:6px;background:#C62828 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M8.5 7.5v13M19.5 7.5v13' stroke='%23fff' stroke-width='2.6' stroke-linecap='round'/%3E%3Cpath d='M8.5 14h2.6l1.5-3.6 2.2 7.4 1.5-3.8h3.2' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat;color:transparent;font-size:0;flex:none}
+header .h{width:30px;height:30px;border-radius:6px;background:#C62828 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M9 7.5v13M19 7.5v13M9 14h10' stroke='%23fff' stroke-width='2.8' stroke-linecap='round'/%3E%3C/svg%3E") center/100% no-repeat;color:transparent;font-size:0;flex:none}
 /* Κόκκινη μπάρα: είσαι στα νοσοκομεία */
 header{background:#C62828!important;border-bottom-color:#9E1F1F!important}
 header a.home{color:#fff!important}
@@ -133,7 +133,7 @@ header .ph svg path{fill:currentColor}
       });
       map.getCanvas().addEventListener('mouseleave', () => { tipFor(null); hovCard(null); ring(null); });
       render(true); };
-    img.src = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 28 28"><rect x="2" y="2" width="24" height="24" rx="6" fill="#C62828" stroke="#fff" stroke-width="2"/><path d="M8.5 7.5v13M19.5 7.5v13" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M8.5 14h2.6l1.5-3.6 2.2 7.4 1.5-3.8h3.2" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+    img.src = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 28 28"><rect x="2" y="2" width="24" height="24" rx="6" fill="#C62828" stroke="#fff" stroke-width="2"/><path d="M9 7.5v13M19 7.5v13M9 14h10" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/></svg>');
   });
   const gj = (hs) => ({ type: 'FeatureCollection', features: hs.filter((h) => h.lat != null).map((h) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [h.lng, h.lat] }, properties: { i: h.i, on: h.on ? 1 : 0 } })) });
 
