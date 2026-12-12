@@ -269,10 +269,10 @@ function areaFacts(a, nAll) {
 function areaPage(a) {
   const path = `/efimeries/${a.slug}/`;
   // Χωρίς ημερομηνία στον τίτλο: η Google κρατάει τον τίτλο μέρες, και μια παλιά ημερομηνία στα αποτελέσματα διώχνει τα clicks
-  const title = `Εφημερεύοντα φαρμακεία ${a.name}${HOL ? ' ' + HOL.name : ''} σήμερα – ανοιχτά τώρα`;
+  const title = `Εφημερεύοντα φαρμακεία ${a.name}${HOL ? ' ' + HOL.name : ''} σήμερα – ανοιχτά τώρα & απόψε`;
   const nAll = a.roster.length + a.total;
   // Σύντομη (~155 χαρακτήρες), για να μη την κόβει η Google: πρώτα αυτό που ψάχνει ο κόσμος
-  const desc = (HOL ? HOL.name + ': ' : '') + `Ποιο φαρμακείο εφημερεύει σήμερα στην περιοχή ${a.name} και ποιο είναι ανοιχτό τώρα: ώρες, τηλέφωνο, χάρτης. Ενημερώνεται κάθε μέρα.`;
+  const desc = (HOL ? HOL.name + ' – ' : '') + `${a.name}: ποιο φαρμακείο εφημερεύει τώρα, ως τι ώρα, τηλέφωνο και χάρτης. Και ποια εφημερεύουν αύριο. Ενημερώνεται πολλές φορές τη μέρα.`;
   const kinds = (o) => o.k.includes('d') && o.k.includes('e') ? 'εφημερίες και διευρυμένο ωράριο' : o.k.includes('d') ? 'εφημερίες' : 'διευρυμένο ωράριο';
   const rost = a.roster.map((o) => `<li><b>${esc(o.n)}</b>${o.a ? ' — ' + esc(o.a) : ''}${o.ar && !o.a.includes(o.ar) ? ', ' + esc(o.ar) : ''}${o.ph ? `<span class="sep"></span><a href="tel:${esc(o.ph.replace(/[^\d+]/g, ''))}">${esc(phoneFmt(o.ph))}</a>` : ''} <span class="kb ${o.k.includes('d') ? 'kd' : 'ke'}">${kinds(o)}</span></li>`).join('\n');
   const ldList = a.roster.length ? { '@context': 'https://schema.org', '@type': 'ItemList', name: `Φαρμακεία με εφημερίες: ${a.name}`, itemListElement: a.roster.slice(0, 100).map((o, i) => ({ '@type': 'ListItem', position: i + 1, item: { '@type': 'Pharmacy', name: o.n, ...(o.ph ? { telephone: '+30' + o.ph.replace(/\D/g, '') } : {}), address: { '@type': 'PostalAddress', streetAddress: o.a, addressLocality: o.ar || a.name, addressCountry: 'GR' }, ...(o.lat != null ? { geo: { '@type': 'GeoCoordinates', latitude: o.lat, longitude: o.lng } } : {}) } })) } : null;
@@ -359,8 +359,8 @@ function prefPage(p, as) {
   const name = prefName(p), path = `/efimeries/${prefSlug(p)}/`;
   const sorted = [...as].sort((x, y) => x.name.localeCompare(y.name, 'el'));
   const nRost = as.reduce((n, a) => n + a.roster.length, 0);
-  const title = `Εφημερεύοντα φαρμακεία νομού ${name}${HOL ? ' ' + HOL.name : ''} σήμερα – ανοιχτά τώρα`;
-  const desc = `Ποια φαρμακεία εφημερεύουν σήμερα στον νομό ${name} και ποια είναι ανοιχτά τώρα, σε ${as.length} περιοχές: ώρες, τηλέφωνο, χάρτης. Ενημερώνεται κάθε μέρα.`;
+  const title = `Εφημερεύοντα φαρμακεία νομού ${name}${HOL ? ' ' + HOL.name : ''} σήμερα – ανοιχτά τώρα & απόψε`;
+  const desc = `Νομός ${name}: ποια φαρμακεία εφημερεύουν τώρα σε ${as.length} περιοχές, ως τι ώρα, τηλέφωνο και χάρτης. Και ποια εφημερεύουν αύριο. Ενημερώνεται πολλές φορές τη μέρα.`;
   const c = as.filter((a) => a.c), mid = c.length ? [median(c.map((a) => a.c[0])), median(c.map((a) => a.c[1]))] : null;
   const mapHref = mid ? `/xartis/#c=${mid[0].toFixed(4)},${mid[1].toFixed(4)}` : '/xartis/';
   return `${head({ title, desc, path, jsonld: crumbs([['Ανοιχτά Φαρμακεία', '/'], ['Εφημερίες ανά περιοχή', '/efimeries/'], ['Νομός ' + name, path]]) })}
