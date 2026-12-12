@@ -1,25 +1,7 @@
 {
- "updated": "2026-12-12T03:49",
+ "updated": "2026-12-12T08:03",
  "source": "https://www.vrisko.gr/efimeries-farmakeion/patra/",
  "pharmacies": [
-  {
-   "id": "dg67daad0eb65i1g162c6cc_c16fdf4d",
-   "name": "Παντελίδης Θεόδωρος Ε.",
-   "address": "Δοϊράνης 45 & Λευκωσίας",
-   "area": "Πάτρα",
-   "zip": "26441",
-   "phone": "2610454025",
-   "mapUrl": "https://www.vrisko.gr/details/map/dg67daad0eb65i1g162c6cc_c16fdf4d",
-   "slots": [
-    {
-     "from": "2026-12-11T21:00",
-     "to": "2026-12-12T08:00",
-     "type": "duty"
-    }
-   ],
-   "lat": 38.259607,
-   "lng": 21.745699
-  },
   {
    "id": "1ida17370f0_bdb_3j34a44h0f_ba_6e",
    "name": "Μπουκουβάλα Γεωργία Β.",
