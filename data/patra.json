@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-12T21:11",
+ "updated": "2026-12-13T00:03",
  "source": "https://www.vrisko.gr/efimeries-farmakeion/patra/",
  "pharmacies": [
   {
@@ -37,6 +37,150 @@
    ],
    "lat": 38.238148,
    "lng": 21.736707
+  },
+  {
+   "id": "d51f3dcd4_b2622gdfdac4d2cd404624",
+   "name": "Ζωγράφος Φώτιος",
+   "address": "Αθηνών 170 & Ευρώτα",
+   "area": "Έξω Αγυιά",
+   "zip": "26442",
+   "phone": "2610424216",
+   "mapUrl": "https://www.vrisko.gr/details/map/d51f3dcd4_b2622gdfdac4d2cd404624",
+   "slots": [
+    {
+     "from": "2026-12-13T08:00",
+     "to": "2026-12-13T21:00",
+     "type": "duty"
+    }
+   ],
+   "lat": 38.269096,
+   "lng": 21.744841
+  },
+  {
+   "id": "1h3_3e05a70f7id7ad_b_ha61__a3d2c",
+   "name": "Καρούσου - Στεφανάτου Αναστασία Σ.",
+   "address": "Έλληνος Στρατιώτου 6 & Φαβιέρου",
+   "area": "Πάτρα",
+   "zip": "26223",
+   "phone": "2610434949",
+   "mapUrl": "https://www.vrisko.gr/details/map/1h3_3e05a70f7id7ad_b_ha61__a3d2c",
+   "slots": [
+    {
+     "from": "2026-12-13T08:00",
+     "to": "2026-12-13T21:00",
+     "type": "duty"
+    }
+   ],
+   "lat": 38.254276,
+   "lng": 21.740282
+  },
+  {
+   "id": "2ad30h_57dd0073kbh670k_556bkaf23614jc13b_a104abj5k2bbd5000aec3bg",
+   "name": "Κομπορόζου Γεωρ. Ειρήνη",
+   "address": "Τρικάλων 32, Αθλητικό Κέντρο Λαδόπουλου",
+   "area": "Πάτρα",
+   "zip": "26333",
+   "phone": "2610338188",
+   "mapUrl": "https://www.vrisko.gr/advdetails/map/2ad30h_57dd0073kbh670k_556bkaf23614jc13b_a104abj5k2bbd5000aec3bg",
+   "slots": [
+    {
+     "from": "2026-12-13T08:00",
+     "to": "2026-12-13T21:00",
+     "type": "duty"
+    }
+   ],
+   "lat": 38.227917,
+   "lng": 21.72924
+  },
+  {
+   "id": "bf6ec00h5k3i4a6641bc7icb042aac5a",
+   "name": "Λιάκου Νίκη",
+   "address": "Κολοκοτρώνη 7",
+   "area": "Πάτρα",
+   "zip": "26221",
+   "phone": "2610221009",
+   "mapUrl": "https://www.vrisko.gr/details/map/bf6ec00h5k3i4a6641bc7icb042aac5a",
+   "slots": [
+    {
+     "from": "2026-12-13T08:00",
+     "to": "2026-12-13T21:00",
+     "type": "duty"
+    }
+   ],
+   "lat": 38.249514,
+   "lng": 21.736207
+  },
+  {
+   "id": "47260b55622iabcb4d632c06605b1c21",
+   "name": "Μακρυγένης Παναγιώτης Κ.",
+   "address": "Πέλοπος 42",
+   "area": "Πάτρα",
+   "zip": "26335",
+   "phone": "2610643444",
+   "mapUrl": "https://www.vrisko.gr/details/map/47260b55622iabcb4d632c06605b1c21",
+   "slots": [
+    {
+     "from": "2026-12-13T08:00",
+     "to": "2026-12-13T21:00",
+     "type": "duty"
+    }
+   ],
+   "lat": 38.224504,
+   "lng": 21.753896
+  },
+  {
+   "id": "3bd3db20105j52_c5a73_a2kb_250312",
+   "name": "Συστεγασμένα φαρμακεία Σοφιανοπουλος Α Βουτυρακη Μ ΟΕ",
+   "address": "Πλατεία Υψηλών Αλωνίων 16",
+   "area": "Πάτρα",
+   "zip": "26224",
+   "phone": "2610315825",
+   "mapUrl": "https://www.vrisko.gr/details/map/3bd3db20105j52_c5a73_a2kb_250312",
+   "slots": [
+    {
+     "from": "2026-12-13T08:00",
+     "to": "2026-12-13T21:00",
+     "type": "duty"
+    }
+   ],
+   "lat": 38.240719,
+   "lng": 21.735723
+  },
+  {
+   "id": "0e15_71e_k7kd32cd2_jd04a3k5_2g2g",
+   "name": "Ρουμπής Νικόλαος",
+   "address": "Μαιζώνος 139",
+   "area": "Πάτρα",
+   "zip": "26221",
+   "phone": "2610224469",
+   "mapUrl": "https://www.vrisko.gr/details/map/0e15_71e_k7kd32cd2_jd04a3k5_2g2g",
+   "slots": [
+    {
+     "from": "2026-12-13T21:00",
+     "to": "2026-12-14T08:30",
+     "type": "duty"
+    }
+   ],
+   "lat": 38.245345,
+   "lng": 21.733342
+  },
+  {
+   "id": "4a40a520d_101e7i222f3i5id4_7502k",
+   "name": "Συστεγασμένα φαρμακεία Ρουμπινα Μαρία Ντζελβε Αγγελική Καπνιση ΟΕ",
+   "address": "Κορίνθου 204-206",
+   "area": "Πάτρα",
+   "zip": "26221",
+   "phone": "2610621343",
+   "mapUrl": "https://www.vrisko.gr/details/map/4a40a520d_101e7i222f3i5id4_7502k",
+   "slots": [
+    {
+     "from": "2026-12-13T21:00",
+     "to": "2026-12-14T02:00",
+     "type": "duty"
+    }
+   ],
+   "lat": 38.247944,
+   "lng": 21.737679
   }
  ]
 }
