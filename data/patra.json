@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13T00:03",
+ "updated": "2026-12-13T02:10",
  "source": "https://www.vrisko.gr/efimeries-farmakeion/patra/",
  "pharmacies": [
   {
@@ -19,24 +19,6 @@
    ],
    "lat": 38.248044,
    "lng": 21.737903
-  },
-  {
-   "id": "2b0aa13b_6b755_5213h5a_j3474dg64",
-   "name": "Λιούμη Μαρία Χ.",
-   "address": "Αγίας Τριάδος 1",
-   "area": "Πλατεία Βουδ",
-   "zip": "26224",
-   "phone": "2610454849",
-   "mapUrl": "https://www.vrisko.gr/details/map/2b0aa13b_6b755_5213h5a_j3474dg64",
-   "slots": [
-    {
-     "from": "2026-12-12T21:00",
-     "to": "2026-12-13T02:00",
-     "type": "duty"
-    }
-   ],
-   "lat": 38.238148,
-   "lng": 21.736707
   },
   {
    "id": "d51f3dcd4_b2622gdfdac4d2cd404624",
