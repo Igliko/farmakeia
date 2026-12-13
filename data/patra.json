@@ -1,25 +1,7 @@
 {
- "updated": "2026-12-13T02:10",
+ "updated": "2026-12-13T08:08",
  "source": "https://www.vrisko.gr/efimeries-farmakeion/patra/",
  "pharmacies": [
-  {
-   "id": "bkd44ic56d7i3k6d145k_k6f012i6c2b",
-   "name": "Δημοπούλου Νικολέττα",
-   "address": "Κορίνθου 194-196 & Κολοκοτρώνη",
-   "area": "Πάτρα",
-   "zip": "26221",
-   "phone": "2610273063",
-   "mapUrl": "https://www.vrisko.gr/details/map/bkd44ic56d7i3k6d145k_k6f012i6c2b",
-   "slots": [
-    {
-     "from": "2026-12-12T21:00",
-     "to": "2026-12-13T08:00",
-     "type": "duty"
-    }
-   ],
-   "lat": 38.248044,
-   "lng": 21.737903
-  },
   {
    "id": "d51f3dcd4_b2622gdfdac4d2cd404624",
    "name": "Ζωγράφος Φώτιος",
