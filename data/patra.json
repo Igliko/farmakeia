@@ -1,25 +1,7 @@
 {
- "updated": "2026-12-14T02:01",
+ "updated": "2026-12-14T08:37",
  "source": "https://www.vrisko.gr/efimeries-farmakeion/patra/",
  "pharmacies": [
-  {
-   "id": "0e15_71e_k7kd32cd2_jd04a3k5_2g2g",
-   "name": "Ρουμπής Νικόλαος",
-   "address": "Μαιζώνος 139",
-   "area": "Πάτρα",
-   "zip": "26221",
-   "phone": "2610224469",
-   "mapUrl": "https://www.vrisko.gr/details/map/0e15_71e_k7kd32cd2_jd04a3k5_2g2g",
-   "slots": [
-    {
-     "from": "2026-12-13T21:00",
-     "to": "2026-12-14T08:30",
-     "type": "duty"
-    }
-   ],
-   "lat": 38.245345,
-   "lng": 21.733342
-  },
   {
    "id": "a_cb_1660b14c3deaebb4h6ad7_f73be",
    "name": "Νικόλαος Παπανικολάου και Σία ΟΕ",
