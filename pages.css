@@ -58,7 +58,7 @@ h2{font-size:23px;line-height:1.25;margin:44px 0 10px;letter-spacing:-.01em;font
 h3{font-size:18px;margin:24px 0 8px}
 p,li{color:var(--ink)}
 p{max-width:68ch}
-ul{padding-left:20px}
+ul,ol{padding-left:20px}
 li{margin:5px 0}
 .muted{color:var(--ink2)}
 .small{font-size:15px}
