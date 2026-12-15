@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <base href="/">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Χάρτης ανοιχτών φαρμακείων | Ανοιχτά Φαρμακεία</title>
-<meta name="description" content="Ποια φαρμακεία είναι ανοιχτά τώρα σε όλη την Ελλάδα: εφημερεύοντα και διευρυμένου ωραρίου, σε χάρτη.">
+<title>Εφημερεύοντα φαρμακεία τώρα σε χάρτη – όλη η Ελλάδα</title>
+<meta name="description" content="Χάρτης με τα φαρμακεία που εφημερεύουν και είναι ανοιχτά αυτή τη στιγμή σε όλη την Ελλάδα: ποιο είναι πιο κοντά σου, ως τι ώρα, τηλέφωνο και οδηγίες.">
 <meta name="theme-color" content="#0E1513">
 <link rel="preload" href="/fonts/commissioner-greek.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="canonical" href="https://anoixtafarmakeia.gr/xartis/">
@@ -356,7 +356,8 @@ function status0(p) {
 }
 const kindOf = s => s && s.type === 'extended' ? 'Διευρυμένο ωράριο' : 'Εφημερία';
 
-// Συνηθισμένο ωράριο φαρμακείων: Δευ/Τετ 08:00–14:30, Τρι/Πεμ/Παρ 08:00–14:00 & 17:30–21:00, Σαβ/Κυρ και επίσημες αργίες κλειστά
+// Συνηθισμένο ωράριο φαρμακείων: Δευ/Τετ 08:00–14:30, Τρι/Πεμ/Παρ 08:00–14:00 και απόγευμα, Σαβ/Κυρ και επίσημες αργίες κλειστά.
+// Απόγευμα: καλοκαίρι 17:30–21:00, χειμώνα (όσο ισχύει η χειμερινή ώρα) 17:00–20:00, όπως στην Αττική· αλλού κλείνουν 20:30 ή 21:00, κρατάμε το πιο σίγουρο
 // Επίσημες αργίες όλης της χώρας (όχι τοπικές γιορτές, όχι Μεγάλη Παρασκευή που αλλάζει ανά περιοχή)
 function easter(y) { const a = y % 4, b = y % 7, c = y % 19, d = (19 * c + 15) % 30, e = (2 * a + 4 * b - d + 34) % 7; return new Date(Date.UTC(y, Math.floor((d + e + 114) / 31) - 1, ((d + e + 114) % 31) + 1 + 13)); }
 const _hol = {};
@@ -366,7 +367,8 @@ function isHoliday(ymd) {
     _hol[y] = new Set(['01-01', '01-06', '03-25', '05-01', '08-15', '10-28', '12-25', '12-26'].map(x => y + '-' + x).concat([day(-48), day(1), day(50)])); } // + Καθαρά Δευτέρα, Δευτέρα του Πάσχα, Αγίου Πνεύματος
   return _hol[y].has(ymd);
 }
-const REG = { 1: [[480, 870]], 2: [[480, 840], [1050, 1260]], 3: [[480, 870]], 4: [[480, 840], [1050, 1260]], 5: [[480, 840], [1050, 1260]], 6: [], 0: [] };
+const winter = () => Math.round((Date.parse(nowStr() + ':00Z') - Date.now()) / 36e5) === 2;
+const REG = (wd) => { const pm = winter() ? [1020, 1200] : [1050, 1260]; return { 1: [[480, 870]], 2: [[480, 840], pm], 3: [[480, 870]], 4: [[480, 840], pm], 5: [[480, 840], pm] }[wd] || []; };
 const fmt = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
 let _regSt = null, _regN = '';
 // κανονικό ωράριο: ανοιχτά (1), κλείνουν σε λιγότερο από ώρα (2) ή κλειστά (0)
@@ -380,9 +382,9 @@ function regStatus0() {
   const n = nowStr(); const [y, mo, d] = n.slice(0, 10).split('-').map(Number);
   const wd = new Date(Date.UTC(y, mo - 1, d)).getUTCDay(), nm = +n.slice(11, 13) * 60 + +n.slice(14, 16);
   if (isHoliday(n.slice(0, 10))) return { k: 'off', reg: true, text: 'Κλειστό (αργία)', color: 'var(--muted)' };
-  const cur = REG[wd].find(([a, b]) => nm >= a && nm < b);
+  const cur = REG(wd).find(([a, b]) => nm >= a && nm < b);
   if (cur) { const left = cur[1] - nm; return { k: 'open', reg: true, text: left <= 60 ? `Κλείνει σε ${left}′ (${fmt(cur[1])})` : 'Ανοιχτό ως ' + fmt(cur[1]), color: left <= 60 ? 'var(--amber)' : 'var(--green)', left }; }
-  const nx = REG[wd].find(([a]) => a > nm);
+  const nx = REG(wd).find(([a]) => a > nm);
   if (nx) return { k: 'later', reg: true, text: 'Ανοίγει ' + fmt(nx[0]), color: 'var(--muted)', inM: nx[0] - nm };
   return { k: 'off', reg: true, text: 'Κλειστό τώρα', color: 'var(--muted)' };
 }
@@ -916,7 +918,7 @@ function locate(fly) {
 
 // ---- δεδομένα: Πάτρα (κάθε 15') + υπόλοιπη Ελλάδα (ένα κομμάτι κάθε ~2 ώρες) + όλα τα φαρμακεία (κάθε εβδομάδα) ----
 // Οι εφημερίες ζητούνται πάντα φρέσκες. Οι πόλεις και η μεγάλη λίστα «όλα τα φαρμακεία» αλλάζουν σπάνια: τις κρατάει ο browser.
-async function getJson(u, fresh = true) { const r = await fetch(fresh ? u + '?t=' + Math.floor(Date.now() / 60000) : u, fresh ? { cache: 'no-store' } : {}); if (!r.ok) throw new Error(r.status); return r.json(); }
+async function getJson(u, fresh = true) { const r = await fetch(fresh ? u + '?t=' + Math.floor(Date.now() / 6e5) : u, fresh ? { cache: 'no-store' } : {}); if (!r.ok) throw new Error(r.status); return r.json(); }
 let lastLoad = 0;
 async function load(first) {
   if (!first && Date.now() - lastLoad < 120000) return; // όχι πιο συχνά από κάθε 2 λεπτά

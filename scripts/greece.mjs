@@ -9,6 +9,7 @@ import { buildTowns, CITY } from './towns.mjs';
 import { addToRoster } from './roster.mjs';
 import { loadAll, exactPos, phoneIndex } from './fixpos.mjs';
 import { tidyKit } from './names.mjs';
+import { hoods, moreAreas } from './hoods.mjs';
 
 const BASE = 'https://www.vrisko.gr';
 const f = (p) => new URL('../data/' + p, import.meta.url);
@@ -81,17 +82,24 @@ console.log(`Νέες θέσεις από vrisko: ${found} (από ${tries} δο
 // 3) Φαρμακεία ανά περιοχή
 const now = athensNow();
 const oldByArea = new Map();
-for (const p of old.pharmacies || []) { if (!oldByArea.has(p.r)) oldByArea.set(p.r, []); oldByArea.get(p.r).push(p); }
+for (const p of old.pharmacies || []) for (const r of [p.r, ...(p.rs || [])]) { if (!oldByArea.has(r)) oldByArea.set(r, []); oldByArea.get(r).push(p); }
 
 // Το vrisko δίνει άδειες σελίδες μετά από ~150-180 αιτήματα. Γι' αυτό κάθε ενημέρωση διαβάζει
-// ένα κομμάτι των περιοχών (από εκεί που σταμάτησε η προηγούμενη) και για τις υπόλοιπες κρατά τα παλιά.
+// ένα κομμάτι των περιοχών και για τις υπόλοιπες κρατά τα παλιά.
+// Σειρά: πρώτα όσες δεν έχουν διαβαστεί σήμερα, με τις μεγάλες πόλεις μπροστά (πιο πολλά φαρμακεία στο πρόγραμμα), μετά αυτές που
+// διαβάστηκαν πιο παλιά. Έτσι λίγο μετά τα μεσάνυχτα οι περισσότεροι βλέπουν ήδη το σημερινό πρόγραμμα, με τα ίδια αιτήματα.
+// Οι γειτονιές («Αθήνα - Κυψέλη») πάνε τελευταίες: τα φαρμακεία τους τα δίνει ήδη η σελίδα της πόλης.
 const PER_RUN = +process.env.AREAS_PER_RUN || 120;
-const cur = await readJson('cursor.json', { next: 0 });
-const list0 = areas.items.filter((a) => !SKIP.has(a.slug));
-const start = (cur.next || 0) % list0.length;
-const order = [...list0.slice(start), ...list0.slice(0, start)];
-let ok = 0, blocked = 0, i = 0, firstBlocked = 0;
+const cur = await readJson('cursor.json', {});
+const fail = { ...(cur.fail || {}) }; // πόσες φορές στη σειρά δεν διαβάστηκε μια περιοχή: αυτές πάνε πιο πίσω, για να μη μας κολλάνε
 const areaTimes = { ...(old.areas || {}) };
+const H = hoods(areas.items), size = {};
+for (const o of Object.values(await readJson('roster.json', {}))) size[o.r] = (size[o.r] || 0) + 1;
+const prio = (a) => ((areaTimes[a.slug] || '').slice(0, 10) === now.slice(0, 10) ? 2 : size[a.slug] && !H.some((h) => h.slug === a.slug) ? 0 : 1);
+const order = areas.items.filter((a) => !SKIP.has(a.slug)).map((a, n) => ({ a, n }))
+  .sort((x, y) => prio(x.a) - prio(y.a) || (fail[x.a.slug] || 0) - (fail[y.a.slug] || 0) || (prio(x.a) === 0 ? size[y.a.slug] - size[x.a.slug] : 0) || (areaTimes[x.a.slug] || '').localeCompare(areaTimes[y.a.slug] || '') || x.n - y.n)
+  .map((x) => x.a);
+let ok = 0, blocked = 0, i = 0;
 for (; i < order.length; i++) {
   if (ok >= PER_RUN || blocked >= 3 || timeLeft() < 15 * 60000) break;
   const a = order[i];
@@ -103,20 +111,18 @@ for (; i < order.length; i++) {
     if (good) areaTimes[a.slug] = athensNow(); // πότε διαβάστηκε τελευταία φορά αυτή η περιοχή
     else console.warn('Άδεια/μπλοκαρισμένη σελίδα:', a.slug);
   } catch (e) { console.warn('Δεν διαβάστηκε:', a.slug); }
-  if (good) { ok++; blocked = 0; } else { if (!blocked) firstBlocked = i; blocked++; }
+  if (good) { ok++; blocked = 0; delete fail[a.slug]; } else { blocked++; fail[a.slug] = (fail[a.slug] || 0) + 1; }
   await sleep(2000);
 }
-// Η επόμενη φορά συνεχίζει από εκεί που σταματήσαμε· αν μας μπλόκαραν, από την πρώτη περιοχή που δεν διαβάστηκε.
-const done = blocked ? firstBlocked : i;
-await save('cursor.json', { next: (start + done) % list0.length, at: now });
-console.log(`Περιοχές: διαβάστηκαν ${ok} (από τη θέση ${start}), μπλοκαρίσματα: ${blocked}`);
+await save('cursor.json', { at: now, fail }); // το «at» το κοιτάει το loop.yml
+console.log(`Περιοχές: διαβάστηκαν ${ok} (πρώτη: ${order[0]?.slug}), μπλοκαρίσματα: ${blocked}`);
 
 const all = new Map();
 for (const a of areas.items) {
   if (SKIP.has(a.slug)) continue;
   for (const p of oldByArea.get(a.slug) || []) {
-    if (all.has(p.id)) { const q = all.get(p.id); for (const s of p.slots) if (!q.slots.some((x) => x.from === s.from && x.to === s.to)) q.slots.push(s); continue; }
-    all.set(p.id, { ...p, r: a.slug });
+    if (all.has(p.id)) { const q = all.get(p.id); if (q.r !== a.slug && !q.rs.includes(a.slug)) q.rs.push(a.slug); for (const s of p.slots) if (!q.slots.some((x) => x.from === s.from && x.to === s.to)) q.slots.push(s); continue; }
+    all.set(p.id, { ...p, r: a.slug, rs: [] });
   }
 }
 
@@ -154,8 +160,8 @@ const names = Object.fromEntries(areas.items.map((a) => [a.slug, a.name]));
 const tidy = await tidyKit(); // «ΣΥΣΤΕΓΑΣΜΕΝΑ ΦΑΡΜΑΚΕΙΑ…» -> «Συστεγασμένα φαρμακεία…»
 const pharmacies = [...all.values()]
   .map((p) => {
-    const c = geo[p.id] || patraGeo[p.id];
-    return { id: p.id, name: tidy.name(p.name), address: tidy.street(p.address), area: p.area !== 'Πάτρα' ? p.area : '', town: names[p.r] || '', zip: p.zip, phone: p.phone, mapUrl: c ? undefined : p.mapUrl, r: p.r,
+    const c = geo[p.id] || patraGeo[p.id], rs = moreAreas(p, H);
+    return { id: p.id, name: tidy.name(p.name), address: tidy.street(p.address), area: p.area !== 'Πάτρα' ? p.area : '', town: names[p.r] || '', zip: p.zip, phone: p.phone, mapUrl: c ? undefined : p.mapUrl, r: p.r, rs: rs.length ? rs : undefined,
       lat: c ? c[0] : null, lng: c ? c[1] : null, ap: c && c[2] ? 1 : undefined, slots: p.slots.filter((s) => s.to > now).sort((x, y) => x.from.localeCompare(y.from)) };
   })
   .filter((p) => p.slots.length);

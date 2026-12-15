@@ -225,7 +225,7 @@ ${(h.daily ? h.slots.slice(0, 1) : h.slots).map((s) => `<div class="k"><b>${hm(s
   }, () => { $('small').textContent = 'Δεν βρέθηκε η θέση σου. Διάλεξε πόλη από πάνω.'; }, { enableHighAccuracy: true, timeout: 10000 });
 
   document.addEventListener('wheel', (e) => { const r = e.target.closest('.row:not(#cities)'); if (r && r.scrollWidth > r.clientWidth && Math.abs(e.deltaY) > Math.abs(e.deltaX)) { r.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
-  fetch('/data/hospitals.json?t=' + Math.floor(Date.now() / 60000), { cache: 'no-store' }).then((r) => r.json()).then((d) => {
+  fetch('/data/hospitals.json?t=' + Math.floor(Date.now() / 36e5), { cache: 'no-store' }).then((r) => r.json()).then((d) => {
     S.data = d; if (S.city && !(d.cities || {})[S.city]) S.city = '';
     $('upd').textContent = 'Ενημέρωση ' + (d.updated ? hm(d.updated) : '–');
     render(true);

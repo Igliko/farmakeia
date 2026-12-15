@@ -1,5 +1,5 @@
 // Ζωντανές εφημερίες για τη σελίδα μιας περιοχής (/efimeries/<περιοχή>/).
-// Ίδια δεδομένα με τον χάρτη: data/patra.json (Πάτρα, κάθε 15') ή data/greece.json (υπόλοιπη Ελλάδα).
+// Τα δεδομένα είναι γραμμένα μέσα στη σελίδα από το scripts/seo.mjs (δες πιο κάτω, «rota»).
 (() => {
   // Μία περιοχή (data-slug) ή όλος ο νομός (data-slugs="a,b,c")
   const slug = document.body.dataset.slug;
@@ -14,7 +14,7 @@
   const dayName = (d) => new Date(d + 'T12:00:00Z').toLocaleDateString(EN ? 'en-GB' : 'el-GR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const hm = (s) => s.slice(11, 16);
-  const hours = (s) => `${hm(s.from)} – ${hm(s.to)}${s.to.slice(0, 10) > s.from.slice(0, 10) ? L(' (επόμενης)', ' (next day)') : ''}`;
+  const hours = (s) => (s.from.slice(0, 10) < nowStr().slice(0, 10) ? L('από χθες ως ', 'since yesterday, until ') + hm(s.to) : `${hm(s.from)} – ${hm(s.to)}${s.to.slice(0, 10) > s.from.slice(0, 10) ? L(' (επόμενης)', ' (next day)') : ''}`);
   const kind = (t) => (t === 'duty' ? L('Εφημερία', 'On duty') : L('Διευρυμένο', 'Extended hours'));
   const phoneFmt = (t) => { const d = (t || '').replace(/\D/g, ''); return d.length === 10 ? d.slice(0, 4) + ' ' + d.slice(4) : t || ''; };
   const dir = (p) => 'https://www.google.com/maps/dir/?api=1&destination=' + (p.lat != null ? p.lat + ',' + p.lng : encodeURIComponent(p.address + ', ' + (p.zip || '') + ' ' + (p.town || '')));
@@ -41,7 +41,7 @@
 
   function render(data) {
     const now = nowStr(), today = now.slice(0, 10), tmrw = addDay(today, 1);
-    const ps = (data.pharmacies || []).filter((p) => set.has(p.r || 'patra'));
+    const ps = data.own ? data.pharmacies : (data.pharmacies || []).filter((p) => set.has(p.r || 'patra') || (p.rs || []).some((x) => set.has(x)));
     const groups = { open: [], duty: [], ext: [], tduty: [], text: [] };
     for (const p of ps) {
       const slots = (p.slots || []).filter((s) => s.to > now);
@@ -66,10 +66,14 @@
       if (pt.length) html = `<p class="sum">${esc(`Σήμερα ${where} ` + sumTxt(duty.length, night, pt.length - duty.length))}</p>` + html;
     }
     const todayHtml = sec(L('Ανοιχτά τώρα', 'Open now'), groups.open, 'to') + sec(L('Εφημερεύουν αργότερα σήμερα', 'On duty later today'), groups.duty, 'from') + sec(L('Διευρυμένο ωράριο αργότερα σήμερα', 'Extended hours later today'), groups.ext, 'from');
+    // Καμία εφημερία εδώ σήμερα: η σελίδα έχει ήδη τα πιο κοντινά που εφημερεύουν, τα αφήνουμε
+    if (!todayHtml && box.dataset.near === today) return;
     const mapH = esc(document.querySelector('.cta')?.getAttribute('href') || '/xartis/');
     html += todayHtml || (EN ? `<p class="muted">We don't have today's rota for this area yet. Open the <a href="${mapH}">map</a> to see the nearest open pharmacies.</p>` : `<p class="muted">Δεν έχουμε ακόμα εφημερίες για σήμερα σε αυτή την περιοχή. Δες στον <a href="${mapH}">χάρτη</a> τα πιο κοντινά ανοιχτά φαρμακεία.</p>`);
     const tomHtml = sec(L('Εφημερεύουν', 'On duty'), groups.tduty, 'from') + sec(L('Διευρυμένο ωράριο', 'Extended hours'), groups.text, 'from');
     if (tomHtml) html += `<h2>${L('Αύριο', 'Tomorrow')}, ${dayName(tmrw)}</h2>` + tomHtml;
+    // Λίγο μετά τα μεσάνυχτα: φαίνονται μόνο όσα άνοιξαν χθες, το πρόγραμμα της νέας μέρας δεν έχει έρθει
+    if (!many.length && todayHtml && data.updated && data.updated.slice(0, 10) < today) html += `<p class="muted">${L('Το πρόγραμμα της νέας μέρας δεν έχει έρθει ακόμα. Ενημερώνεται μέσα στο πρωί.', "The new day's rota is not in yet. It is updated during the morning.")}</p>`;
     html += `<p class="muted small">${upd} ${L('Πάρε τηλέφωνο πριν πας: οι εφημερίες αλλάζουν καμιά φορά τελευταία στιγμή.', 'Call before you go: rotas sometimes change at the last minute.')}</p>`;
     const open = new Set([...box.querySelectorAll('.more[data-done]')].map((b) => b.previousElementSibling.previousElementSibling.textContent));
     box.innerHTML = html;
@@ -80,10 +84,24 @@
     });
   }
 
-  let last = null;
+  // Οι εφημερίες της περιοχής είναι ήδη γραμμένες μέσα στη σελίδα (<script id="rota">, από το scripts/seo.mjs):
+  // φαίνονται αμέσως, χωρίς να κατεβαίνει το data/greece.json (1 MB). Εκείνο μένει για τους μεγάλους νομούς και ως εφεδρεία.
+  const fromRota = (txt) => {
+    const d = JSON.parse(txt);
+    return { own: true, day: d.d, updated: d.u, pharmacies: d.p.map(([name, address, area, phone, lat, lng, town, sl]) => ({ name, address, area, phone, lat, lng, town, slots: sl.map(([from, to, k]) => ({ from, to, type: k ? 'duty' : 'extended' })) })) };
+  };
+  const today = () => nowStr().slice(0, 10);
+  const inPage = document.getElementById('rota');
+  let last = null, at = 0;
   async function load() {
+    at = Date.now();
     try {
-      const t = '?t=' + Math.floor(Date.now() / 60000);
+      if (inPage) { // ξαναδιαβάζουμε την ίδια τη σελίδα (λίγα KB)
+        const h = await fetch(location.pathname, { cache: 'no-store' }).then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); });
+        const m = h.match(/<script type="application\/json" id="rota">([\s\S]*?)<\/script>/), d = m && fromRota(m[1]);
+        if (d && d.day === today()) { last = d; render(last); return; }
+      }
+      const t = '?t=' + Math.floor(Date.now() / 600000);
       const want = [set.has('patra') && '/data/patra.json', [...set].some((x) => x !== 'patra') && '/data/greece.json'].filter(Boolean);
       const got = await Promise.all(want.map((u) => fetch(u + t, { cache: 'no-store' }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })));
       const ph = [], seen = new Set();
@@ -93,10 +111,15 @@
       last = { pharmacies: ph, updated: (many.length ? times.at(-1) : times[0]) || got.map((d) => d.updated).filter(Boolean).sort().at(-1) };
       render(last);
     } catch (e) {
-      if (!last) box.innerHTML = L('<p class="muted">Δεν φόρτωσαν οι εφημερίες. Έλεγξε τη σύνδεση ή άνοιξε τον <a href="/xartis/">χάρτη</a>.</p>', '<p class="muted">Could not load the rotas. Check your connection or open the <a href="/xartis/">map</a>.</p>');
+      // χωρίς δίκτυο μένει ό,τι γράφει ήδη η σελίδα· μήνυμα μόνο αν δεν έχει τίποτα
+      if (!last && !box.querySelector('.ph')) box.innerHTML = L('<p class="muted">Δεν φόρτωσαν οι εφημερίες. Έλεγξε τη σύνδεση ή άνοιξε τον <a href="/xartis/">χάρτη</a>.</p>', '<p class="muted">Could not load the rotas. Check your connection or open the <a href="/xartis/">map</a>.</p>');
     }
   }
-  load();
+  if (inPage) { try { last = fromRota(inPage.textContent); at = Date.now(); render(last); } catch (e) { last = null; } }
+  if (!last || last.day !== today()) load();
   setInterval(() => last && render(last), 60000); // «ανοιχτό τώρα» σωστό κάθε λεπτό
-  setInterval(load, 10 * 60000);
+  // ανανέωση μόνο όσο κάποιος κοιτάει τη σελίδα
+  const again = () => { if (!document.hidden && Date.now() - at > 10 * 60000) load(); };
+  setInterval(again, 60000);
+  document.addEventListener('visibilitychange', again);
 })();

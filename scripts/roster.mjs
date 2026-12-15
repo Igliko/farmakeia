@@ -16,7 +16,7 @@ export async function addToRoster(list, today) {
     const o = r[p.id] || {};
     const types = new Set([...(o.k || []), ...(p.slots || []).map((s) => (s.type === 'duty' ? 'd' : 'e'))]);
     // «last» ανανεώνεται μόνο κάθε 30 μέρες, για να μη ξαναγράφεται το αρχείο συνέχεια
-    r[p.id] = { n: p.name, a: p.address || '', ar: p.area || '', ph: p.phone || '', r: p.r, lat: p.lat ?? o.lat ?? null, lng: p.lng ?? o.lng ?? null, k: [...types].sort(), last: o.last && Date.parse(day) - Date.parse(o.last) < 30 * 864e5 ? o.last : day };
+    r[p.id] = { n: p.name, a: p.address || '', ar: p.area || '', ph: p.phone || '', r: p.r, ...(p.rs?.length || o.rs?.length ? { rs: [...new Set([...(o.rs || []), ...(p.rs || [])])].filter((x) => x !== p.r).sort() } : {}), lat: p.lat ?? o.lat ?? null, lng: p.lng ?? o.lng ?? null, k: [...types].sort(), last: o.last && Date.parse(day) - Date.parse(o.last) < 30 * 864e5 ? o.last : day };
   }
   const cut = new Date(Date.parse(day) - KEEP_DAYS * 864e5).toISOString().slice(0, 10);
   for (const [id, o] of Object.entries(r)) if (o.last < cut) delete r[id];

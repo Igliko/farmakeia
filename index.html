@@ -26,13 +26,14 @@
 <link rel="icon" href="/icons/favicon-96.png" type="image/png" sizes="96x96">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
+<link rel="alternate" type="application/atom+xml" title="Εφημερεύοντα φαρμακεία σήμερα" href="/feed.xml">
 <!-- Google Analytics (μετά τη συγκατάθεση) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-FSMVCGVBW1"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',wait_for_update:500});gtag('js',new Date());gtag('config','G-FSMVCGVBW1');</script>
 <!-- Google AdSense -->
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9034108335136717" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="/pages.css?v=6d86a31f">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Ανοιχτά Φαρμακεία","url":"https://anoixtafarmakeia.gr/","inLanguage":"el","description":"Εφημερεύοντα και ανοιχτά φαρμακεία σε όλη την Ελλάδα, σε χάρτη."}</script>
+<link rel="stylesheet" href="/pages.css?v=c1f32779">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Ανοιχτά Φαρμακεία","alternateName":["Εφημερεύοντα Φαρμακεία","anoixtafarmakeia.gr"],"url":"https://anoixtafarmakeia.gr/","inLanguage":"el","description":"Εφημερεύοντα και ανοιχτά φαρμακεία σε όλη την Ελλάδα, σε χάρτη."}</script>
 <style>
 /* ---- αρχική ---- */
 main.lp{max-width:none;padding:0}
@@ -198,7 +199,7 @@ footer.sf{display:block;max-width:none;margin:48px 0 0;padding:0;border-top:1px 
   </div>
   <div id="res" class="sheet" aria-live="polite"></div>
   <div class="h-meta">
-    <p class="stat" id="statS">Σήμερα, Τρίτη 15/12, εφημερεύουν <b>493</b> φαρμακεία σε όλη την Ελλάδα και άλλα <b>2.112</b> έχουν διευρυμένο ωράριο· εφημερεύουν και <b>94</b> νοσοκομεία.</p>
+    <p class="stat" id="statS">Σήμερα, Τρίτη 15/12, εφημερεύουν <b>493</b> φαρμακεία σε όλη την Ελλάδα και άλλα <b>2.034</b> έχουν διευρυμένο ωράριο· εφημερεύουν και <b>94</b> νοσοκομεία.</p>
     <p class="stat" id="statLive" hidden><span class="num" id="cOpen">–</span> φαρμακεία είναι ανοιχτά αυτή τη στιγμή σε όλη την Ελλάδα και <span class="num" id="cHosp">–</span> νοσοκομεία εφημερεύουν. <span id="stat"></span></p>
     <div class="acts">
       <button type="button" id="inst"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 7v7M9 11l3 3 3-3"/></svg>Βάλ' το στο κινητό</button>
@@ -247,18 +248,24 @@ footer.sf{display:block;max-width:none;margin:48px 0 0;padding:0;border-top:1px 
     <h2>Χρήσιμοι οδηγοί</h2>
     <ul class="guides">
       <li><a href="/odigoi/farmakeio-spitiou/"><b>Τι να έχεις στο φαρμακείο του σπιτιού</b><span>Τα βασικά για κάθε σπίτι, 3 λεπτά διάβασμα</span></a></li>
-      <li><a href="/odigoi/orario-farmakeion/"><b>Ωράρια φαρμακείων: πότε είναι ανοιχτά</b><span>Κανονικό, διευρυμένο, εφημερία και αργίες, 3 λεπτά</span></a></li>
+      <li><a href="/odigoi/orario-farmakeion/"><b>Ωράριο φαρμακείων: τι ώρα ανοίγουν και κλείνουν</b><span>Πρωί, απόγευμα, Σάββατο, Κυριακή και αργίες</span></a></li>
       <li><a href="/odigoi/farmakeio-stis-diakopes/"><b>Φαρμακείο σε διακοπές, νησί ή Κυριακή</b><span>Πώς βρίσκεις ανοιχτό όπου κι αν είσαι, 2 λεπτά</span></a></li>
       <li><a href="/efimeries/argies/"><b>Φαρμακεία στις γιορτές και τις αργίες</b><span>Χριστούγεννα, Πρωτοχρονιά, Πάσχα: τι ισχύει και ποια εφημερεύουν</span></a></li>
     </ul>
   </div>
 </div></section>
 
-<section class="sec"><div class="in">
+<section class="sec"><div class="in" id="cities">
   <h2>Εφημερεύοντα φαρμακεία ανά πόλη</h2>
-  <div class="cols" style="columns:4 150px">
-    <a href="/efimeries/athina/">Αθήνα</a><a href="/efimeries/thessaloniki/">Θεσσαλονίκη</a><a href="/efimeries/patra/">Πάτρα</a><a href="/efimeries/irakleio/">Ηράκλειο</a><a href="/efimeries/larisa/">Λάρισα</a><a href="/efimeries/bolos/">Βόλος</a><a href="/efimeries/ioannina/">Ιωάννινα</a><a href="/efimeries/trikala/">Τρίκαλα</a><a href="/efimeries/xania/">Χανιά</a><a href="/efimeries/lamia/">Λαμία</a><a href="/efimeries/kalamata/">Καλαμάτα</a><a href="/efimeries/serres/">Σέρρες</a><a href="/efimeries/peristeri/">Περιστέρι</a><a href="/efimeries/glyfada/">Γλυφάδα</a><a href="/efimeries/"><b>Όλες οι περιοχές</b></a>
-  </div>
+<h3>Πόλεις</h3>
+<div class="chips"><a href="/efimeries/agios-nikolaos-lasithioy/">Άγιος Νικόλαος Λασιθίου</a><a href="/efimeries/agrinio/">Αγρίνιο</a><a href="/efimeries/athina/">Αθήνα</a><a href="/efimeries/aigio/">Αίγιο</a><a href="/efimeries/aleksandroypoli/">Αλεξανδρούπολη</a><a href="/efimeries/amfissa/">Άμφισσα</a><a href="/efimeries/argos/">Άργος</a><a href="/efimeries/arta/">Άρτα</a><a href="/efimeries/beroia/">Βέροια</a><a href="/efimeries/bolos/">Βόλος</a><a href="/efimeries/giannitsa/">Γιαννιτσά</a><a href="/efimeries/grebena/">Γρεβενά</a><a href="/efimeries/didymoteixo/">Διδυμότειχο</a><a href="/efimeries/drama/">Δράμα</a><a href="/efimeries/edessa/">Έδεσσα</a><a href="/efimeries/igoymenitsa/">Ηγουμενίτσα</a><a href="/efimeries/irakleio/">Ηράκλειο</a><a href="/efimeries/thessaloniki/">Θεσσαλονίκη</a><a href="/efimeries/thiba/">Θήβα</a><a href="/efimeries/ierapetra/">Ιεράπετρα</a><a href="/efimeries/ioannina/">Ιωάννινα</a><a href="/efimeries/kabala/">Καβάλα</a><a href="/efimeries/kalamata/">Καλαμάτα</a><a href="/efimeries/karditsa/">Καρδίτσα</a><a href="/efimeries/kastoria/">Καστοριά</a><a href="/efimeries/katerini/">Κατερίνη</a><a href="/efimeries/kilkis/">Κιλκίς</a><a href="/efimeries/kozani/">Κοζάνη</a><a href="/efimeries/komotini/">Κομοτηνή</a><a href="/efimeries/korinthos/">Κόρινθος</a><a href="/efimeries/lamia/">Λαμία</a><a href="/efimeries/larisa/">Λάρισα</a><a href="/efimeries/libadeia/">Λιβαδειά</a><a href="/efimeries/loytraki/">Λουτράκι</a><a href="/efimeries/mesologgi/">Μεσολόγγι</a><a href="/efimeries/naoysa/">Νάουσα</a><a href="/efimeries/naypaktos/">Ναύπακτος</a><a href="/efimeries/nayplio/">Ναύπλιο</a><a href="/efimeries/ksanthi/">Ξάνθη</a><a href="/efimeries/orestiada/">Ορεστιάδα</a><a href="/efimeries/patra/">Πάτρα</a><a href="/efimeries/prebeza/">Πρέβεζα</a><a href="/efimeries/ptolemaida/">Πτολεμαίδα</a><a href="/efimeries/pyrgos-ileias/">Πύργος Ηλείας</a><a href="/efimeries/rethymno/">Ρέθυμνο</a><a href="/efimeries/serres/">Σέρρες</a><a href="/efimeries/siteia/">Σητεία</a><a href="/efimeries/sparti/">Σπάρτη</a><a href="/efimeries/trikala/">Τρίκαλα</a><a href="/efimeries/tripoli/">Τρίπολη</a><a href="/efimeries/tyrnabos/">Τύρναβος</a><a href="/efimeries/farsala/">Φάρσαλα</a><a href="/efimeries/florina/">Φλώρινα</a><a href="/efimeries/xalkida/">Χαλκίδα</a><a href="/efimeries/xania/">Χανιά</a></div>
+<h3>Αθήνα και Αττική</h3>
+<div class="chips"><a href="/efimeries/agia-paraskeyi/">Αγία Παρασκευή</a><a href="/efimeries/alimos/">Άλιμος</a><a href="/efimeries/ampelokipi-athina/">Αμπελόκηποι (Αθήνα)</a><a href="/efimeries/aspropyrgos/">Ασπρόπυργος</a><a href="/efimeries/axarnes/">Αχαρνές</a><a href="/efimeries/byronas/">Βύρωνας</a><a href="/efimeries/galatsi/">Γαλάτσι</a><a href="/efimeries/glyfada/">Γλυφάδα</a><a href="/efimeries/eleysina/">Ελευσίνα</a><a href="/efimeries/zografos/">Ζωγράφος</a><a href="/efimeries/ilioypoli/">Ηλιούπολη</a><a href="/efimeries/ilion/">Ίλιον</a><a href="/efimeries/kallithea/">Καλλιθέα</a><a href="/efimeries/kamatero/">Καματερό</a><a href="/efimeries/keratsini/">Κερατσίνι</a><a href="/efimeries/kifisia/">Κηφισιά</a><a href="/efimeries/korydallos/">Κορυδαλλός</a><a href="/efimeries/kypseli-athina/">Κυψέλη (Αθήνα)</a><a href="/efimeries/maroysi/">Μαρούσι</a><a href="/efimeries/megara/">Μέγαρα</a><a href="/efimeries/nea-ionia/">Νέα Ιωνία</a><a href="/efimeries/nea-smyrni/">Νέα Σμύρνη</a><a href="/efimeries/nikaia/">Νίκαια</a><a href="/efimeries/pagrati-athina/">Παγκράτι (Αθήνα)</a><a href="/efimeries/palaio-faliro/">Παλαιό Φάληρο</a><a href="/efimeries/peiraias/">Πειραιάς</a><a href="/efimeries/peristeri/">Περιστέρι</a><a href="/efimeries/salamina/">Σαλαμίνα</a><a href="/efimeries/xalandri/">Χαλάνδρι</a></div>
+<h3>Θεσσαλονίκη και γύρω</h3>
+<div class="chips"><a href="/efimeries/diabata/">Διαβατά</a><a href="/efimeries/eyosmos/">Εύοσμος</a><a href="/efimeries/thermi/">Θέρμη</a><a href="/efimeries/kalamaria/">Καλαμαριά</a><a href="/efimeries/neapoli-thessalonikis/">Νεάπολη Θεσσαλονίκης</a><a href="/efimeries/panorama/">Πανόραμα</a><a href="/efimeries/polixni/">Πολίχνη</a><a href="/efimeries/sindos/">Σίνδος</a><a href="/efimeries/stayroypoli/">Σταυρούπολη</a><a href="/efimeries/toumpa-thessaloniki/">Τούμπα (Θεσσαλονίκη)</a></div>
+<h3>Νησιά</h3>
+<div class="chips"><a href="/efimeries/argostoli/">Αργοστόλι</a><a href="/efimeries/bathy-samoy/">Βαθύ Σάμου</a><a href="/efimeries/ermoypoli/">Ερμούπολη</a><a href="/efimeries/zakynthos/">Ζάκυνθος</a><a href="/efimeries/thasos/">Θάσος</a><a href="/efimeries/thira/">Θήρα</a><a href="/efimeries/kalymnos/">Κάλυμνος</a><a href="/efimeries/karpathos/">Κάρπαθος</a><a href="/efimeries/kerkyra/">Κέρκυρα</a><a href="/efimeries/kos/">Κως</a><a href="/efimeries/leros/">Λέρος</a><a href="/efimeries/leykada/">Λευκάδα</a><a href="/efimeries/myrina/">Μύρινα</a><a href="/efimeries/mytilini/">Μυτιλήνη</a><a href="/efimeries/naksos/">Νάξος</a><a href="/efimeries/paros/">Πάρος</a><a href="/efimeries/rodos/">Ρόδος</a><a href="/efimeries/skiathos/">Σκιάθος</a><a href="/efimeries/skopelos/">Σκόπελος</a><a href="/efimeries/xios/">Χίος</a></div>
+<p><a href="/efimeries/"><b>Όλες οι περιοχές (503)</b></a></p>
 </div></section>
 
 <section class="sec"><div class="in">
@@ -271,7 +278,7 @@ footer.sf{display:block;max-width:none;margin:48px 0 0;padding:0;border-top:1px 
 <section class="sec faq-sec"><div class="in">
   <h2>Συχνές ερωτήσεις</h2>
   <div class="faq">
-<details><summary>Ποια φαρμακεία εφημερεύουν και διανυκτερεύουν απόψε;</summary><p>Πάτα «Βρες τα πιο κοντινά μου» πιο πάνω ή διάλεξε την <a href="/efimeries/">περιοχή σου</a>. Βλέπεις ποια εφημερεύουν σήμερα, ως τι ώρα, και ποια αύριο.</p></details>
+<details><summary>Ποια φαρμακεία εφημερεύουν και διανυκτερεύουν απόψε;</summary><p>Πάτα «Βρες τα πιο κοντινά μου» πιο πάνω ή διάλεξε την <a href="/efimeries/">περιοχή σου</a>. Βλέπεις ποια εφημερεύουν σήμερα και ως τι ώρα.</p></details>
 <details><summary>Ποιο νοσοκομείο εφημερεύει σήμερα;</summary><p>Σε όλη την Ελλάδα: δες τα <a href="/nosokomeia/">εφημερεύοντα νοσοκομεία</a> ή τον <a href="/nosokomeia/xartis/">χάρτη νοσοκομείων</a>. Για κάθε νοσοκομείο βλέπεις ποιες κλινικές εφημερεύουν και ως τι ώρα. Σε κάτι σοβαρό πάρε το 166.</p></details>
 <details><summary>Ποια φαρμακεία είναι ανοιχτά τα Χριστούγεννα και την Πρωτοχρονιά;</summary><p>Στις αργίες ανοιχτά μένουν μόνο όσα εφημερεύουν. Δες τα στη σελίδα <a href="/efimeries/argies/">εφημερίες στις γιορτές</a> ή πάτα «Βρες τα πιο κοντινά μου».</p></details>
 <details><summary>Τι είναι το διευρυμένο ωράριο;</summary><p>Φαρμακεία που μένουν ανοιχτά συνεχόμενα, συνήθως 08:00–21:00, χωρίς μεσημεριανό διάλειμμα. Δεν είναι εφημερία, αλλά σε βολεύουν όταν τα άλλα είναι κλειστά. Περισσότερα στον <a href="/odigos.html">οδηγό εφημεριών</a>.</p></details>
@@ -322,7 +329,7 @@ footer.sf{display:block;max-width:none;margin:48px 0 0;padding:0;border-top:1px 
 <script>
 (async () => {
   try {
-    const d = await (await fetch('/data/hospitals.json?t=' + Math.floor(Date.now() / 6e5))).json();
+    const d = await (await fetch('/data/hospitals.json?t=' + Math.floor(Date.now() / 36e5))).json();
     const o = {}; for (const x of new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Athens', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date())) o[x.type] = x.value;
     const now = `${o.year}-${o.month}-${o.day}T${o.hour}:${o.minute}`;
     const on = (d.hospitals || []).filter((h) => (h.slots || []).some((s) => s.from <= now && now < s.to));
@@ -355,15 +362,17 @@ footer.sf{display:block;max-width:none;margin:48px 0 0;padding:0;border-top:1px 
   const norm = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/ς/g, 'σ');
   const phoneFmt = (t) => { const d = (t || '').replace(/\D/g, ''); return d.length === 10 ? d.slice(0, 4) + ' ' + d.slice(4) : t || ''; };
 
-  // Κανονικό ωράριο (ίδιο με τον χάρτη): Δευ/Τετ 08:00–14:30, Τρι/Πεμ/Παρ 08:00–14:00 & 17:30–21:00, Σαβ/Κυρ/αργίες κλειστά
-  const REG = { 1: [[480, 870]], 2: [[480, 840], [1050, 1260]], 3: [[480, 870]], 4: [[480, 840], [1050, 1260]], 5: [[480, 840], [1050, 1260]], 6: [], 0: [] };
+  // Κανονικό ωράριο (ίδιο με τον χάρτη): Δευ/Τετ 08:00–14:30, Τρι/Πεμ/Παρ 08:00–14:00 και απόγευμα, Σαβ/Κυρ/αργίες κλειστά.
+  // Απόγευμα: καλοκαίρι 17:30–21:00, χειμώνα (όσο ισχύει η χειμερινή ώρα) 17:00–20:00, όπως στην Αττική· αλλού κλείνουν 20:30 ή 21:00, κρατάμε το πιο σίγουρο
+  const winter = () => Math.round((Date.parse(nowStr() + ':00Z') - Date.now()) / 36e5) === 2;
+  const REG = (wd) => { const pm = winter() ? [1020, 1200] : [1050, 1260]; return { 1: [[480, 870]], 2: [[480, 840], pm], 3: [[480, 870]], 4: [[480, 840], pm], 5: [[480, 840], pm] }[wd] || []; };
   function easter(y) { const a = y % 4, b = y % 7, c = y % 19, d = (19 * c + 15) % 30, e = (2 * a + 4 * b - d + 34) % 7; return new Date(Date.UTC(y, Math.floor((d + e + 114) / 31) - 1, ((d + e + 114) % 31) + 1 + 13)); }
   function isHoliday(ymd) { const y = +ymd.slice(0, 4), E = easter(y).getTime(), day = (k) => new Date(E + k * 864e5).toISOString().slice(0, 10);
     return new Set(['01-01', '01-06', '03-25', '05-01', '08-15', '10-28', '12-25', '12-26'].map((x) => y + '-' + x).concat([day(-48), day(1), day(50)])).has(ymd); }
   function regOpen() {
     const n = nowStr(); if (isHoliday(n.slice(0, 10))) return null;
     const [y, mo, d] = n.slice(0, 10).split('-').map(Number), wd = new Date(Date.UTC(y, mo - 1, d)).getUTCDay(), nm = +n.slice(11, 13) * 60 + +n.slice(14, 16);
-    const cur = REG[wd].find(([a, b]) => nm >= a && nm < b);
+    const cur = REG(wd).find(([a, b]) => nm >= a && nm < b);
     return cur ? { to: cur[1], left: cur[1] - nm } : null;
   }
   function status(p) {
@@ -377,7 +386,7 @@ footer.sf{display:block;max-width:none;margin:48px 0 0;padding:0;border-top:1px 
   }
 
   // ---- δεδομένα (φορτώνουν μόνο όταν χρειαστούν) ----
-  const get = (u, fresh) => fetch(fresh ? u + '?t=' + Math.floor(Date.now() / 60000) : u, fresh ? { cache: 'no-store' } : {}).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
+  const get = (u, fresh) => fetch(fresh ? u + '?t=' + Math.floor(Date.now() / 6e5) : u, fresh ? { cache: 'no-store' } : {}).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
   let dataP = null, regP = null, townsP = null;
   // Ελαφρύ αρχείο (lite.json, ~110 KB): μόνο όνομα, διεύθυνση, τηλέφωνο, θέση και ώρες. Αν δεν υπάρχει, τα μεγάλα αρχεία.
   const fromLite = (d) => {

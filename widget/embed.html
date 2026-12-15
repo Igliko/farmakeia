@@ -52,7 +52,7 @@ a{color:var(--gr)}
   let name = '';
   function render(data) {
     const now = nowStr(), today = now.slice(0, 10);
-    const rows = (data.pharmacies || []).filter((p) => (p.r || 'patra') === slug)
+    const rows = (data.pharmacies || []).filter((p) => (p.r || 'patra') === slug || (p.rs || []).includes(slug))
       .map((p) => [p, (p.slots || []).filter((s) => s.to > now && s.from.slice(0, 10) <= today)]).filter((x) => x[1].length)
       .map(([p, sl]) => [p, sl, sl.some((s) => s.from <= now)])
       .sort((a, b) => (b[2] - a[2]) || (b[1].some((s) => s.type === 'duty') - a[1].some((s) => s.type === 'duty')) || a[1][0].from.localeCompare(b[1][0].from) || a[0].name.localeCompare(b[0].name, 'el'));

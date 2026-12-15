@@ -1,5 +1,5 @@
 // IndexNow: λέει στη Bing (και Yandex, Seznam, Naver κ.ά.) ότι άλλαξαν οι σελίδες, για να τις ξαναδιαβάσουν γρήγορα.
-// Τρέχει μία φορά τη μέρα από το seo.yml, μετά το seo.mjs. Το κλειδί είναι δημόσιο: το αρχείο 28f599be4c0119fb2f057f41e605e772.txt στη ρίζα του site.
+// Τρέχει δύο φορές τη μέρα από το loop.yml και όταν αλλάζει ο κώδικας των σελίδων από το seo.yml. Το κλειδί είναι δημόσιο: το αρχείο 28f599be4c0119fb2f057f41e605e772.txt στη ρίζα του site.
 import { readFile } from 'node:fs/promises';
 const KEY = '28f599be4c0119fb2f057f41e605e772', HOST = 'anoixtafarmakeia.gr';
 const xml = await readFile(new URL('../sitemap.xml', import.meta.url), 'utf8');

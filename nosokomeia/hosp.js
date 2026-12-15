@@ -3,7 +3,7 @@
 (() => {
   const box = document.getElementById('live');
   if (!box) return;
-  // Αγγλική σελίδα (/en/hospitals/): αγγλικό κείμενο, λίστα πόλεων (#hcity) και ?city=<κωδικός>
+  // Αγγλική σελίδα (/en/hospitals/): αγγλικό κείμενο, λίστα πόλεων (#hcity) και #<κωδικός πόλης> στη διεύθυνση
   const EN = document.documentElement.lang === 'en', L = (el, en) => (EN ? en : el);
   const sel = document.getElementById('hcity');
   let city = document.body.dataset.city || '';
@@ -26,10 +26,10 @@
   const fixed = document.body.dataset.clinic || '';
   let data = null, pick = fixed;
   if (sel) {
-    const q = new URLSearchParams(location.search).get('city');
+    const q = location.hash.slice(1) || new URLSearchParams(location.search).get('city');
     if (q && [...sel.options].some((o) => o.value === q)) sel.value = q;
     city = sel.value;
-    sel.onchange = () => { city = sel.value; pick = ''; render(); try { history.replaceState(null, '', city ? '?city=' + city : location.pathname); } catch (e) {} };
+    sel.onchange = () => { city = sel.value; pick = ''; render(); try { history.replaceState(null, '', city ? '#' + city : location.pathname); } catch (e) {} };
   }
   const CL_EN = { 'Παιδιατρική': 'Paediatrics', 'Ορθοπαιδική': 'Orthopaedics', 'Χειρουργική': 'Surgery', 'Παθολογική': 'Internal medicine', 'Καρδιολογική': 'Cardiology', 'ΩΡΛ': 'ENT (ear, nose, throat)', 'Οφθαλμολογική': 'Ophthalmology (eyes)', 'Γυναικολογική': 'Gynaecology', 'Μαιευτική': 'Obstetrics', 'Νευρολογική': 'Neurology', 'Νευροχειρουργική': 'Neurosurgery', 'Ουρολογική': 'Urology', 'Ψυχιατρική': 'Psychiatry', 'Οδοντιατρική': 'Dental', 'Δερματολογική': 'Dermatology', 'Πλαστική Χειρουργική': 'Plastic surgery', 'Αγγειοχειρουργική': 'Vascular surgery', 'Θωρακοχειρουργική': 'Thoracic surgery', 'Καρδιοχειρουργική': 'Cardiac surgery', 'Γναθοχειρουργική': 'Oral and maxillofacial surgery', 'Αιματολογική': 'Haematology', 'Γαστρεντερολογική': 'Gastroenterology', 'Ενδοκρινολογική': 'Endocrinology', 'Νεφρολογική': 'Nephrology', 'Ρευματολογική': 'Rheumatology', 'Παιδοψυχιατρική': 'Child psychiatry', 'Παιδοοδοντιατρική': 'Paediatric dentistry', 'Παιδοορθοπαιδική': 'Paediatric orthopaedics', 'Παιδοχειρουργική': 'Paediatric surgery', 'Άκρα Χείρα Μικροχειρουργική': 'Hand surgery', 'Ογκολογική': 'Oncology', 'Πνευμονολογική': 'Pulmonology', 'Διαβητολογική': 'Diabetes', 'Αιμοδυναμική': 'Cardiac catheterisation', 'Νεογνολογική': 'Neonatology', 'Γενική εφημερία': 'General emergency', 'Επείγοντα (24ωρο)': 'Emergency (24h)' };
   const cl = (c) => (EN ? CL_EN[cn(c)] || cn(c) : c);
@@ -74,10 +74,10 @@ ${h.daily ? `<div class="m">${esc(EN ? "Takes emergencies every day (the area's 
   }
   async function load() {
     try {
-      const r = await fetch('/data/hospitals.json?t=' + Math.floor(Date.now() / 60000), { cache: 'no-store' });
+      const r = await fetch('/data/hospitals.json?t=' + Math.floor(Date.now() / 36e5), { cache: 'no-store' });
       if (!r.ok) throw new Error(r.status);
       data = await r.json(); render();
-    } catch (e) { if (!data) box.innerHTML = L('<p class="muted">Δεν φόρτωσαν οι εφημερίες. Σε επείγον πάρε <b>166</b>.</p>', '<p class="muted">Could not load the hospitals. In an emergency call <b>112</b>.</p>'); }
+    } catch (e) { if (!data && !box.querySelector('.ph')) box.innerHTML = L('<p class="muted">Δεν φόρτωσαν οι εφημερίες. Σε επείγον πάρε <b>166</b>.</p>', '<p class="muted">Could not load the hospitals. In an emergency call <b>112</b>.</p>'); }
   }
   load();
   setInterval(render, 60000);

@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://anoixtafarmakeia.gr/sitemap.xml
+Sitemap: https://anoixtafarmakeia.gr/feed.xml

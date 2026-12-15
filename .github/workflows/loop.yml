@@ -5,6 +5,7 @@ name: Αυτόματη ενημέρωση (συνεχής)
 #   - Πάτρα: κάθε 15 λεπτά
 #   - Υπόλοιπη Ελλάδα: κάθε 2 ώρες ένα κομμάτι των περιοχών
 #   - Εφημερεύοντα νοσοκομεία: κάθε ~3 ώρες
+#   - Σελίδες (/efimeries/ κ.ά.): μαζί με κάθε αλλαγή στα δεδομένα
 on:
   workflow_dispatch:
   push:
@@ -32,15 +33,24 @@ jobs:
       - name: Ενημέρωση σε επανάληψη
         env:
           TIME_BUDGET_MIN: "40"
-          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "Igliko"
           git config user.email "79414322+Igliko@users.noreply.github.com"
+          # Μαζί με τα δεδομένα ξαναφτιάχνονται και οι σελίδες: οι εφημερίες κάθε περιοχής είναι γραμμένες μέσα στη σελίδα της.
+          # Αν δεν άλλαξε τίποτα, το seo.mjs βγάζει ακριβώς τα ίδια αρχεία και δεν γίνεται commit.
           save() {
-            git add data/
+            node scripts/seo.mjs || echo "Οι σελίδες απέτυχαν αυτή τη φορά"
+            git add -A data efimeries odigoi nosokomeia en widget sitemap.xml feed.xml index.html about.html privacy.html odigos.html 404.html
             if git diff --cached --quiet; then return 0; fi
             git commit -q -m "$1 $(TZ=Europe/Athens date '+%d/%m %H:%M')"
             for i in 1 2 3 4 5; do git pull -q --rebase -X theirs origin main && git push -q && return 0; sleep 7; done
+          }
+          # Ειδοποίηση στις μηχανές αναζήτησης, αφού προλάβει να ανέβει η νέα έκδοση στο GitHub Pages:
+          # WebSub για το feed.xml (Google) και, δύο φορές τη μέρα, IndexNow για όλες τις σελίδες (Bing κ.ά.)
+          tell() {
+            sleep 150
+            curl -fsS -o /dev/null -d hub.mode=publish --data-urlencode "hub.url=https://anoixtafarmakeia.gr/feed.xml" https://pubsubhubbub.appspot.com/ && echo "WebSub: εντάξει" || echo "WebSub: απέτυχε αυτή τη φορά"
+            if [ "${1:-}" = all ]; then node scripts/indexnow.mjs || echo "Το IndexNow απέτυχε αυτή τη φορά"; fi
           }
           end=$(( $(date +%s) + 300*60 ))
           # Η Ελλάδα κάθε 2 ώρες, μετρώντας από την τελευταία φορά που έτρεξε (γράφεται στο data/cursor.json),
@@ -59,17 +69,16 @@ jobs:
               node scripts/greece.mjs || echo "Η Ελλάδα απέτυχε αυτή τη φορά"
               node scripts/positions.mjs || echo "Οι θέσεις απέτυχαν αυτή τη φορά"
               save "Ελλάδα: ενημέρωση"
+              tell
               last_gr=$now
             fi
-            # Σελίδες περιοχών («Σήμερα, …»): το schedule του seo.yml αργεί ή χάνεται, γι' αυτό τις ξεκινάμε από εδώ,
-            # μία φορά μόλις αλλάξει η μέρα και μία μετά τις 9 το πρωί, που έχουν έρθει όλες οι εφημερίες της ημέρας.
+            # Μία φορά μόλις αλλάξει η μέρα και μία μετά τις 9 το πρωί, που έχουν έρθει οι περισσότερες εφημερίες της ημέρας
             h=$(TZ=Europe/Athens date +%H); part=a; [ "$h" -ge 9 ] && part=b
             want="$(TZ=Europe/Athens date +%F) $part"
             if [ "$(cat data/seo-last.txt 2>/dev/null)" != "$want" ]; then
-              if gh workflow run seo.yml --repo "$GITHUB_REPOSITORY" --ref main; then
-                echo "$want" > data/seo-last.txt
-                save "Σελίδες: νέα μέρα"
-              fi
+              echo "$want" > data/seo-last.txt
+              save "Σελίδες: ενημέρωση"
+              tell all
             fi
             sleep 900
           done
