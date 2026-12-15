@@ -42,6 +42,13 @@ export function judge(list, items, pref = {}) {
   const J = { C, byPhone, area: (r) => (C[r]?.n >= 3 ? C[r] : PM[pref[r]] || C[r]) }; // με 1-2 φαρμακεία κρίνουμε από όλο τον νομό
   // Μέσα στην περιοχή; Χωρίς αριθμό στη διεύθυνση είναι συχνά χωριό («Νέο Σούλι, Σέρρες»), άρα και πιο μακριά
   J.inside = (p, c) => { const a = J.area(p.r); return !a || km(a.c, c) <= (hasNumber(p.a) ? a.max : Math.max(a.max, FAR)); };
+  // Μακριά από τα άλλα φαρμακεία με τον ίδιο ταχ. κώδικα ή την ίδια γειτονιά («…, Αθήνα - Κυψέλη»); Στην Αττική ο ίδιος δρόμος υπάρχει σε πολλούς δήμους:
+  // «Βενιζέλου 42, Περιστέρι» και «Βενιζέλου 42, Αιγάλεω» απέχουν 3 χλμ.
+  const G = new Map(), tail = (p) => plain((p.a || '').split(',').at(-1));
+  for (const p of list) if (p.lat != null && !p.weak) for (const k of [p.z && 'z' + p.z, tail(p).includes(' - ') && p.r + tail(p)]) if (k) (G.get(k) || G.set(k, []).get(k)).push([p.lat, p.lng]);
+  for (const [k, v] of G) { const c = median(v), d = v.map((x) => km(c, x)).sort((a, b) => a - b); G.set(k, { c, n: v.length, max: Math.max(2, 4 * d[d.length >> 1]) }); }
+  J.group = (p) => [G.get('z' + p.z), G.get(p.r + tail(p))].find((g) => g?.n >= 4);
+  J.away = (p, c) => { const g = J.group(p); return !!g && km(g.c, c) > g.max; };
   // Η θέση είναι ακριβώς το σημείο ενός άλλου φαρμακείου; 'road' = άλλου, αλλά στην ίδια οδό
   J.borrowed = (p, c) => {
     const x = Math.round(c[0] / CELL), y = Math.round(c[1] / CELL), its = [];
@@ -55,12 +62,10 @@ export function judge(list, items, pref = {}) {
   // Η διεύθυνση λέει οδό και αριθμό μέσα στην πόλη, αλλά το σημείο είναι αρκετά έξω από αυτήν
   J.out = (p, c) => C[p.r]?.n >= 3 && km(C[p.r].c, c) > C[p.r].max && hasNumber(p.a) && !/χλμ|Εθνική|Επαρχιακή/.test(p.a || '');
   J.tel = (p, c, r) => (byPhone.get(digits(p.ph)) || []).some((x) => km(x, c) < r);
-  // Κέντρο της γειτονιάς («…, Αθήνα - Κυψέλη») ή της περιοχής, ή το πιο κοντινό νούμερο στην ίδια οδό
-  const hood = {}; const tail = (p) => p.r + '|' + plain((p.a || '').split(',').at(-1));
-  for (const p of list) if (p.lat != null && !p.weak) (hood[tail(p)] ||= []).push([p.lat, p.lng]);
+  // Κέντρο του ταχ. κώδικα, της γειτονιάς ή της περιοχής, ή το πιο κοντινό νούμερο στην ίδια οδό
   J.guess = (p) => {
-    const h = hood[tail(p)], c = h?.length >= 3 ? median(h) : J.area(p.r)?.c; if (!c) return null;
-    const R = h?.length >= 3 && / - /.test((p.a || '').split(',').at(-1)) ? 1.5 : Math.min(C[p.r]?.n >= 3 ? C[p.r].max : 4, 4);
+    const g = J.group(p), c = g?.c || J.area(p.r)?.c; if (!c) return null;
+    const R = g ? Math.min(g.max, 2) : Math.min(C[p.r]?.n >= 3 ? C[p.r].max : 4, 4);
     const best = items.filter((it) => Math.abs(it[0] - c[0]) < 0.05 && km(it, c) < R).map((it) => [roadGap(p.a, it[3]), it]).filter((x) => x[0] !== null && x[0] < 60).sort((x, y) => x[0] - y[0])[0];
     return best ? [best[1][0], best[1][1]] : c;
   };
@@ -70,7 +75,10 @@ export function judge(list, items, pref = {}) {
 export async function fixFar() {
   const roster = await rj('roster.json', {}), geo = await rj('geo-gr.json', {}), g = await rj('greece.json', { pharmacies: [] }), items = await loadAll();
   const pref = Object.fromEntries((await rj('areas.json', { items: [] })).items.map((a) => [a.slug, a.pref]));
-  const ps = Object.entries(roster).map(([id, o]) => ({ id, ...o })).filter((p) => p.lat != null);
+  const zip = Object.fromEntries(g.pharmacies.map((p) => [p.id, p.zip]));
+  const ps = Object.entries(roster).map(([id, o]) => ({ id, ...o, z: o.z || zip[id] })).filter((p) => p.lat != null);
+  // Το geo-gr.json είναι η πηγή για τις θέσεις (το γράφει και το positions.mjs)
+  let synced = 0; for (const p of ps) { const c = geo[p.id]; if (c && p.r !== 'patra' && (c[0] !== p.lat || c[1] !== p.lng)) { [p.lat, p.lng] = c; roster[p.id].lat = c[0]; roster[p.id].lng = c[1]; synced++; } }
   const moved = new Map(), why = {}, r6 = (c) => [+c[0].toFixed(6), +c[1].toFixed(6)];
   const set = (p, c, ap, w) => { if (km(c, [p.lat, p.lng]) < 0.005 && !!ap === !!geo[p.id]?.[2]) return; geo[p.id] = ap ? [...r6(c), ap] : r6(c); moved.set(p.id, geo[p.id]); [p.lat, p.lng] = r6(c); why[p.id] = w; };
   const mine = ps.filter((p) => p.r !== 'patra'); // η Πάτρα έχει ακριβείς θέσεις (update.mjs)
@@ -80,7 +88,7 @@ export async function fixFar() {
   for (const p of mine) {
     const here = [p.lat, p.lng], o = osm.get(digits(p.ph)), a = J.area(p.r), small = !(J.C[p.r]?.n >= 3);
     if (o && J.inside(p, o) && (!small || km(a.c, o) <= km(a.c, here) || km(o, here) < FAR)) { p.ok = 1; if (km(o, here) > 0.12 || geo[p.id]?.[2]) set(p, o, 0, 'τηλέφωνο OpenStreetMap'); continue; }
-    const ap = geo[p.id]?.[2]; if (ap === 0) { p.ok = 1; continue; }
+    const ap = geo[p.id]?.[2]; if (ap === 0 && !J.away(p, here)) { p.ok = 1; continue; }
     const x = (J.byPhone.get(digits(p.ph)) || []).filter((x) => J.inside(p, x)).sort((x, y) => km(x, here) - km(y, here))[0]; if (!x) continue;
     const d = km(x, here), bad = J.shared(p, here) || J.borrowed(p, here) || J.out(p, here); p.ok = 1;
     if (!bad && !ap && d <= 0.5) continue;
@@ -92,13 +100,13 @@ export async function fixFar() {
   const tried = await rj('geo-tried.json', {}), seen = (id) => tried['v' + id] && !tried['o' + id]; // ακριβής θέση από τη σελίδα του vrisko
   for (const p of mine) if (!p.ok) {
     const c = [p.lat, p.lng], b = J.borrowed(p, c);
-    p.weak = geo[p.id]?.[2] ? 'ap' : J.out(p, c) ? 'έξω από την πόλη' : b === true ? 'δανεική' : b || J.shared(p, c) ? 'μόνο η οδός' : !hasNumber(p.a) && !seen(p.id) ? 'χωρίς αριθμό' : '';
+    p.weak = geo[p.id]?.[2] ? 'ap' : J.out(p, c) ? 'έξω από την πόλη' : b === true ? 'δανεική' : geo[p.id]?.[2] === 0 && J.away(p, c) ? 'άλλος δήμος' : b || J.shared(p, c) ? 'μόνο η οδός' : !hasNumber(p.a) && !seen(p.id) ? 'χωρίς αριθμό' : hasNumber(p.a) && J.away(p, c) ? 'μακριά από τον ταχ. κώδικα' : '';
   }
   J = judge(ps, items, pref);
   for (const p of mine) if (p.weak) {
-    const here = [p.lat, p.lng], road = /^(μόνο|χωρίς)/.test(p.weak) || (p.weak === 'ap' && J.inside(p, here) && !J.out(p, here)), from = road ? here : J.guess(p) || here;
-    const e = exactPos({ name: p.n, address: p.a, phone: p.ph, lat: from[0], lng: from[1] }, items, J.byPhone, hasNumber(p.a) ? (road ? 2 : 4) : 7);
-    if (e && J.inside(p, e)) set(p, e, 0, 'διεύθυνση ή επώνυμο');
+    const here = [p.lat, p.lng], road = /^(μόνο|χωρίς)/.test(p.weak) || (/^μακριά/.test(p.weak) && km(J.group(p)?.c || here, here) < 8) || (p.weak === 'ap' && J.inside(p, here) && !J.out(p, here) && !(J.away(p, here) && km(J.group(p).c, here) > 8)), from = road ? here : J.guess(p) || here;
+    const e = exactPos({ name: p.n, address: p.a, phone: p.ph, lat: from[0], lng: from[1] }, items, J.byPhone, hasNumber(p.a) ? (road ? 2 : 4) : 7, (c) => J.inside(p, c) && !J.away(p, c));
+    if (e) set(p, e, 0, 'διεύθυνση ή επώνυμο');
     else set(p, from, 1, 'κατά προσέγγιση: ' + p.weak);
   }
   // Χωρίς αριθμό στη διεύθυνση (χωριά) και πολύ μακριά
@@ -113,8 +121,9 @@ export async function fixFar() {
     const towns = await rj('towns.json', []), C2 = areaCenters(Object.values(roster)); let t2 = 0;
     for (const a of (await rj('areas.json', { items: [] })).items) { const t = C2[a.slug] && towns.find((x) => x.n === a.name && x.p === a.pref); if (t && km(t.c, C2[a.slug].c) > 15) { t.c = C2[a.slug].c.map((x) => +x.toFixed(4)); t2++; } }
     if (t2) await writeFile(f('towns.json'), JSON.stringify(towns) + '\n');
-    await writeFile(f('roster.json'), JSON.stringify(roster) + '\n'); await writeFile(f('geo-gr.json'), JSON.stringify(geo) + '\n'); await writeFile(f('greece.json'), JSON.stringify(g) + '\n');
+    await writeFile(f('geo-gr.json'), JSON.stringify(geo) + '\n'); await writeFile(f('greece.json'), JSON.stringify(g) + '\n');
   }
+  if (moved.size || synced) await writeFile(f('roster.json'), JSON.stringify(roster) + '\n');
   const res = [...moved].map(([id, c]) => ({ id, n: roster[id].n, a: roster[id].a, r: roster[id].r, c, why: why[id] })); return res;
 }
 

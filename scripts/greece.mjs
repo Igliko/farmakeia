@@ -142,14 +142,14 @@ for (const p of all.values()) {
 await save('geo-gr.json', geo);
 console.log(`Θέσεις από OpenStreetMap: ${osm} από ${osmTried}`);
 
-// 3γ) Θέσεις «κατά προσέγγιση» ή καθόλου: ακριβής θέση από OpenStreetMap/Overture, με τηλέφωνο, διεύθυνση ή επώνυμο
+// 3γ) Χωρίς καθόλου θέση: από το OpenStreetMap/Overture, με το τηλέφωνο
 {
   const items = await loadAll(), byPhone = phoneIndex(items);
   let fixed = 0;
   for (const p of all.values()) {
     const c = geo[p.id] || patraGeo[p.id];
-    if (c && c[2] !== 1) continue; // ήδη ακριβής (τα υπόλοιπα τα κρίνει το sanity.mjs)
-    const e = exactPos({ name: p.name, address: p.address, phone: p.phone, lat: c ? c[0] : null, lng: c ? c[1] : null }, items, byPhone, 2);
+    if (c) continue; // τις υπόλοιπες τις κρίνει πιο κάτω το sanity.mjs
+    const e = exactPos({ phone: p.phone, lat: null, lng: null }, items, byPhone);
     if (e) { geo[p.id] = e; fixed++; }
   }
   if (fixed) await save('geo-gr.json', geo);

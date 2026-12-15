@@ -1,11 +1,9 @@
 name: Ακριβείς θέσεις φαρμακείων (χειροκίνητα)
 
-# Κανονικά τρέχει μέσα από το loop.yml μετά από κάθε ενημέρωση της Ελλάδας. Αυτό εδώ για να γίνει αμέσως.
+# Κανονικά τρέχει μέσα από το loop.yml μετά από κάθε ενημέρωση της Ελλάδας. Αυτό εδώ μόνο με το χέρι, για να γίνει αμέσως
+# (όχι την ώρα που τρέχει η Ελλάδα: όποιο γράψει τελευταίο κρατάει τις δικές του θέσεις).
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ["scripts/positions.mjs", "scripts/fixpos.mjs", ".github/workflows/positions.yml"]
 
 permissions:
   contents: write

@@ -20,13 +20,13 @@ export function phoneIndex(items) {
   return m;
 }
 
-// p: { name, address, phone, lat, lng } (lat/lng = η προσεγγιστική θέση ή null) -> [lat, lng] ή null
-export function exactPos(p, items, byPhone, R = 4) {
+// p: { name, address, phone, lat, lng } (lat/lng = η προσεγγιστική θέση ή null), ok(θέση) = είναι μέσα στην πόλη και στη γειτονιά του; -> [lat, lng] ή null
+export function exactPos(p, items, byPhone, R = 4, ok = () => true) {
   const at = p.lat == null ? null : [p.lat, p.lng], dist = (it) => (at ? km(at, it) : 0), near = (a, b) => dist(a) - dist(b);
   const d = digits(p.phone), tel = d && (byPhone.get(d) || []).filter((it) => dist(it) < 25).sort(near)[0];
   if (tel) return [tel[0], tel[1]];
   if (!at) return null;
-  const c = items.filter((it) => Math.abs(it[0] - at[0]) < 0.05 && dist(it) < R);
+  const c = items.filter((it) => Math.abs(it[0] - at[0]) < 0.07 && dist(it) < R && ok(it));
   // 1) ίδια οδός και αριθμός  2) ίδιο σπάνιο επώνυμο, αν υπάρχει σε ένα μόνο σημείο και δεν έχει άλλο τηλέφωνο ή άλλη οδό
   const a = c.filter((it) => sameAddr(p.address, it[3])).sort(near)[0];
   if (a) return [a[0], a[1]];

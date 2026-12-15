@@ -23,9 +23,11 @@ console.log('Χωρίς ακριβή θέση:', todo.length);
 
 const items = await loadAll(), byPhone = phoneIndex(items);
 const pref = Object.fromEntries((await readJson('areas.json', { items: [] })).items.map((a) => [a.slug, a.pref]));
-const J = judge(Object.entries(await readJson('roster.json', {})).map(([id, o]) => ({ id, ...o })), items, pref);
+const zip = Object.fromEntries(g.pharmacies.map((p) => [p.id, p.zip]));
+const roster = await readJson('roster.json', {});
+const J = judge(Object.entries(roster).map(([id, o]) => ({ id, ...o, z: o.z || zip[id], weak: geo[id]?.[2] })), items, pref);
 // Τι αξίζει μια θέση που βρήκαμε: 0 = ακριβής (δεν την ξανακρίνουμε), 1 = πάλι «κατά προσέγγιση» (π.χ. μόνο ο δρόμος), null = άλλη πόλη
-const value = (p, c) => { const q = { id: p.id, n: p.name, a: p.address, ph: p.phone, r: p.r }; return !J.inside(q, c) || J.out(q, c) ? null : J.borrowed(q, c) || J.shared(q, c) ? 1 : 0; };
+const value = (p, c) => { const q = { id: p.id, n: p.name, a: p.address, ph: p.phone, z: p.zip, r: p.r }; return !J.inside(q, c) || J.out(q, c) || J.away(q, c) ? null : J.borrowed(q, c) || J.shared(q, c) ? 1 : 0; };
 let vr = 0, vrOk = 0, misses = 0, os = 0, osOk = 0, osNear = 0, mt = 0;
 const UA = 'farmakeia/1.0 (https://github.com/Igliko/farmakeia)';
 async function nominatim(q) {
@@ -35,8 +37,7 @@ async function nominatim(q) {
   return r.ok ? r.json() : [];
 }
 for (const p of todo) {
-  let c = p.lat == null || geo[p.id]?.[2] === 1 ? exactPos(p, items, byPhone, 3) : null;
-  if (c && value(p, c) !== 0) c = null;
+  let c = p.lat == null || geo[p.id]?.[2] === 1 ? exactPos(p, items, byPhone, 3, (x) => value(p, x) !== null) : null;
   if (c) mt++;
   // η σελίδα χάρτη του φαρμακείου στο vrisko
   if (!c && !recent('v' + p.id) && vr < MAX_VRISKO && misses < 8 && Date.now() < STOP) {
@@ -62,10 +63,11 @@ for (const p of todo) {
       }
     } catch (e) { console.warn(e.message); if (/429|403/.test(e.message)) os = MAX_OSM; }
   }
-  if (c && !(c[2] && p.ap && p.lat != null && km(c, [p.lat, p.lng]) < 0.02)) { geo[p.id] = c; p.lat = c[0]; p.lng = c[1]; if (c[2]) p.ap = 1; else delete p.ap; delete p.mapUrl; }
+  if (c && !(c[2] && p.ap && p.lat != null && km(c, [p.lat, p.lng]) < 0.02)) { geo[p.id] = c; p.lat = c[0]; p.lng = c[1]; if (c[2]) p.ap = 1; else delete p.ap; delete p.mapUrl; if (roster[p.id]) { roster[p.id].lat = c[0]; roster[p.id].lng = c[1]; } }
 }
 await writeFile(f('geo-gr.json'), JSON.stringify(geo) + '\n');
 await writeFile(f('geo-tried.json'), JSON.stringify(tried) + '\n');
+await writeFile(f('roster.json'), JSON.stringify(roster) + '\n');
 await writeFile(f('greece.json'), JSON.stringify(g) + '\n');
 console.log(`Θέσεις: λίστα ${mt}, vrisko ${vrOk}/${vr}, OpenStreetMap ${osOk}/${os} (και ${osNear} στο σωστό χωριό). Μένουν: ${g.pharmacies.filter((p) => p.lat == null || p.ap).length}`);
 
