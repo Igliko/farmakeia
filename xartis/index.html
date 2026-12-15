@@ -711,14 +711,17 @@ function listOnlyMap(st) {
     jumpTo: go, easeTo: go, flyTo: go, cameraForBounds: () => null, getSource: () => null, getLayer: () => null, getCanvas: () => ({ style: {} }), getStyle: () => ({ layers: [] }),
     setStyle: noop, hasImage: () => true, addImage: noop, setLayoutProperty: noop, project: () => ({ x: 0, y: 0 }), resize: noop };
 }
-const hasMap = !!window.maplibregl;
-const map = hasMap ? new maplibregl.Map({
+// Χωρίς WebGL (παλιές συσκευές, κλειστή κάρτα γραφικών) ο χάρτης πετάει σφάλμα: τότε μένει μόνο η λίστα
+let glMap = null;
+try { if (window.maplibregl) glMap = new maplibregl.Map({
   container: 'map', style: STYLES[styleKey].url(),
   center: start.center, zoom: start.zoom, attributionControl: { compact: true }, maxBounds: [[17.5, 33.8], [30.5, 42.5]], minZoom: 5.5
-}) : listOnlyMap(start);
+}); } catch (e) { console.warn('Χωρίς χάρτη:', e); }
+const hasMap = !!glMap;
+const map = glMap || listOnlyMap(start);
 let mapReady = false;
 if (hasMap) map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right');
-else { const m = document.getElementById('map'); if (m) m.innerHTML = '<p style="padding:90px 20px 0;color:#8A8F98;text-align:center;font:500 14px/1.4 system-ui">Ο χάρτης δεν φόρτωσε (αργή σύνδεση).<br>Η λίστα από κάτω δουλεύει κανονικά.</p>'; }
+else { const m = document.getElementById('map'); if (m) m.innerHTML = '<p style="padding:90px 20px 0;color:#8A8F98;text-align:center;font:500 14px/1.4 system-ui">Ο χάρτης δεν φόρτωσε σε αυτή τη συσκευή.<br>Η λίστα δουλεύει κανονικά.</p>'; }
 
 // πράσινο = ανοιχτό τώρα, γκρι = κλειστό τώρα (οι αποχρώσεις ανά χάρτη στο PAL)
 function geojson(list) {

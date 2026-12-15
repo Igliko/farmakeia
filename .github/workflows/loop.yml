@@ -32,6 +32,7 @@ jobs:
       - name: Ενημέρωση σε επανάληψη
         env:
           TIME_BUDGET_MIN: "40"
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "Igliko"
           git config user.email "79414322+Igliko@users.noreply.github.com"
@@ -59,6 +60,16 @@ jobs:
               node scripts/positions.mjs || echo "Οι θέσεις απέτυχαν αυτή τη φορά"
               save "Ελλάδα: ενημέρωση"
               last_gr=$now
+            fi
+            # Σελίδες περιοχών («Σήμερα, …»): το schedule του seo.yml αργεί ή χάνεται, γι' αυτό τις ξεκινάμε από εδώ,
+            # μία φορά μόλις αλλάξει η μέρα και μία μετά τις 9 το πρωί, που έχουν έρθει όλες οι εφημερίες της ημέρας.
+            h=$(TZ=Europe/Athens date +%H); part=a; [ "$h" -ge 9 ] && part=b
+            want="$(TZ=Europe/Athens date +%F) $part"
+            if [ "$(cat data/seo-last.txt 2>/dev/null)" != "$want" ]; then
+              if gh workflow run seo.yml --repo "$GITHUB_REPOSITORY" --ref main; then
+                echo "$want" > data/seo-last.txt
+                save "Σελίδες: νέα μέρα"
+              fi
             fi
             sleep 900
           done

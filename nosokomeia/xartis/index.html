@@ -112,10 +112,13 @@ header .ph svg path{fill:currentColor}
   const S = { data: null, city: '', clin: '', me: null, sel: null };
   try { S.city = localStorage.getItem('hcity') || ''; } catch (e) {}
 
-  const map = new maplibregl.Map({ container: 'map', style: 'https://tiles.openfreemap.org/styles/' + 'dark', center: [23.2, 38.6], zoom: 5.6, attributionControl: { compact: true }, maxBounds: [[17.5, 33.8], [30.5, 42.5]] });
-  map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right');
+  // Αν ο χάρτης δεν μπορεί να φορτώσει (χωρίς WebGL ή χωρίς τη βιβλιοθήκη), η λίστα δουλεύει μόνη της
+  let map = null;
+  try { map = new maplibregl.Map({ container: 'map', style: 'https://tiles.openfreemap.org/styles/' + 'dark', center: [23.2, 38.6], zoom: 5.6, attributionControl: { compact: true }, maxBounds: [[17.5, 33.8], [30.5, 42.5]] });
+    map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right'); }
+  catch (e) { map = null; console.warn('Χωρίς χάρτη:', e); $('map').insertAdjacentHTML('beforeend', '<p style="position:absolute;inset:0;z-index:1;padding:60px 70px 0;color:#8A8F98;text-align:center;pointer-events:none">Ο χάρτης δεν φόρτωσε σε αυτή τη συσκευή.<br>Η λίστα δουλεύει κανονικά.</p>'); }
   let ready = false;
-  map.on('load', () => {
+  if (map) map.on('load', () => {
     const img = new Image(56, 56);
     img.onload = () => { map.addImage('h', img, { pixelRatio: 2 }); ready = true; map.addSource('h', { type: 'geojson', data: gj([]) });
       map.addLayer({ id: 'h', type: 'symbol', source: 'h', layout: { 'icon-image': 'h', 'icon-size': ['interpolate', ['linear'], ['zoom'], 6, 0.55, 12, 0.9, 16, 1.1], 'icon-allow-overlap': true },
@@ -167,6 +170,7 @@ header .ph svg path{fill:currentColor}
     const h = S.data.hospitals[i]; S.sel = i;
     if (S.city && h.city !== S.city) { S.city = h.city; try { localStorage.setItem('hcity', S.city); } catch (e) {} } // πάτησες νοσοκομείο άλλης πόλης: η λίστα πάει σε εκείνη
     render(false);
+    if (!map) return;
     if (popup) popup.remove();
     popup = new maplibregl.Popup({ offset: 14, closeButton: false }).setLngLat([h.lng, h.lat]).setText(h.name).addTo(map);
     if (!fromMap) map.flyTo({ center: [h.lng, h.lat], zoom: Math.max(map.getZoom(), 13.5), duration: 600 });
@@ -217,7 +221,7 @@ ${(h.daily ? h.slots.slice(0, 1) : h.slots).map((s) => `<div class="k"><b>${hm(s
     // η πιο κοντινή πόλη που έχει εφημερίες
     let best = '', bd = 1e9; for (const h of S.data?.hospitals || []) { const d = km(S.me, [h.lat, h.lng]); if (d < bd) { bd = d; best = h.city; } }
     S.city = bd < 60 ? best : ''; S.sel = null; render(true);
-    new maplibregl.Marker({ color: '#60A5FA' }).setLngLat([S.me[1], S.me[0]]).addTo(map);
+    if (map) new maplibregl.Marker({ color: '#60A5FA' }).setLngLat([S.me[1], S.me[0]]).addTo(map);
   }, () => { $('small').textContent = 'Δεν βρέθηκε η θέση σου. Διάλεξε πόλη από πάνω.'; }, { enableHighAccuracy: true, timeout: 10000 });
 
   document.addEventListener('wheel', (e) => { const r = e.target.closest('.row:not(#cities)'); if (r && r.scrollWidth > r.clientWidth && Math.abs(e.deltaY) > Math.abs(e.deltaX)) { r.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
