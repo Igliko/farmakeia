@@ -12,6 +12,8 @@
 | `scripts/update.mjs` | Εφημερίες Πάτρας από το vrisko.gr → `data/patra.json` (κάθε 15′). |
 | `scripts/greece.mjs` | Εφημερίες υπόλοιπης Ελλάδας από το vrisko.gr → `data/greece.json`, `data/towns.json` (κάθε ~2 ώρες, 120 περιοχές τη φορά). |
 | `scripts/osm.mjs`, `scripts/overture.py`, `scripts/merge.mjs` | Όλα τα φαρμακεία (και όσα δεν εφημερεύουν) από OpenStreetMap + Overture Maps → `data/all.json` (μία φορά την εβδομάδα). |
+| `scripts/sanity.mjs`, `scripts/positions.mjs`, `scripts/match.mjs`, `scripts/fixpos.mjs` | Θέσεις στον χάρτη: βρίσκουν τις λάθος ή αβέβαιες (άλλη πόλη, θέση άλλου φαρμακείου, μόνο ο δρόμος), τις διορθώνουν από OpenStreetMap/Overture/vrisko ή τις γράφουν «κατά προσέγγιση». Τρέχουν μετά από κάθε ενημέρωση της Ελλάδας. |
+| `scripts/dest.mjs` | Πού πάει το κουμπί «Οδηγίες»: στη διεύθυνση (αν έχει οδό και αριθμό) ή στις συντεταγμένες. |
 | `efimeries/`, `scripts/seo.mjs` | Μία σελίδα για κάθε περιοχή (`/efimeries/patra/` κ.λπ.) για να βρίσκει το σάιτ η Google. Οι εφημερίες της ημέρας φορτώνονται ζωντανά (`efimeries/area.js`). Ξαναγράφει και το `sitemap.xml`. |
 | `scripts/pages.py` | Σελίδες κειμένου (Σχετικά, Απόρρητο, Οδηγός) με το email από τη μεταβλητή `CONTACT_EMAIL`. |
 | `bot/` | Το Telegram bot (Cloudflare Worker). Διαβάζει τα `data/*.json` από το σάιτ. |

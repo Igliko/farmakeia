@@ -1,43 +1,37 @@
 // Φαρμακεία με θέση «κατά προσέγγιση» (στο κέντρο της πόλης) ή χωρίς θέση:
-// τα βρίσκουμε στη μεγάλη λίστα (OpenStreetMap + Overture, data/all.json) με το τηλέφωνο ή το επώνυμο,
-// και παίρνουμε την ακριβή τους θέση. Έτσι δεν πέφτουν όλα μαζί σε μία κουκίδα στο κέντρο.
+// τα βρίσκουμε στο OpenStreetMap και στο Overture με το τηλέφωνο, τη διεύθυνση ή το επώνυμο, και παίρνουμε την ακριβή τους θέση.
+// Έτσι δεν πέφτουν όλα μαζί σε μία κουκίδα στο κέντρο. Οι κανόνες για το «ίδιο φαρμακείο» είναι στο match.mjs.
 import { readFile } from 'node:fs/promises';
+import { digits, km, sameAddr, sameOwner, commonWords, hasNumber, otherRoad, roadGap } from './match.mjs';
 
-const km = (a, b) => Math.hypot((a[0] - b[0]) * 111.32, (a[1] - b[1]) * 111.32 * Math.cos(a[0] * Math.PI / 180));
-const norm = (s) => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/ς/g, 'σ');
-const STOP = new Set(['φαρμακεια', 'φαρμακειο', 'συστεγασμενα', 'σια', 'και', 'pharmacy', 'μονοπροσωπη']);
+const read = async (f) => { try { return JSON.parse(await readFile(new URL('../data/' + f, import.meta.url), 'utf8')); } catch { return null; } };
 
+// Όχι το data/all.json: εκεί μέσα είναι και οι δικές μας θέσεις, και μια λάθος θέση θα επιβεβαίωνε τον εαυτό της
 export async function loadAll() {
-  try { return JSON.parse(await readFile(new URL('../data/all.json', import.meta.url), 'utf8')).items || []; } catch { return []; }
-}
-
-// p: { name, phone, lat, lng } (lat/lng = η προσεγγιστική θέση ή null) -> [lat, lng] ή null
-export function exactPos(p, items, byPhone) {
-  const near = (it, r) => p.lat == null || km([p.lat, p.lng], it) < r;
-  const d = (p.phone || '').replace(/\D/g, '').slice(-10);
-  if (d.length === 10) {
-    const c = (byPhone.get(d) || []).filter((it) => near(it, 25));
-    if (c.length) return [c[0][0], c[0][1]];
-  }
-  if (p.lat == null) return null;
-  const dist = (it) => km([p.lat, p.lng], it);
-  // 1) ίδια οδός και αριθμός (π.χ. «Δελφών 153»)
-  const st = norm((p.address || '').split(',')[0]), num = (st.match(/\d+/) || [])[0];
-  const sw = st.split(/[^a-zα-ω]+/).filter((w) => w.length > 3)[0];
-  if (sw && num) {
-    const c = items.filter((it) => near(it, 10) && norm(it[3]).includes(sw) && new RegExp('(^|\\D)' + num + '(\\D|$)').test(it[3] || ''));
-    if (c.length) return [c[0][0], c[0][1]];
-  }
-  // 2) ίδιο επώνυμο κοντά: αν είναι ένα, αυτό· αν είναι πολλά, το πιο κοντινό ως 3 χλμ
-  const words = norm(p.name).split(/[^a-zα-ω]+/).filter((w) => w.length > 3 && !STOP.has(w)).slice(0, 2);
-  if (!words.length) return null;
-  const c = items.filter((it) => near(it, 10) && words.some((w) => norm(it[2]).includes(w))).sort((a, b) => dist(a) - dist(b));
-  if (c.length === 1 || (c.length > 1 && dist(c[0]) < 3)) return [c[0][0], c[0][1]];
-  return null;
+  const items = [...((await read('osm.json'))?.items || []), ...((await read('overture.json'))?.items || [])];
+  items.official = Object.values((await read('roster.json')) || {});
+  items.common = commonWords([...items.official.map((p) => p.n), ...items.map((x) => x[2])]);
+  return items;
 }
 
 export function phoneIndex(items) {
   const m = new Map();
-  for (const it of items) { const d = (it[5] || '').replace(/\D/g, '').slice(-10); if (d.length === 10) (m.get(d) || m.set(d, []).get(d)).push(it); }
+  for (const it of items) { const d = digits(it[5]); if (d) (m.get(d) || m.set(d, []).get(d)).push(it); }
   return m;
+}
+
+// p: { name, address, phone, lat, lng } (lat/lng = η προσεγγιστική θέση ή null) -> [lat, lng] ή null
+export function exactPos(p, items, byPhone, R = 4) {
+  const at = p.lat == null ? null : [p.lat, p.lng], dist = (it) => (at ? km(at, it) : 0), near = (a, b) => dist(a) - dist(b);
+  const d = digits(p.phone), tel = d && (byPhone.get(d) || []).filter((it) => dist(it) < 25).sort(near)[0];
+  if (tel) return [tel[0], tel[1]];
+  if (!at) return null;
+  const c = items.filter((it) => Math.abs(it[0] - at[0]) < 0.05 && dist(it) < R);
+  // 1) ίδια οδός και αριθμός  2) ίδιο σπάνιο επώνυμο, αν υπάρχει σε ένα μόνο σημείο και δεν έχει άλλο τηλέφωνο ή άλλη οδό
+  const a = c.filter((it) => sameAddr(p.address, it[3])).sort(near)[0];
+  if (a) return [a[0], a[1]];
+  // δύο φαρμακεία με το ίδιο σπάνιο επώνυμο στην ίδια πόλη (π.χ. συγγενείς): δεν ξέρουμε ποιο είναι
+  if ((items.official || []).some((q) => q.lat != null && digits(q.ph) !== d && km(at, [q.lat, q.lng]) < 10 && sameOwner(p.name, q.n, items.common))) return null;
+  const n = c.filter((it) => !(d && digits(it[5]) && digits(it[5]) !== d) && !(hasNumber(p.address) && otherRoad(p.address, it[3])) && sameOwner(p.name, it[2], items.common, roadGap(p.address, it[3]) === null)).sort(near);
+  return n.length && n.every((x) => km(x, n[0]) < 0.15) ? [n[0][0], n[0][1]] : null;
 }

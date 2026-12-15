@@ -391,12 +391,19 @@ footer.sf{display:block;max-width:none;margin:48px 0 0;padding:0;border-top:1px 
   // Ελαφρύ αρχείο (lite.json, ~110 KB): μόνο όνομα, διεύθυνση, τηλέφωνο, θέση και ώρες. Αν δεν υπάρχει, τα μεγάλα αρχεία.
   const fromLite = (d) => {
     const B = Date.parse(d.base + 'T00:00Z'), t = (m) => new Date(B + m * 60000).toISOString().slice(0, 16);
-    return { list: d.p.map(([name, address, phone, lat, lng, sl]) => ({ name, address, phone, lat, lng, slots: sl.map(([a, b, k]) => ({ from: t(a), to: t(b), type: k ? 'duty' : 'extended' })) })), updated: d.updated };
+    return { list: d.p.map(([name, address, phone, lat, lng, sl, zip, ap]) => ({ name, address, phone, lat, lng, zip, ap, r: zip ? 1 : 'patra', slots: sl.map(([a, b, k]) => ({ from: t(a), to: t(b), type: k ? 'duty' : 'extended' })) })), updated: d.updated };
   };
+  // Οδηγίες: με οδό και αριθμό στέλνουμε τη διεύθυνση, ο Google τη βρίσκει καλύτερα από τις συντεταγμένες μας (ίδιο με scripts/dest.mjs)
+  function dest(p) {
+    const a = (p.address || '').split(',').map((s) => s.trim()).filter(Boolean), s = (a[0] || '').split('&')[0].trim();
+    const num = /[^\d\s]\s+\d+\s?[A-Za-zΑ-Ωα-ω]?(\s?[-–/]\s?\d+\s?[A-Za-zΑ-Ωα-ω]?)?$/.test(s) && !/χλμ/.test(s);
+    if (a.length > 1 && (p.reg ? p.ap : p.zip && p.r && p.r !== 'patra' && (num || p.ap))) return encodeURIComponent([...new Set([num ? s : a[0], a[a.length - 1].split(' - ')[0]])].join(', ') + (p.zip ? ' ' + p.zip : ''));
+    return p.lat != null ? p.lat + ',' + p.lng : encodeURIComponent([p.address, p.town].filter(Boolean).join(', '));
+  }
   const full = () => Promise.allSettled([get('/data/patra.json', true), get('/data/greece.json', true)]).then(([pa, gr]) => {
     if (pa.status !== 'fulfilled' && gr.status !== 'fulfilled') throw new Error('δεδομένα');
     const seen = new Set(), list = [];
-    for (const p of pa.value?.pharmacies || []) { seen.add(p.id); list.push({ ...p, town: 'Πάτρα' }); }
+    for (const p of pa.value?.pharmacies || []) { seen.add(p.id); list.push({ ...p, r: 'patra', town: 'Πάτρα' }); }
     for (const p of gr.value?.pharmacies || []) if (!seen.has(p.id)) { seen.add(p.id); list.push(p); }
     const ups = [pa.value?.updated, gr.value?.updated].filter(Boolean).sort();
     return { list, updated: ups.at(-1) };
@@ -405,7 +412,7 @@ footer.sf{display:block;max-width:none;margin:48px 0 0;padding:0;border-top:1px 
   const sig = (s) => (s || '').replace(/σ(?=$|[\s.,)\-/])/g, 'ς'); // «Πάγκαλοσ» -> «Πάγκαλος»
   const regular = () => regP ||= get('/data/all.json', false).then((a) => a.items
     .filter((r) => r[3] || r[5] || !/^φαρμακ/.test(norm(r[2] || ''))) // σκέτο «Φαρμακείο» χωρίς διεύθυνση/τηλέφωνο: άχρηστο
-    .map((r) => ({ reg: true, lat: r[0], lng: r[1], name: sig(r[2]) || 'Φαρμακείο', address: sig([r[3], r[4]].filter(Boolean).join(', ')), phone: r[5], slots: [] }))).catch(() => []);
+    .map((r) => ({ reg: true, lat: r[0], lng: r[1], name: sig(r[2]) || 'Φαρμακείο', address: sig([r[3], r[4]].filter(Boolean).reduce((a, x) => (a.includes(x) ? a : a ? a + ', ' + x : x), '')), phone: r[5], ap: r[7], slots: [] }))).catch(() => []);
   const towns = () => townsP ||= get('/data/towns.json', false).catch(() => { townsP = null; return []; });
 
   // ---- αποτελέσματα ----
@@ -419,7 +426,9 @@ footer.sf{display:block;max-width:none;margin:48px 0 0;padding:0;border-top:1px 
     let pool = d.list.filter((p) => p.lat != null);
     if (regOpen()) { // κανονικό ωράριο: ανοιχτά είναι και τα υπόλοιπα
       const reg = await regular();
-      const near = (p) => pool.some((q) => Math.abs(q.lat - p.lat) < 0.0006 && Math.abs(q.lng - p.lng) < 0.0006);
+      // ίδιο φαρμακείο = ίδιο τηλέφωνο· χωρίς τηλέφωνο, ίδιο σημείο
+      const tel = (p) => (p.phone || '').replace(/\D/g, '').slice(-10), tels = new Set(pool.map(tel));
+      const near = (p) => (tel(p).length === 10 ? tels.has(tel(p)) : pool.some((q) => Math.abs(q.lat - p.lat) < 0.0006 && Math.abs(q.lng - p.lng) < 0.0006));
       pool = pool.concat(reg.filter((r) => km(me, [r.lat, r.lng]) < 40 && !near(r)));
     }
     const rows = pool.map((p) => ({ p, d: km(me, [p.lat, p.lng]) * 1.3, s: status(p) })).filter((x) => x.d < 52);
@@ -427,8 +436,8 @@ footer.sf{display:block;max-width:none;margin:48px 0 0;padding:0;border-top:1px 
     if (!open.length) { open = rows.filter((x) => x.s.k === 'later').sort((a, b) => a.s.inM - b.s.inM || a.d - b.d).slice(0, 4); title = 'Τώρα δεν βρήκα ανοιχτό κοντά — ανοίγουν σύντομα'; }
     const mapHref = `/xartis/#c=${me[0].toFixed(4)},${me[1].toFixed(4)}`;
     if (!open.length) { box.innerHTML = `<h2>Δεν βρήκα φαρμακείο κοντά</h2><p class="sub">Δεν έχουμε ακόμα εφημερίες σε απόσταση 40 χλμ. Δες τον χάρτη για την ευρύτερη περιοχή.</p><a class="tomap" href="${mapHref}">Άνοιξε τον χάρτη</a>`; return; }
-    const dist = (x) => x.d < 1 ? Math.round(x.d * 100) * 10 + ' μ.' : x.d.toFixed(1).replace('.', ',') + ' χλμ';
-    const dir = (p) => 'https://www.google.com/maps/dir/?api=1&destination=' + p.lat + ',' + p.lng;
+    const dist = (x) => (x.p.ap ? 'περίπου ' : '') + (x.d < 1 ? Math.round(x.d * 100) * 10 + ' μ.' : x.d.toFixed(1).replace('.', ',') + ' χλμ'); // ap: θέση κατά προσέγγιση
+    const dir = (p) => 'https://www.google.com/maps/dir/?api=1&destination=' + dest(p);
     const tm = new Date().toLocaleTimeString('el-GR', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Europe/Athens' });
     const tcls = (s) => (s.k === 'open' ? (s.soon ? 'soon' : '') : 'later');
     box.innerHTML = `<h2>${title}</h2><p class="sub">${esc(label)}, στις ${tm}</p>` +

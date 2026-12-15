@@ -48,7 +48,14 @@ a{color:var(--gr)}
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const hm = (s) => s.slice(11, 16);
   const phoneFmt = (t) => { const d = (t || '').replace(/\D/g, ''); return d.length === 10 ? d.slice(0, 4) + ' ' + d.slice(4) : t || ''; };
-  const dir = (p) => 'https://www.google.com/maps/dir/?api=1&destination=' + (p.lat != null ? p.lat + ',' + p.lng : encodeURIComponent(p.address + ', ' + (p.town || '')));
+  // Οδηγίες: με οδό και αριθμό στέλνουμε τη διεύθυνση, ο Google τη βρίσκει καλύτερα από τις συντεταγμένες μας (ίδιο με scripts/dest.mjs)
+  function dest(p) {
+    const a = (p.address || '').split(',').map((s) => s.trim()).filter(Boolean), s = (a[0] || '').split('&')[0].trim();
+    const num = /[^\d\s]\s+\d+\s?[A-Za-zΑ-Ωα-ω]?(\s?[-–/]\s?\d+\s?[A-Za-zΑ-Ωα-ω]?)?$/.test(s) && !/χλμ/.test(s);
+    if (a.length > 1 && (p.reg ? p.ap : p.zip && p.r && p.r !== 'patra' && (num || p.ap))) return encodeURIComponent([...new Set([num ? s : a[0], a[a.length - 1].split(' - ')[0]])].join(', ') + (p.zip ? ' ' + p.zip : ''));
+    return p.lat != null ? p.lat + ',' + p.lng : encodeURIComponent([p.address, p.town].filter(Boolean).join(', '));
+  }
+  const dir = (p) => 'https://www.google.com/maps/dir/?api=1&destination=' + dest(p);
   let name = '';
   function render(data) {
     const now = nowStr(), today = now.slice(0, 10);

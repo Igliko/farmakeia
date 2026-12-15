@@ -17,7 +17,14 @@
   const hours = (s) => (s.from.slice(0, 10) < nowStr().slice(0, 10) ? L('από χθες ως ', 'since yesterday, until ') + hm(s.to) : `${hm(s.from)} – ${hm(s.to)}${s.to.slice(0, 10) > s.from.slice(0, 10) ? L(' (επόμενης)', ' (next day)') : ''}`);
   const kind = (t) => (t === 'duty' ? L('Εφημερία', 'On duty') : L('Διευρυμένο', 'Extended hours'));
   const phoneFmt = (t) => { const d = (t || '').replace(/\D/g, ''); return d.length === 10 ? d.slice(0, 4) + ' ' + d.slice(4) : t || ''; };
-  const dir = (p) => 'https://www.google.com/maps/dir/?api=1&destination=' + (p.lat != null ? p.lat + ',' + p.lng : encodeURIComponent(p.address + ', ' + (p.zip || '') + ' ' + (p.town || '')));
+  // Οδηγίες: με οδό και αριθμό στέλνουμε τη διεύθυνση, ο Google τη βρίσκει καλύτερα από τις συντεταγμένες μας (ίδιο με scripts/dest.mjs)
+  function dest(p) {
+    const a = (p.address || '').split(',').map((s) => s.trim()).filter(Boolean), s = (a[0] || '').split('&')[0].trim();
+    const num = /[^\d\s]\s+\d+\s?[A-Za-zΑ-Ωα-ω]?(\s?[-–/]\s?\d+\s?[A-Za-zΑ-Ωα-ω]?)?$/.test(s) && !/χλμ/.test(s);
+    if (a.length > 1 && (p.reg ? p.ap : p.zip && p.r && p.r !== 'patra' && (num || p.ap))) return encodeURIComponent([...new Set([num ? s : a[0], a[a.length - 1].split(' - ')[0]])].join(', ') + (p.zip ? ' ' + p.zip : ''));
+    return p.lat != null ? p.lat + ',' + p.lng : encodeURIComponent([p.address, p.town].filter(Boolean).join(', '));
+  }
+  const dir = (p) => 'https://www.google.com/maps/dir/?api=1&destination=' + dest(p);
 
   function item(p, slots, now) {
     const open = slots.find((s) => s.from <= now && now < s.to);
@@ -88,7 +95,7 @@
   // φαίνονται αμέσως, χωρίς να κατεβαίνει το data/greece.json (1 MB). Εκείνο μένει για τους μεγάλους νομούς και ως εφεδρεία.
   const fromRota = (txt) => {
     const d = JSON.parse(txt);
-    return { own: true, day: d.d, updated: d.u, pharmacies: d.p.map(([name, address, area, phone, lat, lng, town, sl]) => ({ name, address, area, phone, lat, lng, town, slots: sl.map(([from, to, k]) => ({ from, to, type: k ? 'duty' : 'extended' })) })) };
+    return { own: true, day: d.d, updated: d.u, pharmacies: d.p.map(([name, address, area, phone, lat, lng, town, sl, zip, ap]) => ({ name, address, area, phone, lat, lng, town, zip, ap, r: zip ? 1 : 'patra', slots: sl.map(([from, to, k]) => ({ from, to, type: k ? 'duty' : 'extended' })) })) };
   };
   const today = () => nowStr().slice(0, 10);
   const inPage = document.getElementById('rota');

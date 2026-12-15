@@ -15,6 +15,7 @@ import { tidyKit } from './names.mjs';
 import { NOMOS } from './hospitals.mjs';
 import { hoods, moreAreas } from './hoods.mjs';
 import { noName } from './merge.mjs';
+import { dest } from './dest.mjs';
 import { athensNow } from './net.mjs';
 import { clinicName, clinicSlug, NOT_CLINIC, readRegistry, addToRegistry } from './clinics.mjs';
 // Έκδοση του pages.css στο link (?v=…): όταν αλλάζει το CSS, ο browser το κατεβάζει αμέσως αντί να κρατάει το παλιό έως 10 λεπτά
@@ -179,7 +180,7 @@ function rota(slugs) {
   const ps = pharmsOf(slugs);
   if (slugs.length > 1 && ps.length > 120) return '';
   const u = updOf(slugs), many = slugs.length > 1;
-  const d = { d: TODAY, u: (many ? u.at(-1) : u[0]) || '', p: ps.map((p) => [p.name, p.address || '', p.area || '', p.phone || '', p.lat ?? null, p.lng ?? null, many ? p.town || (p.r === 'patra' ? 'Πάτρα' : '') : '', (p.slots || []).map((x) => [x.from, x.to, x.type === 'duty' ? 1 : 0])]) };
+  const d = { d: TODAY, u: (many ? u.at(-1) : u[0]) || '', p: ps.map((p) => [p.name, p.address || '', p.area || '', p.phone || '', p.lat ?? null, p.lng ?? null, many ? p.town || (p.r === 'patra' ? 'Πάτρα' : '') : '', (p.slots || []).map((x) => [x.from, x.to, x.type === 'duty' ? 1 : 0]), ...(p.zip && p.r && p.r !== 'patra' ? [p.zip, ...(p.ap ? [1] : [])] : [])]) };
   return `<script type="application/json" id="rota">${JSON.stringify(d).replace(/</g, '\\u003c')}</script>`;
 }
 
@@ -989,15 +990,16 @@ ${footEn('/')}
     if (!r.ok) throw new Error(r.status);
     return (data = await r.json());
   }
+  ${dest.toString()}
   function card(x, now) {
     const day = (m) => Math.floor(m / 1440) - Math.floor(now / 1440);
     const st = x.cur ? '<span class="st open">Open until ' + hhmm(x.cur[1]) + (day(x.cur[1] - 1) > 0 ? ' (next day)' : '') + '</span>' : '<span class="st">Opens ' + (day(x.next[0]) > 0 ? 'tomorrow ' : '') + hhmm(x.next[0]) + '</span>';
-    const dir = 'https://www.google.com/maps/dir/?api=1&destination=' + x.la + ',' + x.lo;
+    const dir = 'https://www.google.com/maps/dir/?api=1&destination=' + dest({ address: x.a, lat: x.la, lng: x.lo, zip: x.z, ap: x.ap, r: x.z ? 1 : 'patra' });
     return '<li class="ph"><div class="t"><b>' + esc(x.n) + '</b>' + st + '</div><div class="a">' + esc(x.a) + '<span class="sep"></span>' + kmTxt(x.d) + ' away</div><div class="m">' + (x.ph ? '<a href="tel:' + esc(x.ph.replace(/[^\\d+]/g, '')) + '">' + esc(phoneFmt(x.ph)) + '</a><span class="sep"></span>' : '') + '<a href="' + dir + '" target="_blank" rel="noopener">Directions</a></div></li>';
   }
   function show(lat, lng) {
     const now = (Date.parse(nowStr() + 'Z') - Date.parse(data.base + 'T00:00Z')) / 60000;
-    const rows = data.p.map((p) => { const sl = p[5] || []; return { n: p[0], a: p[1], ph: p[2], la: p[3], lo: p[4], d: dist(lat, lng, p[3], p[4]), cur: sl.find((s) => s[0] <= now && now < s[1]), next: sl.filter((s) => s[0] > now).sort((a, b) => a[0] - b[0])[0] }; });
+    const rows = data.p.map((p) => { const sl = p[5] || []; return { n: p[0], a: p[1], ph: p[2], la: p[3], lo: p[4], z: p[6], ap: p[7], d: dist(lat, lng, p[3], p[4]), cur: sl.find((s) => s[0] <= now && now < s[1]), next: sl.filter((s) => s[0] > now).sort((a, b) => a[0] - b[0])[0] }; });
     const open = rows.filter((x) => x.cur).sort((a, b) => a.d - b.d).slice(0, 5);
     const soon = rows.filter((x) => !x.cur && x.next && x.next[0] - now < 240).sort((a, b) => a.d - b.d).slice(0, 3);
     let h = '';

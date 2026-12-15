@@ -142,14 +142,14 @@ for (const p of all.values()) {
 await save('geo-gr.json', geo);
 console.log(`Θέσεις από OpenStreetMap: ${osm} από ${osmTried}`);
 
-// 3γ) Θέσεις «κατά προσέγγιση» (κέντρο πόλης) ή καθόλου: ακριβής θέση από OpenStreetMap/Overture, με τηλέφωνο ή επώνυμο
+// 3γ) Θέσεις «κατά προσέγγιση» ή καθόλου: ακριβής θέση από OpenStreetMap/Overture, με τηλέφωνο, διεύθυνση ή επώνυμο
 {
   const items = await loadAll(), byPhone = phoneIndex(items);
   let fixed = 0;
   for (const p of all.values()) {
     const c = geo[p.id] || patraGeo[p.id];
-    if (c && !c[2]) continue; // ήδη ακριβής
-    const e = exactPos({ name: p.name, phone: p.phone, lat: c ? c[0] : null, lng: c ? c[1] : null }, items, byPhone);
+    if (c && c[2] !== 1) continue; // ήδη ακριβής (τα υπόλοιπα τα κρίνει το sanity.mjs)
+    const e = exactPos({ name: p.name, address: p.address, phone: p.phone, lat: c ? c[0] : null, lng: c ? c[1] : null }, items, byPhone, 2);
     if (e) { geo[p.id] = e; fixed++; }
   }
   if (fixed) await save('geo-gr.json', geo);
@@ -168,10 +168,10 @@ const pharmacies = [...all.values()]
   .filter((p) => p.slots.length);
 await save('greece.json', { updated: now, source: BASE + '/efimeries-farmakeion/', areas: areaTimes, pharmacies });
 console.log('Φαρμακεία στις εφημερίες (roster):', await addToRoster(pharmacies, now));
-// Θέσεις που έπεσαν σε άλλη πόλη με το ίδιο όνομα
+// Έλεγχος θέσεων: όσες είναι λάθος ή αβέβαιες
 const far = await fixFar();
 for (const m of far) { const p = pharmacies.find((x) => x.id === m.id); if (p) { [p.lat, p.lng] = m.c; p.ap = m.c[2] ? 1 : undefined; } }
-console.log('Θέσεις σε λάθος πόλη που διορθώθηκαν:', far.length);
+console.log('Θέσεις που διορθώθηκαν:', far.length);
 
 // Λίστα πόλεων για την αναζήτηση (σάιτ + bot)
 const towns = await buildTowns(areas.items, pharmacies);

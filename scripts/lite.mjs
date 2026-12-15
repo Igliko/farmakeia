@@ -1,8 +1,10 @@
 // Ελαφρύ αρχείο για την αρχική σελίδα: data/lite.json
 // Μόνο ό,τι χρειάζεται η αρχική (όνομα, διεύθυνση, τηλέφωνο, θέση, ώρες) για Πάτρα + υπόλοιπη Ελλάδα.
+// Στο τέλος, ταχ. κώδικας (και 1 αν η θέση είναι «κατά προσέγγιση») όπου οι «Οδηγίες» πάνε με διεύθυνση: δες dest.mjs.
 // Το γράφουν μόνα τους το update.mjs, το greece.mjs και το positions.mjs μετά από κάθε ενημέρωση.
 import { readFile, writeFile } from 'node:fs/promises';
 import { athensNow } from './net.mjs';
+import { byText } from './dest.mjs';
 const f = (p) => new URL('../data/' + p, import.meta.url);
 const rj = async (p, d) => { try { return JSON.parse(await readFile(f(p), 'utf8')); } catch { return d; } };
 
@@ -19,7 +21,7 @@ export async function writeLite() {
     if (seen.has(x.id) || x.lat == null) return; seen.add(x.id);
     x = { ...x, slots: (x.slots || []).filter((s) => s.to > now && s.from < lim) };
     if (!x.slots.length) return;
-    p.push([x.name, [x.address, x.area].filter(Boolean).reduce((a, s) => (a.includes(s) ? a : a ? a + ', ' + s : s), ''), x.phone || '', +x.lat.toFixed(5), +x.lng.toFixed(5), (x.slots || []).map((s) => [m(s.from), m(s.to), s.type === 'duty' ? 1 : 0])]);
+    p.push([x.name, [x.address, x.area].filter(Boolean).reduce((a, s) => (a.includes(s) ? a : a ? a + ', ' + s : s), ''), x.phone || '', +x.lat.toFixed(5), +x.lng.toFixed(5), (x.slots || []).map((s) => [m(s.from), m(s.to), s.type === 'duty' ? 1 : 0]), ...(byText({ r: 'patra', ...x }) ? [x.zip, ...(x.ap ? [1] : [])] : [])]);
   };
   all.forEach(add);
   const updated = [pa.updated, gr.updated].filter(Boolean).sort().at(-1) || '';

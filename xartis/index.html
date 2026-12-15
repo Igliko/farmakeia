@@ -466,7 +466,14 @@ function repUrl(p, st) {
   return 'mailto:info@anoixtafarmakeia.gr?subject=' + encodeURIComponent('Λάθος: ' + p.name) + '&body=' + encodeURIComponent(b);
 }
 // Στείλε ένα φαρμακείο (Viber, WhatsApp, SMS…) ή, αν δεν γίνεται, αντιγραφή του κειμένου
-function dirUrl(p) { return 'https://www.google.com/maps/dir/?api=1&destination=' + (p.lat != null ? p.lat + ',' + p.lng : encodeURIComponent(p.address + ', ' + (p.zip || '') + ' ' + (p.town || ''))); }
+// Οδηγίες: με οδό και αριθμό στέλνουμε τη διεύθυνση, ο Google τη βρίσκει καλύτερα από τις συντεταγμένες μας (ίδιο με scripts/dest.mjs)
+function dest(p) {
+  const a = (p.address || '').split(',').map((s) => s.trim()).filter(Boolean), s = (a[0] || '').split('&')[0].trim();
+  const num = /[^\d\s]\s+\d+\s?[A-Za-zΑ-Ωα-ω]?(\s?[-–/]\s?\d+\s?[A-Za-zΑ-Ωα-ω]?)?$/.test(s) && !/χλμ/.test(s);
+  if (a.length > 1 && (p.reg ? p.ap : p.zip && p.r && p.r !== 'patra' && (num || p.ap))) return encodeURIComponent([...new Set([num ? s : a[0], a[a.length - 1].split(' - ')[0]])].join(', ') + (p.zip ? ' ' + p.zip : ''));
+  return p.lat != null ? p.lat + ',' + p.lng : encodeURIComponent([p.address, p.town].filter(Boolean).join(', '));
+}
+function dirUrl(p) { return 'https://www.google.com/maps/dir/?api=1&destination=' + dest(p); }
 async function share(p, btn) {
   const st = status(p);
   const kind = p.reg ? 'κανονικό ωράριο' : st.slot && st.slot.type === 'extended' ? 'διευρυμένο ωράριο' : 'εφημερία';
@@ -940,7 +947,9 @@ async function load(first) {
     const grid = new Map(); const key = (a, b) => Math.round(a * 1500) + ':' + Math.round(b * 1500);
     for (const p of list) if (p.lat != null) grid.set(key(p.lat, p.lng), 1);
     const near = (a, b) => { for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) if (grid.has((Math.round(a * 1500) + i) + ':' + (Math.round(b * 1500) + j))) return true; return false; };
-    state.reg = al.value.items.filter(r => !near(r[0], r[1])).map(r => ({ id: 'reg' + r[0] + ',' + r[1], reg: true, lat: r[0], lng: r[1], name: r[2], address: r[3], town: r[4], zip: '', phone: r[5], oh: r[6], slots: [] }));
+    // ίδιο φαρμακείο = ίδιο τηλέφωνο· χωρίς τηλέφωνο, ίδιο σημείο
+    const tel = t => (t || '').replace(/\D/g, '').slice(-10), tels = new Set(list.map(p => tel(p.phone)));
+    state.reg = al.value.items.filter(r => tel(r[5]).length === 10 ? !tels.has(tel(r[5])) : !near(r[0], r[1])).map(r => ({ id: 'reg' + r[0] + ',' + r[1], reg: true, lat: r[0], lng: r[1], name: r[2], address: r[3], town: (r[3] || '').includes(r[4]) ? '' : r[4], zip: '', phone: r[5], oh: r[6], ap: r[7], slots: [] }));
   }
   const ups = [pa.value?.updated, gr.value?.updated].filter(Boolean).sort();
   state.data = { pharmacies: list, updated: ups[ups.length - 1] };

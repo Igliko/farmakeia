@@ -1,30 +1,22 @@
 // Ενώνει τα φαρμακεία από τρεις πηγές -> data/all.json, το καθένα μία φορά:
 //  1) πρόγραμμα εφημεριών (data/roster.json, Φαρμακευτικοί Σύλλογοι): σίγουρα υπαρκτά, με επίσημο όνομα, διεύθυνση και τηλέφωνο
 //  2) OpenStreetMap (data/osm.json): καλή θέση, ωράρια   3) Overture Maps (data/overture.json)
-// Ίδιο φαρμακείο = ίδιο τηλέφωνο, ή ίδιο σημείο (< 35 μ.), ή κοντά και: παρόμοιο όνομα (< 150 μ.), ίδια οδός και αριθμός (< 300 μ.),
+// Ίδιο φαρμακείο = ίδιο τηλέφωνο, ή ίδιο σημείο (< 35 μ.), ή κοντά και: ίδιο όνομα (< 150 μ.), ίδια οδός και αριθμός (< 300 μ.),
 // ή το ένα από τα δύο δεν έχει όνομα (< 100 μ.). Ό,τι λείπει από το ένα (τηλέφωνο, οδός, ωράριο) το συμπληρώνει το άλλο.
 import { readFile, writeFile } from 'node:fs/promises';
+import { plain, digits, km, sameAddr, sameOwner, inName, commonWords, knownWords, looksPerson } from './match.mjs';
 
 const D = new URL('../data/', import.meta.url);
 const read = async f => { try { return JSON.parse(await readFile(new URL(f, D), 'utf8')); } catch { return null; } };
+const m = (a, b) => km(a, b) * 1000;
 
-function m(a, b) { const dy = (a[0] - b[0]) * 111320, dx = (a[1] - b[1]) * 111320 * Math.cos(a[0] * Math.PI / 180); return Math.hypot(dx, dy); }
-const norm = s => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
-  .replace(/φαρμακει[οα]|pharmacy|farmakeio|φαρμακοποιος|\bοε\b|\bεε\b|\bικε\b|[^a-zα-ω0-9 ]/g, ' ').split(/\s+/).filter(w => w.length > 2);
-function sameName(a, b) { const A = norm(a), B = new Set(norm(b)); if (!A.length || !B.size) return false; return A.some(w => B.has(w)); }
-
-const plain = s => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/ς/g, 'σ').trim();
 export const noName = s => !plain(s) || /^(το )?(φαρμακει[οα]|φαρμακιο|pharmacy|farmakeio|farmakio|drug ?store)$/.test(plain(s));
 // Δεν είναι φαρμακεία για τον κόσμο: κτηνιατρικά, φαρμακαποθήκες, ΕΟΠΥΥ (μόνο φάρμακα υψηλού κόστους), κοινωνικά ιατρεία, σύλλογοι, ορθοπεδικά κ.ά.
-const NOT = /κτηνιατρ|veterinar|pet ?shop|pet area|φαρμακαποθηκ|εοπυυ|κοινωνικο (φαρμακει|ιατρει)|αγροτικο ιατρειο|φαρμακευτικοσ συλλογοσ|συνεταιρισμοσ|agropharmacy|φυτωρι|φυτοφαρμακ|νοσοκομειακο φαρμακει|alliance healthcare|adelco|οδοντοπρομηθ|οδοντολογοσ/;
-const isPharmacy = it => { const n = plain(it[2]); return !NOT.test(n) && !(/ορθοπ(αι|ε)δικα/.test(n) && !/φαρμακ/.test(n)); };
-const digits = s => { const d = (s || '').replace(/\D/g, '').slice(-10); return d.length === 10 ? d : ''; };
-// «Καποδιστρίου 14» και «Ι. Καποδιστρίου 14, Άργος» -> ίδια οδός και αριθμός
-export function sameAddr(a, b) {
-  const A = plain((a || '').split(',')[0]), B = plain((b || '').split(',')[0]), x = A.match(/\d+/), y = B.match(/\d+/);
-  if (!x || !y || x[0] !== y[0]) return false;
-  const w = new Set(B.split(/[^a-zα-ω]+/).filter(t => t.length > 3)); return A.split(/[^a-zα-ω]+/).some(t => t.length > 3 && w.has(t));
-}
+const NOT = /κτηνιατρ|veterinar|\bvet|pet ?shop|pet area|petfarm|φαρμακαποθηκ|κεντρικη αποθηκη|εοπυυ|κοινωνικο (φαρμακει|ιατρει|συσσιτ)|αγροτικο ιατρειο|ιατρικη πυλη|ιατρικεσ εφαρμογεσ|φαρμακευτικοσ συλλογοσ|συνεταιρι|συν\.?πε|agropharmacy|αγροεφοδ|φυτωρι|φυτοφαρμακ|νοσοκομειακο φαρμακει|alliance healthcare|adelco|pharmaceutical|laborator|εξοπλισμ|exoplism|προμηθεια φαρμακει|οδοντοπρομηθ|οδοντολογοσ|odontist|dental|unident|frezyderm|blue sea villas|^apivita|^καλλυντικα$|^arch\. /;
+const PHARMACY = /φαρμα?κ|φαρμ\.|pharm|farm[ak]|apothek|^σ\/?φ /;
+// Το Overture βάζει στα «φαρμακεία» και άσχετα μαγαζιά (ταβέρνες, τέντες, χαρτομαντεία…). Αν το όνομα δεν λέει «φαρμακείο» και το τηλέφωνο
+// δεν είναι γνωστού φαρμακείου, μένει μόνο ό,τι μοιάζει με όνομα φαρμακοποιού και δεν έχει καμία από αυτές τις λέξεις.
+const SHOP = /μουσει|μεταφορ|οδικη βοηθ|γυψ|μητερα γη|ψησταρ|μεζεδ|οβελιστ|κεμπαπ|ελαιουργ|οινοποι|κηπουρ|γερανοι|διακοσμ|χαρτομαντ|στεφανα|γαμου|ονειρα|\sαε$|νερα |περιφερειακη|μπαμ$|εξατμισ|^ιεκ |γαλακτοπ|τεντεσ|περγκολ|σκιασ|παιδικοσ|νηπιαγωγ|ιστοριεσ|technolog|καλουδια|οδηγισμ|ηλεκτρομηχ|φοινικασ|υποκαμισ|κρεατα|^(ο|η|το|τα|στου|στο) |ingredient|οικοπακ|ιεροσ ναοσ|πετρωμα|φεστιβαλ|κετερινγκ|πατωμα|κοιμητηρ|οξυγονο|oxy|πολυκατοικ|αεροδυν|αερορυθμ|μελισσ|βιολογικ|κοσμημα|μαναβικ|οικοδομ|κτημα|σκυροδεμ|ανταλλακτηρ|βιοτεχνι|διαμεσολαβ|διαμερισμ|ενδυσ|χημικα|νοσηλεια|πυροσβεστ|αποφρακτ|ελαστικ|ανελκυστηρ|διαφημ|οργανισμοσ|\bspa\b|medical group|orthop(a)?edi|vita4you|γευσ|γευστικ|γλαυκωμ|εκκλησιαστ|αεβε|α\.β\.ε|υποστηριξ|ενεχυρ|δανει|ωδειο|κδαπ|uniform|wellness|τελετεσ|κουλουρ|ορθοπαιδικ|υγεια$|υγειασ$/;
 
 export async function merge() {
   const osm = await read('osm.json'), ov = await read('overture.json');
@@ -35,8 +27,16 @@ export async function merge() {
     for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const x of grid.get((a + i) + ':' + (b + j)) || []) r.push(x); return r; };
   const put = it => { const k = key(it[0], it[1]); (grid.get(k) || grid.set(k, []).get(k)).push(it); };
   const add = it => { out.push(it); put(it); const d = digits(it[5]); if (d && !phones.has(d)) phones.set(d, it); };
-  const same = (o, it) => { const d = m(o, it);
-    return d < 35 || (d < 150 && sameName(o[2], it[2])) || (d < 300 && sameAddr(o[3], it[3])) || (d < 100 && (noName(o[2]) || noName(it[2])) && !(digits(o[5]) && digits(it[5]))); };
+  const roster = await read('roster.json') || {}, geo = { ...(await read('geo.json')), ...(await read('geo-gr.json')) };
+  const official = Object.values(roster).map(o => o.n), known = knownWords(official);
+  const common = commonWords([...official, ...(osm?.items || []).map(x => x[2]), ...(ov?.items || []).map(x => x[2])]);
+  const conflict = (o, it) => digits(o[5]) && digits(it[5]) && digits(o[5]) !== digits(it[5]); // έχουν και τα δύο τηλέφωνο και είναι άλλο
+  const sameName = (o, it) => sameOwner(o[2], it[2], common) || (inName(o[2], it[2]) && !conflict(o, it));
+  const same = (o, it) => {
+    if (approx.has(o)) return sameAddr(o[3], it[3]) || sameOwner(o[2], it[2], common); // θέση κατά προσέγγιση: η απόσταση δεν λέει κάτι
+    const d = m(o, it);
+    return d < 35 || (d < 150 && sameName(o, it)) || (d < 300 && sameAddr(o[3], it[3])) || (d < 100 && (noName(o[2]) || noName(it[2])) && !conflict(o, it));
+  };
   // το ήδη γραμμένο κρατάει τα δικά του στοιχεία και παίρνει από το διπλό μόνο ό,τι του λείπει
   const fill = (o, it) => {
     if (noName(o[2]) && !noName(it[2])) o[2] = it[2];
@@ -45,7 +45,6 @@ export async function merge() {
     if (approx.has(o) && m(o, it) < 25000) { const g = grid.get(key(o[0], o[1])); g.splice(g.indexOf(o), 1); o[0] = it[0]; o[1] = it[1]; approx.delete(o); put(o); }
   };
   let dup = 0, not = 0;
-  const roster = await read('roster.json') || {}, geo = { ...(await read('geo.json')), ...(await read('geo-gr.json')) };
   for (const [id, o] of Object.entries(roster)) {
     if (o.lat == null || o.lng == null) continue;
     const it = [o.lat, o.lng, o.n, o.a.replace(/,\s*[^,]*$/, (t) => (o.ar && t.includes(o.ar) ? '' : t)), o.ar || '', (o.ph || '').replace(/\D/g, ''), ''];
@@ -55,10 +54,13 @@ export async function merge() {
   }
   const rAdd = out.length;
   for (const src of [osm, ov]) for (const it of src?.items || []) {
-    if (!isPharmacy(it)) { not++; continue; }
-    const o = phones.get(digits(it[5])) || near(it).filter(o => same(o, it)).sort((a, b) => m(a, it) - m(b, it))[0];
-    if (o) { fill(o, it); dup++; } else add([...it]);
+    const n = plain(it[2]), o = phones.get(digits(it[5]));
+    if (!o && (NOT.test(n) || (/ορθοπ(αι|ε)δικα/.test(n) && !PHARMACY.test(n)))) { not++; continue; }
+    if (!o && src === ov && n && !PHARMACY.test(n) && (SHOP.test(n) || !looksPerson(it[2], known))) { not++; continue; }
+    const t = o || near(it).filter(o => same(o, it)).sort((a, b) => m(a, it) - m(b, it))[0];
+    if (t) { fill(t, it); dup++; } else add([...it]);
   }
+  for (const it of approx) it[7] = 1; // θέση «κατά προσέγγιση»: ο χάρτης το γράφει και οι «Οδηγίες» πάνε με τη διεύθυνση
   out.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
   const src = ['OpenStreetMap', ov ? 'Overture Maps' : '', rAdd ? 'Φαρμακευτικοί Σύλλογοι' : ''].filter(Boolean).join(' + ');
   const prev = await read('all.json');
