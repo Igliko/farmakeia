@@ -5,8 +5,9 @@
 <link rel="self" type="application/atom+xml" href="https://anoixtafarmakeia.gr/feed.xml"/>
 <link rel="hub" href="https://pubsubhubbub.appspot.com/"/>
 <id>https://anoixtafarmakeia.gr/</id>
-<updated>2026-12-15T21:43:00+02:00</updated>
+<updated>2026-12-15T22:33:00+02:00</updated>
 <author><name>Ανοιχτά Φαρμακεία</name></author>
+<entry><title>Εφημερεύοντα φαρμακεία Πάτρα, Τρίτη 15/12</title><link href="https://anoixtafarmakeia.gr/efimeries/patra/"/><id>https://anoixtafarmakeia.gr/efimeries/patra/</id><updated>2026-12-15T22:33:00+02:00</updated><summary>Καραμπέτσος Νικόλαος Π. (21:00–02:00), Τσουμπρής Ιωάννης (21:00–08:30)</summary></entry>
 <entry><title>Εφημερεύοντα φαρμακεία Αθήνα, Τρίτη 15/12</title><link href="https://anoixtafarmakeia.gr/efimeries/athina/"/><id>https://anoixtafarmakeia.gr/efimeries/athina/</id><updated>2026-12-15T21:43:00+02:00</updated><summary>Βαμβακά Χριστίνα Α. (08:00–23:00), Θώμου Βασιλική Χ. (08:00–23:00), Καγιούλη Ελένη Ν. (08:00–23:00), Καραποστόλης Γεώργιος Κ. (08:00–23:00), Κωνσταντάρας Βασίλειος Χ. (08:00–23:00), Νικολάου Αγγελοπούλου και Σία ΕΕ (08:00–23:00), Χατζηπαντελής Ιωάννης Χατζηπαντελή Κιαρα Μαρία ΟΕ (08:00–23:00), Χρήστου Βάιος Π. (08:00–23:00) και άλλα 5</summary></entry>
 <entry><title>Εφημερεύοντα φαρμακεία Λάρισα, Τρίτη 15/12</title><link href="https://anoixtafarmakeia.gr/efimeries/larisa/"/><id>https://anoixtafarmakeia.gr/efimeries/larisa/</id><updated>2026-12-15T21:43:00+02:00</updated><summary>Γατούδη Ελένη και Σία ΟΕ (08:00–23:00), Ζαγκλακάς Αλέξανδρος Δ. (08:00–23:00), Ζηνούλης Θεμιστοκλής Γ. (08:00–23:00), Κουσουλού Δέσποινα Α. (08:00–23:00), Ντάμπου Ιωάννα Η. (08:00–23:00), Τσιάνα Ελένη (08:00–23:00), Φρίκης Γεώργιος Κ. (08:00–23:00), Ρωμανόπουλος Αναστάσιος (23:00–08:00)</summary></entry>
 <entry><title>Εφημερεύοντα φαρμακεία Περιστέρι, Τρίτη 15/12</title><link href="https://anoixtafarmakeia.gr/efimeries/peristeri/"/><id>https://anoixtafarmakeia.gr/efimeries/peristeri/</id><updated>2026-12-15T21:43:00+02:00</updated><summary>Παππάς Αθανάσιος Θ. (08:00–23:00)</summary></entry>
@@ -156,5 +157,4 @@
 <entry><title>Εφημερεύοντα φαρμακεία Σίνδος, Τρίτη 15/12</title><link href="https://anoixtafarmakeia.gr/efimeries/sindos/"/><id>https://anoixtafarmakeia.gr/efimeries/sindos/</id><updated>2026-12-15T21:30:00+02:00</updated><summary>Βαλαβάνη Ειρήνη Δ. (08:00–23:00)</summary></entry>
 <entry><title>Εφημερεύοντα φαρμακεία Βασιλικό, Τρίτη 15/12</title><link href="https://anoixtafarmakeia.gr/efimeries/basiliko/"/><id>https://anoixtafarmakeia.gr/efimeries/basiliko/</id><updated>2026-12-15T21:30:00+02:00</updated><summary>Κατσίκη Ελένη Π. (08:00–22:00)</summary></entry>
 <entry><title>Εφημερεύοντα φαρμακεία Ψαχνά, Τρίτη 15/12</title><link href="https://anoixtafarmakeia.gr/efimeries/psaxna/"/><id>https://anoixtafarmakeia.gr/efimeries/psaxna/</id><updated>2026-12-15T21:30:00+02:00</updated><summary>Ρέμπελος Ιωάννης Κ. (08:00–08:00)</summary></entry>
-<entry><title>Εφημερεύοντα φαρμακεία Ηράκλεια, Τρίτη 15/12</title><link href="https://anoixtafarmakeia.gr/efimeries/irakleia/"/><id>https://anoixtafarmakeia.gr/efimeries/irakleia/</id><updated>2026-12-15T21:30:00+02:00</updated><summary>Κρυστάλλη Βασιλεία και Σία ΟΕ (08:00–08:00)</summary></entry>
 </feed>
