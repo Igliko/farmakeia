@@ -5,6 +5,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { get, sleep } from './net.mjs';
 import { parseCoords } from './parse.mjs';
 import { loadAll, exactPos, phoneIndex } from './fixpos.mjs';
+import { areaCenters, odd } from './sanity.mjs';
 
 const f = (p) => new URL('../data/' + p, import.meta.url);
 const readJson = async (p, d) => { try { return JSON.parse(await readFile(f(p), 'utf8')); } catch { return d; } };
@@ -16,8 +17,9 @@ const geo = await readJson('geo-gr.json', {});
 const tried = await readJson('geo-tried.json', {}); // για να μη ρωτάμε τα ίδια κάθε φορά
 const today = new Date().toISOString().slice(0, 10);
 const recent = (k) => tried[k] && Date.parse(today) - Date.parse(tried[k]) < 14 * 864e5;
-const todo = g.pharmacies.filter((p) => p.lat == null || p.ap);
-console.log('Χωρίς ακριβή θέση:', todo.length);
+const C = areaCenters(Object.values(await readJson('roster.json', {})));
+const todo = g.pharmacies.filter((p) => p.lat == null || p.ap || odd(p, C));
+console.log('Χωρίς ακριβή θέση:', todo.length, '(αμφίβολες:', todo.filter((p) => odd(p, C)).length + ')');
 
 const items = await loadAll(), byPhone = phoneIndex(items);
 let vr = 0, vrOk = 0, misses = 0, os = 0, osOk = 0, mt = 0;
@@ -29,13 +31,13 @@ async function nominatim(q) {
   return r.ok ? r.json() : [];
 }
 for (const p of todo) {
-  const approx = p.lat != null ? [p.lat, p.lng] : null;
-  let c = exactPos(p, items, byPhone);
+  const o = odd(p, C), approx = o ? C[p.r].c : p.lat != null ? [p.lat, p.lng] : null, R1 = o ? C[p.r].max : 25, R2 = o ? C[p.r].max : 15; // αμφίβολες: μόνο θέση μέσα στην πόλη
+  let c = o ? null : exactPos(p, items, byPhone);
   if (c) mt++;
   // 1) vrisko: η σελίδα χάρτη του φαρμακείου
   if (!c && !recent('v' + p.id) && vr < MAX_VRISKO && misses < 8) {
     vr++; tried['v' + p.id] = today;
-    try { const h = await get('https://www.vrisko.gr/details/map/' + p.id, 1); const x = h ? parseCoords(h) : null; if (x && (!approx || km(approx, x) < 25)) { c = x; vrOk++; misses = 0; } else misses++; } catch { misses++; }
+    try { const h = await get('https://www.vrisko.gr/details/map/' + p.id, 1); const x = h ? parseCoords(h) : null; if (x && (!approx || km(approx, x) < R1)) { c = x; vrOk++; misses = 0; } else misses++; } catch { misses++; }
     await sleep(1500);
   }
   // 2) OpenStreetMap: «οδός αριθμός, πόλη»
@@ -47,7 +49,7 @@ for (const p of todo) {
         const r = await nominatim(q); await sleep(1100);
         const hit = r.find((x) => ['house', 'building', 'amenity', 'shop', 'place'].includes(x.category) || x.type === 'house' || x.addresstype === 'building' || x.class === 'shop' || x.class === 'amenity')
           || r.find((x) => x.addresstype === 'road' || x.class === 'highway');
-        if (hit) { const x = [+(+hit.lat).toFixed(6), +(+hit.lon).toFixed(6)]; if (!approx || km(approx, x) < 15) { c = x; osOk++; break; } }
+        if (hit) { const x = [+(+hit.lat).toFixed(6), +(+hit.lon).toFixed(6)]; if (!approx || km(approx, x) < R2) { c = x; osOk++; break; } }
       }
     } catch (e) { console.warn(e.message); if (/429|403/.test(e.message)) os = MAX_OSM; }
   }

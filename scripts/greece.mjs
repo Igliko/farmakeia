@@ -10,6 +10,7 @@ import { addToRoster } from './roster.mjs';
 import { loadAll, exactPos, phoneIndex } from './fixpos.mjs';
 import { tidyKit } from './names.mjs';
 import { hoods, moreAreas } from './hoods.mjs';
+import { fixFar } from './sanity.mjs';
 
 const BASE = 'https://www.vrisko.gr';
 const f = (p) => new URL('../data/' + p, import.meta.url);
@@ -167,6 +168,10 @@ const pharmacies = [...all.values()]
   .filter((p) => p.slots.length);
 await save('greece.json', { updated: now, source: BASE + '/efimeries-farmakeion/', areas: areaTimes, pharmacies });
 console.log('Φαρμακεία στις εφημερίες (roster):', await addToRoster(pharmacies, now));
+// Θέσεις που έπεσαν σε άλλη πόλη με το ίδιο όνομα
+const far = await fixFar();
+for (const m of far) { const p = pharmacies.find((x) => x.id === m.id); if (p) { [p.lat, p.lng] = m.c; p.ap = m.c[2] ? 1 : undefined; } }
+console.log('Θέσεις σε λάθος πόλη που διορθώθηκαν:', far.length);
 
 // Λίστα πόλεων για την αναζήτηση (σάιτ + bot)
 const towns = await buildTowns(areas.items, pharmacies);

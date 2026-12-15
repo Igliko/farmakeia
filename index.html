@@ -200,7 +200,7 @@ footer.sf{display:block;max-width:none;margin:48px 0 0;padding:0;border-top:1px 
   <div id="res" class="sheet" aria-live="polite"></div>
   <div class="h-meta">
     <p class="stat" id="statS">Σήμερα, Τρίτη 15/12, εφημερεύουν <b>493</b> φαρμακεία σε όλη την Ελλάδα και άλλα <b>2.034</b> έχουν διευρυμένο ωράριο· εφημερεύουν και <b>92</b> νοσοκομεία.</p>
-    <p class="stat" id="statLive" hidden><span class="num" id="cOpen">–</span> φαρμακεία είναι ανοιχτά αυτή τη στιγμή σε όλη την Ελλάδα και <span class="num" id="cHosp">–</span> νοσοκομεία εφημερεύουν. <span id="stat"></span></p>
+    <p class="stat" id="statLive" hidden></p>
     <div class="acts">
       <button type="button" id="inst"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 7v7M9 11l3 3 3-3"/></svg>Βάλ' το στο κινητό</button>
       <button type="button" id="shr"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Στείλ' το σε κάποιον</button>
@@ -333,7 +333,7 @@ footer.sf{display:block;max-width:none;margin:48px 0 0;padding:0;border-top:1px 
     const o = {}; for (const x of new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Athens', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date())) o[x.type] = x.value;
     const now = `${o.year}-${o.month}-${o.day}T${o.hour}:${o.minute}`;
     const on = (d.hospitals || []).filter((h) => (h.slots || []).some((s) => s.from <= now && now < s.to));
-    if (on.length) { document.getElementById('cHosp').textContent = on.length; document.getElementById('hBtn').textContent = `${on.length} εφημερεύουν αυτή τη στιγμή. Δες ποιο, για ποια κλινική και ως τι ώρα.`; }
+    if (on.length) { window.nHosp = on.length; const c = document.getElementById('cHosp'); if (c) c.innerHTML = ` και <span class="num">${on.length}</span> νοσοκομεία εφημερεύουν`; document.getElementById('hBtn').textContent = `${on.length} εφημερεύουν αυτή τη στιγμή. Δες ποιο, για ποια κλινική και ως τι ώρα.`; }
     if (on.length) document.getElementById('hNow').innerHTML = `<b>${on.length} νοσοκομεία εφημερεύουν αυτή τη στιγμή</b> σε ${new Set(on.map((h) => h.city)).size} περιοχές της Ελλάδας. Δες ποιο, για ποια κλινική και ως τι ώρα.`;
     const V = { athina: 'athina', thessalonikh: 'thessaloniki', patra: 'patra', hrakleio: 'irakleio', larisa: 'larisa', iwannina: 'ioannina', argolida: 'argolida' };
     const cs = Object.entries(d.cities || {});
@@ -503,10 +503,9 @@ footer.sf{display:block;max-width:none;margin:48px 0 0;padding:0;border-top:1px 
   const idle = window.requestIdleCallback || ((f) => setTimeout(f, 1200));
   idle(() => duty().then((d) => {
     const n = d.list.filter((p) => status(p).k === 'open').length;
-    $('cOpen').textContent = n.toLocaleString('el-GR');
-    $('statLive').hidden = false; $('statS').hidden = true;
     const u = d.updated ? `Τελευταία ενημέρωση: ${+d.updated.slice(8, 10)}/${+d.updated.slice(5, 7)}, ${hm(d.updated)}.` : '';
-    $('stat').textContent = u + (regOpen() ? ' Τώρα είναι και κανονικό ωράριο: ανοιχτά είναι και τα περισσότερα υπόλοιπα φαρμακεία.' : '');
+    $('statLive').innerHTML = `<span class="num">${n.toLocaleString('el-GR')}</span> φαρμακεία είναι ανοιχτά αυτή τη στιγμή σε όλη την Ελλάδα<span id="cHosp">${window.nHosp ? ` και <span class="num">${window.nHosp}</span> νοσοκομεία εφημερεύουν` : ''}</span>. <span id="stat">${u}${regOpen() ? ' Τώρα είναι και κανονικό ωράριο: ανοιχτά είναι και τα περισσότερα υπόλοιπα φαρμακεία.' : ''}</span>`;
+    $('statLive').hidden = false; $('statS').hidden = true;
     if (!$('res').dataset.user) preview(d);
   }).catch(() => {}));
 

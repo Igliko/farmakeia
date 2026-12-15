@@ -93,7 +93,7 @@ header .ph svg path{fill:currentColor}
   <div class="sos">Σε επείγον μην ψάχνεις, πάρε <a href="tel:166">166</a> (ΕΚΑΒ) ή <a href="tel:112">112</a>.</div>
   <div class="row" id="cities"></div>
   <div class="row cl" id="clin"></div>
-  <div class="sum"><b id="big">Φόρτωση…</b><span id="small"></span></div>
+  <div class="sum"><b id="big">Εφημερεύοντα νοσοκομεία τώρα</b><span id="small">Φορτώνουν…</span></div>
   <div id="list"></div>
   <p class="foot">Πηγή: vrisko.gr και Χρυσός Οδηγός (xo.gr). Οι εφημερίες αλλάζουν καμιά φορά: πάρε τηλέφωνο πριν πας. <a href="/nosokomeia/">Λίστα ανά περιοχή</a>, <a href="/">Αρχική</a></p>
 </section>
@@ -202,7 +202,7 @@ header .ph svg path{fill:currentColor}
     $('list').innerHTML = hs.length ? hs.map((h) => `<div class="card${S.sel === h.i ? ' sel' : ''}" data-i="${h.i}"><div class="t"><b>${esc(h.name)}</b><span class="st${h.on ? ' on' : ''}">${h.on ? 'Ως ' + when(h.cur.to, n) : 'Από ' + when(h.slots[0].from, n)}</span></div>
 <div class="a">${esc(h.address)}${h.d != null ? `, <b style="color:var(--fg)">${h.d < 1 ? Math.round(h.d * 100) * 10 + ' μ.' : h.d.toFixed(1).replace('.', ',') + ' χλμ'}</b>` : ''}</div>
 ${(h.daily ? h.slots.slice(0, 1) : h.slots).map((s) => `<div class="k"><b>${hm(s.from)}–${hm(s.to)}</b> ${esc(s.clinics.join(', ') || 'Γενική εφημερία')}</div>`).join('')}${h.daily ? `<div class="k">${esc(h.note || 'Εφημερεύει κάθε μέρα. Για συγκεκριμένη κλινική πάρε τηλέφωνο.')}</div>` : ''}
-<div class="b">${h.phone ? `<a href="tel:+30${esc(h.phone)}">Κλήση ${esc(phoneFmt(h.phone))}</a>` : ''}<a class="p" href="https://www.google.com/maps/dir/?api=1&destination=${h.lat},${h.lng}" target="_blank" rel="noopener">Οδηγίες</a></div></div>`).join('')
+<div class="b">${h.phone ? `<a href="tel:+30${esc(h.phone)}">Κλήση ${esc(phoneFmt(h.phone))}</a>` : ''}${h.phone2 ? `<a href="tel:+30${esc(h.phone2)}">Κλήση ${esc(phoneFmt(h.phone2))}</a>` : ''}<a class="p" href="https://www.google.com/maps/dir/?api=1&destination=${h.lat},${h.lng}" target="_blank" rel="noopener">Οδηγίες</a></div></div>`).join('')
       : '<p class="foot">Δεν βρέθηκε εφημερία για αυτή την επιλογή. Σε επείγον πάρε 166.</p>';
     $('list').querySelectorAll('.card').forEach((c) => { c.onclick = (e) => { if (!e.target.closest('a')) pick(+c.dataset.i, false); }; if (HOVER) { c.onmouseenter = () => ring(+c.dataset.i); c.onmouseleave = () => ring(null); } });
     hovEl = null;

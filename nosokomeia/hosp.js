@@ -55,7 +55,7 @@
     const open = hs.filter((h) => h.slots.some((s) => s.from <= now)), later = hs.filter((h) => !h.slots.some((s) => s.from <= now));
     // Πάνω πάνω, με μία ματιά: ποιο νοσοκομείο έχει σήμερα τη γενική εφημερία
     const g1 = open.filter((h) => gen(h) && !h.daily), gTop = (g1.length ? g1 : open.filter((h) => gen(h))).slice(0, 4);
-    const short = (h) => { const n = h.name.split(' - ')[0].trim(); return h.address && h.address.length < 26 && !norm(n).includes(norm(h.address)) ? `${n} (${h.address})` : n; };
+    const short = (h) => { const n0 = h.name.split(' - ')[0].trim(), n = n0.length < 5 ? h.name : n0; return h.address && h.address.length < 26 && !norm(n).includes(norm(h.address)) ? `${n} (${h.address})` : n; };
     const top = city && !pick && gTop.length ? `<p class="box gen"><b>${L('Σήμερα γενική εφημερία', 'General emergency today')}:</b> ${gTop.map((h) => `<b>${esc(short(h))}</b>`).join(', ')}${L('. Για συγκεκριμένη κλινική δες πιο κάτω.', '. For a specific specialty see below.')}</p>` : '';
     const card = (h) => {
       const cur = h.slots.find((s) => s.from <= now && now < s.to);
