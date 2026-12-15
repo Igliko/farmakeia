@@ -2,7 +2,7 @@
 // τα βρίσκουμε στο OpenStreetMap και στο Overture με το τηλέφωνο, τη διεύθυνση ή το επώνυμο, και παίρνουμε την ακριβή τους θέση.
 // Έτσι δεν πέφτουν όλα μαζί σε μία κουκίδα στο κέντρο. Οι κανόνες για το «ίδιο φαρμακείο» είναι στο match.mjs.
 import { readFile } from 'node:fs/promises';
-import { digits, km, sameAddr, sameOwner, commonWords, hasNumber, otherRoad, roadGap } from './match.mjs';
+import { digits, km, sameAddr, sameOwner, ownerScore, commonWords, hasNumber, otherRoad, roadGap } from './match.mjs';
 
 const read = async (f) => { try { return JSON.parse(await readFile(new URL('../data/' + f, import.meta.url), 'utf8')); } catch { return null; } };
 
@@ -20,10 +20,11 @@ export function phoneIndex(items) {
   return m;
 }
 
+// strong: μόνο με ίδια οδό και αριθμό ή με δύο κοινά ονόματα (για θέσεις που δεν είναι ύποπτες, μόνο ανεπιβεβαίωτες)
 // p: { name, address, phone, lat, lng } (lat/lng = η προσεγγιστική θέση ή null), ok(θέση) = είναι μέσα στην πόλη και στη γειτονιά του; -> [lat, lng] ή null
-export function exactPos(p, items, byPhone, R = 4, ok = () => true) {
+export function exactPos(p, items, byPhone, R = 4, ok = () => true, strong = false) {
   const at = p.lat == null ? null : [p.lat, p.lng], dist = (it) => (at ? km(at, it) : 0), near = (a, b) => dist(a) - dist(b);
-  const d = digits(p.phone), tel = d && (byPhone.get(d) || []).filter((it) => dist(it) < 25).sort(near)[0];
+  const d = digits(p.phone), tel = d && (byPhone.get(d) || []).filter((it) => dist(it) < (strong ? R : 25) && ok(it)).sort(near)[0];
   if (tel) return [tel[0], tel[1]];
   if (!at) return null;
   const c = items.filter((it) => Math.abs(it[0] - at[0]) < 0.07 && dist(it) < R && ok(it));
@@ -32,6 +33,6 @@ export function exactPos(p, items, byPhone, R = 4, ok = () => true) {
   if (a) return [a[0], a[1]];
   // δύο φαρμακεία με το ίδιο σπάνιο επώνυμο στην ίδια πόλη (π.χ. συγγενείς): δεν ξέρουμε ποιο είναι
   if ((items.official || []).some((q) => q.lat != null && digits(q.ph) !== d && km(at, [q.lat, q.lng]) < 10 && sameOwner(p.name, q.n, items.common))) return null;
-  const n = c.filter((it) => !(d && digits(it[5]) && digits(it[5]) !== d) && !(hasNumber(p.address) && otherRoad(p.address, it[3])) && sameOwner(p.name, it[2], items.common, roadGap(p.address, it[3]) === null)).sort(near);
+  const n = c.filter((it) => !(d && digits(it[5]) && digits(it[5]) !== d) && !(hasNumber(p.address) && otherRoad(p.address, it[3])) && (strong ? ownerScore(p.name, it[2], items.common) > 1 : sameOwner(p.name, it[2], items.common, roadGap(p.address, it[3]) === null))).sort(near);
   return n.length && n.every((x) => km(x, n[0]) < 0.15) ? [n[0][0], n[0][1]] : null;
 }

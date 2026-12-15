@@ -2,9 +2,9 @@
 //  1) πρόγραμμα εφημεριών (data/roster.json, Φαρμακευτικοί Σύλλογοι): σίγουρα υπαρκτά, με επίσημο όνομα, διεύθυνση και τηλέφωνο
 //  2) OpenStreetMap (data/osm.json): καλή θέση, ωράρια   3) Overture Maps (data/overture.json)
 // Ίδιο φαρμακείο = ίδιο τηλέφωνο, ή ίδιο σημείο (< 35 μ.), ή κοντά και: ίδιο όνομα (< 150 μ.), ίδια οδός και αριθμός (< 300 μ.),
-// ή το ένα από τα δύο δεν έχει όνομα (< 100 μ.). Ό,τι λείπει από το ένα (τηλέφωνο, οδός, ωράριο) το συμπληρώνει το άλλο.
+// ίδιο επώνυμο και μικρό όνομα (< 1,5 χλμ., όταν η μία θέση είναι λίγο λάθος), ή το ένα από τα δύο δεν έχει όνομα (< 100 μ.). Ό,τι λείπει από το ένα (τηλέφωνο, οδός, ωράριο) το συμπληρώνει το άλλο.
 import { readFile, writeFile } from 'node:fs/promises';
-import { plain, digits, km, sameAddr, sameOwner, inName, commonWords, knownWords, looksPerson } from './match.mjs';
+import { plain, digits, km, sameAddr, sameOwner, ownerScore, inName, commonWords, knownWords, looksPerson } from './match.mjs';
 
 const D = new URL('../data/', import.meta.url);
 const read = async f => { try { return JSON.parse(await readFile(new URL(f, D), 'utf8')); } catch { return null; } };
@@ -35,7 +35,8 @@ export async function merge() {
   const same = (o, it) => {
     if (approx.has(o)) return sameAddr(o[3], it[3]) || sameOwner(o[2], it[2], common); // θέση κατά προσέγγιση: η απόσταση δεν λέει κάτι
     const d = m(o, it);
-    return d < 35 || (d < 150 && sameName(o, it)) || (d < 300 && sameAddr(o[3], it[3])) || (d < 100 && (noName(o[2]) || noName(it[2])) && !conflict(o, it));
+    if (d > 1500) return false;
+    return d < 35 || (d < 150 && sameName(o, it)) || (d < 300 && sameAddr(o[3], it[3])) || (!conflict(o, it) && (ownerScore(o[2], it[2], common) > 1 || (d < 800 && sameAddr(o[3], it[3])))) || (d < 100 && (noName(o[2]) || noName(it[2])) && !conflict(o, it));
   };
   // το ήδη γραμμένο κρατάει τα δικά του στοιχεία και παίρνει από το διπλό μόνο ό,τι του λείπει
   const fill = (o, it) => {

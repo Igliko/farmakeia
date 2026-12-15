@@ -109,6 +109,11 @@ export async function fixFar() {
     if (e) set(p, e, 0, 'διεύθυνση ή επώνυμο');
     else set(p, from, 1, 'κατά προσέγγιση: ' + p.weak);
   }
+  // Όχι ύποπτες, αλλά ανεπιβεβαίωτες: αν το ίδιο φαρμακείο (οδός και αριθμός, ή επώνυμο και μικρό όνομα) υπάρχει στο OpenStreetMap/Overture ως 2 χλμ. πιο πέρα, εκεί είναι
+  for (const p of mine) if (!p.ok && !p.weak && !geo[p.id]?.[2]) {
+    const here = [p.lat, p.lng], e = exactPos({ name: p.n, address: p.a, phone: p.ph, lat: here[0], lng: here[1] }, items, J.byPhone, 2, (c) => J.inside(p, c) && !J.away(p, c), true);
+    if (e && km(e, here) > 0.05) set(p, e, 0, 'ίδιο φαρμακείο λίγο πιο πέρα');
+  }
   // Χωρίς αριθμό στη διεύθυνση (χωριά) και πολύ μακριά
   J = judge(ps, items, pref);
   for (const p of mine) if (!p.ok && !moved.has(p.id) && J.C[p.r].n >= 3 && km(J.C[p.r].c, [p.lat, p.lng]) > FAR && !J.tel(p, [p.lat, p.lng], 3)) set(p, J.C[p.r].c, 1, 'πολύ μακριά');
