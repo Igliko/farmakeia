@@ -11,6 +11,7 @@ import { judge } from './sanity.mjs';
 const f = (p) => new URL('../data/' + p, import.meta.url);
 const readJson = async (p, d) => { try { return JSON.parse(await readFile(f(p), 'utf8')); } catch { return d; } };
 const MAX_VRISKO = +process.env.MAX_VRISKO || 40, MAX_OSM = +process.env.MAX_OSM || 120;
+const STOP = Date.now() + (+process.env.POS_MINUTES || 6) * 60000; // μετά δεν ρωτάμε άλλα, συνεχίζει την επόμενη φορά (τα αρχεία γράφονται στο τέλος)
 
 const g = await readJson('greece.json', { pharmacies: [] });
 const geo = await readJson('geo-gr.json', {});
@@ -38,13 +39,13 @@ for (const p of todo) {
   if (c && value(p, c) !== 0) c = null;
   if (c) mt++;
   // η σελίδα χάρτη του φαρμακείου στο vrisko
-  if (!c && !recent('v' + p.id) && vr < MAX_VRISKO && misses < 8) {
+  if (!c && !recent('v' + p.id) && vr < MAX_VRISKO && misses < 8 && Date.now() < STOP) {
     vr++; tried['v' + p.id] = today;
     try { const h = await get('https://www.vrisko.gr/details/map/' + p.id, 1), x = h ? parseCoords(h) : null, v = x ? value(p, x) : null; if (v !== null) { c = [...x, v]; misses = 0; if (!v) vrOk++; } else misses++; } catch { misses++; }
     await sleep(1500);
   }
   // OpenStreetMap: «οδός αριθμός, πόλη»
-  if (!(c && !c[2]) && !recent('o' + p.id) && os < MAX_OSM) {
+  if (!(c && !c[2]) && !recent('o' + p.id) && os < MAX_OSM && Date.now() < STOP) {
     os++; tried['o' + p.id] = today;
     const street = (p.address || '').split(/[,&]/)[0].trim(), num = (street.match(/(\d+)\D*$/) || [])[1];
     const town = (p.address || '').split(',').slice(1).at(-1)?.split(' - ')[0].trim() || p.town || p.area || '';
