@@ -31,13 +31,13 @@ async function nominatim(q) {
   return r.ok ? r.json() : [];
 }
 for (const p of todo) {
-  const o = odd(p, C), approx = o ? C[p.r].c : p.lat != null ? [p.lat, p.lng] : null, R1 = o ? C[p.r].max : 25, R2 = o ? C[p.r].max : 15; // αμφίβολες: μόνο θέση μέσα στην πόλη
+  const o = odd(p, C), approx = o ? C[p.r].c : p.lat != null ? [p.lat, p.lng] : null, R = o ? C[p.r].max : 15; // αμφίβολες: μόνο θέση μέσα στην πόλη
   let c = o ? null : exactPos(p, items, byPhone);
   if (c) mt++;
-  // 1) vrisko: η σελίδα χάρτη του φαρμακείου
-  if (!c && !recent('v' + p.id) && vr < MAX_VRISKO && misses < 8) {
+  // 1) vrisko: η σελίδα χάρτη του φαρμακείου (όχι για τις αμφίβολες: αυτές τις ψάχνουμε μόνο στο OpenStreetMap, για να μη ρωτάμε το vrisko ξανά τα ίδια)
+  if (!c && !o && !recent('v' + p.id) && vr < MAX_VRISKO && misses < 8) {
     vr++; tried['v' + p.id] = today;
-    try { const h = await get('https://www.vrisko.gr/details/map/' + p.id, 1); const x = h ? parseCoords(h) : null; if (x && (!approx || km(approx, x) < R1)) { c = x; vrOk++; misses = 0; } else misses++; } catch { misses++; }
+    try { const h = await get('https://www.vrisko.gr/details/map/' + p.id, 1); const x = h ? parseCoords(h) : null; if (x && (!approx || km(approx, x) < 25)) { c = x; vrOk++; misses = 0; } else misses++; } catch { misses++; }
     await sleep(1500);
   }
   // 2) OpenStreetMap: «οδός αριθμός, πόλη»
@@ -49,7 +49,7 @@ for (const p of todo) {
         const r = await nominatim(q); await sleep(1100);
         const hit = r.find((x) => ['house', 'building', 'amenity', 'shop', 'place'].includes(x.category) || x.type === 'house' || x.addresstype === 'building' || x.class === 'shop' || x.class === 'amenity')
           || r.find((x) => x.addresstype === 'road' || x.class === 'highway');
-        if (hit) { const x = [+(+hit.lat).toFixed(6), +(+hit.lon).toFixed(6)]; if (!approx || km(approx, x) < R2) { c = x; osOk++; break; } }
+        if (hit) { const x = [+(+hit.lat).toFixed(6), +(+hit.lon).toFixed(6)]; if (!approx || km(approx, x) < R) { c = x; osOk++; break; } }
       }
     } catch (e) { console.warn(e.message); if (/429|403/.test(e.message)) os = MAX_OSM; }
   }
