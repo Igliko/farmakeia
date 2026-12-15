@@ -1,25 +1,7 @@
 {
- "updated": "2026-12-15T00:08",
+ "updated": "2026-12-15T02:00",
  "source": "https://www.vrisko.gr/efimeries-farmakeion/patra/",
  "pharmacies": [
-  {
-   "id": "2c052_73_h2k0b3h3g0324351cb31j0e",
-   "name": "Σκρέτας Σωτήριος Β.",
-   "address": "Πλατεία Υψηλών Αλωνίων 10",
-   "area": "Πάτρα",
-   "zip": "26224",
-   "phone": "2610310700",
-   "mapUrl": "https://www.vrisko.gr/details/map/2c052_73_h2k0b3h3g0324351cb31j0e",
-   "slots": [
-    {
-     "from": "2026-12-14T21:00",
-     "to": "2026-12-15T02:00",
-     "type": "duty"
-    }
-   ],
-   "lat": 38.241383,
-   "lng": 21.736029
-  },
   {
    "id": "7a3_0600c53aa3db7_cb3e53dgb5b2_h",
    "name": "Συστεγασμένα φαρμακεία Κωνσταντίνος και Ανδρέας Καραγεωργόπουλος ΟΕ",
