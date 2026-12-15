@@ -33,8 +33,8 @@ jobs:
         env:
           TIME_BUDGET_MIN: "40"
         run: |
-          git config user.name "farmakeia-bot"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.name "Igliko"
+          git config user.email "79414322+Igliko@users.noreply.github.com"
           save() {
             git add data/
             if git diff --cached --quiet; then return 0; fi
