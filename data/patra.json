@@ -1,25 +1,7 @@
 {
- "updated": "2026-12-16T02:05",
+ "updated": "2026-12-16T08:47",
  "source": "https://www.vrisko.gr/efimeries-farmakeion/patra/",
  "pharmacies": [
-  {
-   "id": "75b0050c3b4f0da5124d451k6h2d175i",
-   "name": "Τσουμπρής Ιωάννης",
-   "address": "12ου Συντάγματος 65",
-   "area": "Πάτρα",
-   "zip": "26331",
-   "phone": "2610276666",
-   "mapUrl": "https://www.vrisko.gr/details/map/75b0050c3b4f0da5124d451k6h2d175i",
-   "slots": [
-    {
-     "from": "2026-12-15T21:00",
-     "to": "2026-12-16T08:30",
-     "type": "duty"
-    }
-   ],
-   "lat": 38.238558,
-   "lng": 21.750468
-  },
   {
    "id": "a_cb_1660b14c3deaebb4h6ad7_f73be",
    "name": "Νικόλαος Παπανικολάου και Σία ΟΕ",
