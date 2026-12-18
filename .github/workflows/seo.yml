@@ -8,7 +8,7 @@ on:
     - cron: "17 4 * * *"
   push:
     branches: [main]
-    paths: ["scripts/seo.mjs", "scripts/hoods.mjs", "efimeries/area.js", "nosokomeia/hosp.js", "pages.css", "scripts/clinics.mjs", "scripts/indexnow.mjs", ".github/workflows/seo.yml"]
+    paths: ["scripts/seo.mjs", "scripts/hoods.mjs", "efimeries/area.js", "efimeries/kinito.js", "nosokomeia/hosp.js", "pages.css", "scripts/clinics.mjs", "scripts/indexnow.mjs", ".github/workflows/seo.yml"]
 
 permissions:
   contents: write

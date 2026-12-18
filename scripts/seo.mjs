@@ -23,6 +23,7 @@ const ver = async (f) => createHash('sha1').update(await readFile(new URL('../' 
 const CSSV = await ver('pages.css');
 // Έκδοση και στα scripts: η Google κρατάει ένα .js με την ίδια διεύθυνση για εβδομάδες, ακόμα κι αν άλλαξε
 const AREAJS = `<script src="/efimeries/area.js?v=${await ver('efimeries/area.js')}" defer></script>`, HOSPJS = `<script src="/nosokomeia/hosp.js?v=${await ver('nosokomeia/hosp.js')}" defer></script>`;
+const KINITOJS = `<script src="/efimeries/kinito.js?v=${await ver('efimeries/kinito.js')}" defer></script>`;
 const tidy = await tidyKit();
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const norm = (s) => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/ς/g, 'σ').trim();
@@ -199,7 +200,7 @@ function hospBox(c) {
 }
 
 // ---- κοινά κομμάτια ----
-const head = ({ title, desc, path, jsonld, jsonld2, noindex, lang = 'el', alt }) => `<!doctype html>
+const head = ({ title, desc, path, jsonld, jsonld2, noindex, lang = 'el', alt, app }) => `<!doctype html>
 <html lang="${lang}">
 <head>
 <meta charset="utf-8">
@@ -221,7 +222,7 @@ const head = ({ title, desc, path, jsonld, jsonld2, noindex, lang = 'el', alt })
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/icons/favicon-96.png" type="image/png" sizes="96x96">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
-<link rel="manifest" href="/manifest.webmanifest">
+<link rel="manifest" href="${app ? path + 'app.webmanifest' : '/manifest.webmanifest'}">${app ? `\n<meta name="apple-mobile-web-app-title" content="${esc(app)}">` : ''}
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-FSMVCGVBW1"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',wait_for_update:500});gtag('js',new Date());gtag('config','G-FSMVCGVBW1');</script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADS}" crossorigin="anonymous"></script>
@@ -239,9 +240,18 @@ const top = (mapHref, hosp) => hosp ? `<header class="hosp"><div class="bar">
   <a class="map" href="${mapHref}">Χάρτης</a>
 </div></header>`;
 const BEACON = `<!-- Cloudflare Web Analytics: πόσοι μπαίνουν (χωρίς cookies) --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "${CF}"}'></script><!-- End Cloudflare Web Analytics -->`;
-const foot = `<p class="rep">Βρήκες λάθος (κλειστό φαρμακείο, λάθος τηλέφωνο ή διεύθυνση); Γράψε μας στο <a href="mailto:info@anoixtafarmakeia.gr?subject=${encodeURIComponent('Αναφορά λάθους')}">info@anoixtafarmakeia.gr</a></p><footer><a href="/">Αρχική</a><a href="/xartis/">Χάρτης</a><a href="/efimeries/">Εφημερίες ανά περιοχή</a><a href="/nosokomeia/">Νοσοκομεία</a><a href="/odigoi/">Οδηγοί</a><a href="/widget/">Widget για το site σου</a><a href="/about.html">Σχετικά &amp; επικοινωνία</a><a href="/privacy.html">Πολιτική απορρήτου</a><span>© 2026 anoixtafarmakeia.gr</span></footer>
+const foot = `<p class="rep">Βρήκες λάθος (κλειστό φαρμακείο, λάθος τηλέφωνο ή διεύθυνση); Γράψε μας στο <a href="mailto:info@anoixtafarmakeia.gr?subject=${encodeURIComponent('Αναφορά λάθους')}">info@anoixtafarmakeia.gr</a></p><footer><a href="/">Αρχική</a><a href="/xartis/">Χάρτης</a><a href="/efimeries/">Εφημερίες ανά περιοχή</a><a href="/nosokomeia/">Νοσοκομεία</a><a href="/odigoi/">Οδηγοί</a><a href="/widget/">Στο κινητό ή στο site σου</a><a href="/about.html">Σχετικά &amp; επικοινωνία</a><a href="/privacy.html">Πολιτική απορρήτου</a><span>© 2026 anoixtafarmakeia.gr</span></footer>
 ${BEACON}`;
 const crumbs = (items) => ({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: items.map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE + path })) });
+// «Βάλε το στο κινητό σου»: κουμπί (φαίνεται μόνο σε κινητό, δες pages.css) και το manifest της κάθε πόλης. Η λογική είναι στο efimeries/kinito.js
+const PHONE = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 7v7M9 11l3 3 3-3"/></svg>';
+const kinitoBox = (en) => `<div class="kinito" id="kinito"><button type="button">${PHONE}${en ? 'Add to your phone' : 'Βάλε το στο κινητό σου'}</button><div class="how" aria-live="polite" hidden></div></div>`;
+const appManifest = (path, name, en) => JSON.stringify({
+  id: path, name: en ? `Pharmacies ${name}` : `Φαρμακεία ${name}`, short_name: en ? 'Pharmacies' : 'Φαρμακεία',
+  description: en ? `Which pharmacies are open now in ${name}.` : `Ποια φαρμακεία είναι ανοιχτά τώρα: ${name}.`,
+  lang: en ? 'en' : 'el', start_url: path, scope: '/', display: 'standalone', background_color: '#0E1513', theme_color: '#0E1513',
+  icons: [['192', 'icon-192', 'any'], ['512', 'icon-512', 'any'], ['512', 'icon-maskable-512', 'maskable']].map(([z, f, purpose]) => ({ src: `/icons/${f}.png`, sizes: `${z}x${z}`, type: 'image/png', purpose })),
+}) + '\n';
 const mapLink = (a) => a.c ? `/xartis/#c=${a.c[0].toFixed(4)},${a.c[1].toFixed(4)}` : '/xartis/';
 
 
@@ -333,7 +343,7 @@ function areaPage(a) {
   a.thin = !a.roster.length && a.total < 3 && !nearHtml; // τίποτα να δείξει: ούτε δικά της φαρμακεία ούτε κοντινά
   const shops = a.shops.map((s) => `<li><b>${esc(s.n)}</b>${s.s ? ' — ' + street(s.s) : ''}${s.t && norm(s.t) !== norm(a.name) ? ', ' + esc(s.t) : ''}${s.ph ? `<span class="sep"></span><a href="tel:${esc(s.ph.replace(/[^\d+]/g, ''))}">${esc(phoneFmt(s.ph))}</a>` : ''}</li>`).join('\n');
   const near = a.near.map((b) => `<a href="/efimeries/${b.slug}/">${esc(b.name)}</a>`).join('');
-  return `${head({ title, desc, path, jsonld: crumbs([['Ανοιχτά Φαρμακεία', '/'], ['Εφημερίες ανά περιοχή', '/efimeries/'], [a.name, path]]), jsonld2: ldList, noindex: a.thin, alt: enOf.has(a.slug) ? { el: path, en: `/en/pharmacies/${a.slug}/` } : null })}
+  return `${head({ title, desc, path, jsonld: crumbs([['Ανοιχτά Φαρμακεία', '/'], ['Εφημερίες ανά περιοχή', '/efimeries/'], [a.name, path]]), jsonld2: ldList, noindex: a.thin, alt: enOf.has(a.slug) ? { el: path, en: `/en/pharmacies/${a.slug}/` } : null, app: 'Φαρμακεία' })}
 <body data-slug="${esc(a.slug)}" data-where="${esc('στην περιοχή ' + a.name)}">
 ${top(mapLink(a))}
 <main>
@@ -341,6 +351,7 @@ ${top(mapLink(a))}
 <h1>Εφημερεύοντα φαρμακεία ${esc(a.name)}</h1>
 <p class="lead">Ποια φαρμακεία εφημερεύουν και διανυκτερεύουν σήμερα και ποια είναι ανοιχτά αυτή τη στιγμή — ${esc(a.name)}, <a href="/efimeries/${prefSlug(a.pref)}/">νομός ${esc(a.pref2)}</a>. Με διευθύνσεις, τηλέφωνα και ωράρια.</p>
 <a class="cta" href="${mapLink(a)}">Δες τα στον χάρτη</a>
+${kinitoBox()}
 ${areaFacts(a, nAll)}
 
 <section id="live" aria-live="polite" data-nosnippet${!pharmsOf([a.slug]).some((p) => daySlots(p).length) && nearHtml ? ` data-near="${TODAY}"` : ''}>
@@ -371,6 +382,7 @@ ${near ? `
 ${foot}
 ${rota([a.slug])}
 ${AREAJS}
+${KINITOJS}
 </body>
 </html>
 `;
@@ -748,17 +760,23 @@ ${foot}
 </html>
 `;
 }
-// ---- widget για άλλα sites (/widget/): διαλέγεις περιοχή, βλέπεις προεπισκόπηση, αντιγράφεις τον κώδικα ----
+// ---- /widget/: πρώτα για το κινητό του επισκέπτη, μετά widget για άλλα sites: διαλέγεις περιοχή, βλέπεις προεπισκόπηση, αντιγράφεις τον κώδικα ----
 // Ο κώδικας έχει ένα κανονικό link κάτω από το iframe: αυτό μετράει στη Google ως link προς τη σελίδα της περιοχής
 function widgetPage() {
   const path = '/widget/';
   const opts = [...list].sort((a, b) => a.name.localeCompare(b.name, 'el')).map((a) => `<option value="${esc(a.slug)}"${a.slug === 'patra' ? ' selected' : ''}>${esc(a.name)} (${esc(a.pref2)})</option>`).join('');
-  return `${head({ title: 'Δωρεάν widget με τα εφημερεύοντα φαρμακεία για το site σου | Ανοιχτά Φαρμακεία', desc: 'Βάλε στο site ή στο blog σου τα εφημερεύοντα φαρμακεία της πόλης σου. Δωρεάν, χωρίς εγγραφή, ενημερώνεται μόνο του κάθε μέρα. Αντέγραψε τον κώδικα και έτοιμο.', path, jsonld: crumbs([['Ανοιχτά Φαρμακεία', '/'], ['Widget για το site σου', path]]) })}
+  return `${head({ title: 'Εφημερεύοντα φαρμακεία στο κινητό σου ή widget για το site σου', desc: 'Βάλε τα εφημερεύοντα φαρμακεία της πόλης σου στην οθόνη του κινητού σου ή, με έτοιμο widget, στο site σου. Δωρεάν, χωρίς εγγραφή, ενημερώνεται μόνο του.', path, jsonld: crumbs([['Ανοιχτά Φαρμακεία', '/'], ['Στο κινητό ή στο site σου', path]]) })}
 <body>
 ${top('/xartis/')}
 <main>
-<h1>Τα εφημερεύοντα φαρμακεία της πόλης σου, στο δικό σου site</h1>
-<p class="lead">Έχεις τοπικό site, blog ή σελίδα δήμου; Βάλε ένα κουτάκι με τα φαρμακεία που εφημερεύουν σήμερα. Είναι δωρεάν, χωρίς εγγραφή, και ενημερώνεται μόνο του, οπότε δεν χρειάζεται να αντιγράφεις τις εφημερίες κάθε μέρα.</p>
+<h1>Τα φαρμακεία της πόλης σου, στο κινητό ή στο site σου</h1>
+<p class="lead">Δωρεάν, χωρίς εγγραφή, και ενημερώνονται μόνα τους.</p>
+<h2>Για το κινητό σου</h2>
+<p>Βάλε ένα εικονίδιο στην οθόνη του κινητού σου. Με ένα πάτημα βλέπεις ποια φαρμακεία είναι ανοιχτά τώρα στην πόλη σου.</p>
+<p><label class="pick">Η πόλη σου <select id="kp">${opts}</select></label></p>
+<p><a class="cta" id="kgo" href="/efimeries/patra/#kinito">Συνέχεια</a></p>
+<h2 id="site">Για το site σου</h2>
+<p>Έχεις τοπικό site, blog ή σελίδα δήμου; Βάλε ένα κουτάκι με τα φαρμακεία που εφημερεύουν σήμερα. Ενημερώνεται μόνο του, οπότε δεν χρειάζεται να αντιγράφεις τις εφημερίες κάθε μέρα.</p>
 <div class="wg">
 <div>
 <p><label class="pick">Περιοχή <select id="wr">${opts}</select></label></p>
@@ -769,7 +787,7 @@ ${top('/xartis/')}
 </div>
 <div><p class="muted small">Προεπισκόπηση</p><div id="wp"></div></div>
 </div>
-<h2>Πώς το βάζω</h2>
+<h3>Πώς το βάζω</h3>
 <p>Διάλεξε περιοχή, πάτα «Αντιγραφή κώδικα» και επικόλλησέ τον στη σελίδα σου. Στο WordPress μπαίνει σε ένα μπλοκ «Προσαρμοσμένο HTML», στο Blogger σε gadget «HTML/JavaScript». Το κουτάκι δείχνει ποια φαρμακεία είναι ανοιχτά τώρα και ποια εφημερεύουν αργότερα σήμερα, με τηλέφωνο και οδηγίες, και ανανεώνεται μόνο του.</p>
 <p>Το μόνο που ζητάμε: άφησε το μικρό link κάτω από το κουτάκι. Έτσι βρίσκουν κι άλλοι τη σελίδα με όλες τις εφημερίες της περιοχής. Για οτιδήποτε γράψε μας στο <a href="mailto:info@anoixtafarmakeia.gr">info@anoixtafarmakeia.gr</a>.</p>
 </main>
@@ -783,6 +801,8 @@ ${foot}
     const src = SITE + '/widget/embed.html?r=' + r.value + (t.value ? '&theme=' + t.value : '');
     return '<iframe src="' + src + '" width="100%" height="460" style="max-width:480px;border:1px solid #d6e0db;border-radius:10px" loading="lazy" title="Εφημερεύοντα φαρμακεία ' + name + '"></iframe>\\n<p style="font-size:13px;margin:4px 0 0">Πηγή: <a href="' + SITE + '/efimeries/' + r.value + '/">εφημερεύοντα φαρμακεία ' + name + '</a></p>';
   };
+  const kp = document.getElementById('kp'), go = () => { document.getElementById('kgo').href = '/efimeries/' + kp.value + '/#kinito'; };
+  kp.onchange = go; go();
   const upd = () => { c.value = code(); pv.innerHTML = c.value.replace(SITE + '/widget/', '/widget/'); };
   r.onchange = t.onchange = upd; upd();
   b.onclick = async () => { try { await navigator.clipboard.writeText(c.value); } catch (e) { c.select(); document.execCommand('copy'); } b.textContent = 'Αντιγράφηκε'; setTimeout(() => (b.textContent = 'Αντιγραφή κώδικα'), 2000); };
@@ -869,7 +889,7 @@ function areaPageEn(a, en) {
   const kinds = (o) => o.k.includes('d') && o.k.includes('e') ? 'on duty and extended hours' : o.k.includes('d') ? 'on duty' : 'extended hours';
   const rost = a.roster.map((o) => `<li><b>${esc(o.n)}</b>${o.a ? ' — ' + esc(o.a) : ''}${o.ar && !o.a.includes(o.ar) ? ', ' + esc(o.ar) : ''}${o.ph ? `<span class="sep"></span><a href="tel:${esc(o.ph.replace(/[^\d+]/g, ''))}">${esc(phoneFmt(o.ph))}</a>` : ''} <span class="kb ${o.k.includes('d') ? 'kd' : 'ke'}">${kinds(o)}</span></li>`).join('\n');
   const near = a.near.filter((b) => enOf.has(b.slug)).map((b) => `<a href="/en/pharmacies/${b.slug}/">${esc(enOf.get(b.slug))}</a>`).join('');
-  return `${head({ title, desc, path, lang: 'en', alt: { el, en: path }, jsonld: crumbs([['Open Pharmacies Greece', '/en/'], [en, path]]) })}
+  return `${head({ title, desc, path, lang: 'en', alt: { el, en: path }, app: 'Pharmacies', jsonld: crumbs([['Open Pharmacies Greece', '/en/'], [en, path]]) })}
 <body data-slug="${esc(a.slug)}">
 ${topEn(mapLink(a))}
 <main>
@@ -877,6 +897,7 @@ ${topEn(mapLink(a))}
 <h1>Open pharmacies in ${esc(en)}</h1>
 <p class="lead">Which pharmacies are on duty in ${esc(en)} today and which are open right now, with address, phone number and directions. Outside normal shop hours only the on-duty pharmacies are open.</p>
 <a class="cta" href="${mapLink(a)}">Show them on the map</a>
+${kinitoBox(true)}
 
 <section id="live" aria-live="polite" data-nosnippet>
 ${todayList([a.slug], true) || `<p class="muted">Today's on-duty pharmacies in ${esc(en)} appear here automatically, with their hours and whether they are open right now.</p>`}${notYet(a, true)}
@@ -900,6 +921,7 @@ ${near ? `
 ${footEn(el)}
 ${rota([a.slug])}
 ${AREAJS}
+${KINITOJS}
 </body>
 </html>
 `;
@@ -1031,7 +1053,7 @@ const out = new URL('efimeries/', ROOT);
 await mkdir(out, { recursive: true });
 await writeFile(new URL('index.html', out), indexPage());
 const keep = new Set(list.map((a) => a.slug));
-for (const a of list) { await mkdir(new URL(a.slug + '/', out), { recursive: true }); await writeFile(new URL(a.slug + '/index.html', out), areaPage(a)); }
+for (const a of list) { await mkdir(new URL(a.slug + '/', out), { recursive: true }); await writeFile(new URL(a.slug + '/index.html', out), areaPage(a)); await writeFile(new URL(a.slug + '/app.webmanifest', out), appManifest(`/efimeries/${a.slug}/`, a.name)); }
 for (const vk of Object.keys(HCITY)) if (vk) for (const c of clinicsAll(vk)) { const dir = `nosokomeia/${HCITY[vk][0]}/${clinicSlug(c)}/`; await mkdir(new URL(dir, ROOT), { recursive: true }); await writeFile(new URL(dir + 'index.html', ROOT), clinicPage(vk, c)); }
 for (const vk of Object.keys(HCITY)) { const dir = vk ? `nosokomeia/${HCITY[vk][0]}/` : 'nosokomeia/'; await mkdir(new URL(dir, ROOT), { recursive: true }); await writeFile(new URL(dir + 'index.html', ROOT), hospPage(vk)); }
 await mkdir(new URL('efimeries/argies/', ROOT), { recursive: true }); await writeFile(new URL('efimeries/argies/index.html', ROOT), holidayPage());
@@ -1039,7 +1061,7 @@ await mkdir(new URL('en/hospitals/', ROOT), { recursive: true });
 await writeFile(new URL('en/index.html', ROOT), enIndex());
 await writeFile(new URL('en/hospitals/index.html', ROOT), hospPageEn());
 await mkdir(new URL('en/pharmacies/', ROOT), { recursive: true }); await writeFile(new URL('en/pharmacies/index.html', ROOT), enRedirect);
-for (const [a, en] of EN_LIST) { await mkdir(new URL(`en/pharmacies/${a.slug}/`, ROOT), { recursive: true }); await writeFile(new URL(`en/pharmacies/${a.slug}/index.html`, ROOT), areaPageEn(a, en)); }
+for (const [a, en] of EN_LIST) { await mkdir(new URL(`en/pharmacies/${a.slug}/`, ROOT), { recursive: true }); await writeFile(new URL(`en/pharmacies/${a.slug}/index.html`, ROOT), areaPageEn(a, en)); await writeFile(new URL(`en/pharmacies/${a.slug}/app.webmanifest`, ROOT), appManifest(`/en/pharmacies/${a.slug}/`, en, true)); }
 for (const g of GUIDES) { await mkdir(new URL(`odigoi/${g.slug}/`, ROOT), { recursive: true }); await writeFile(new URL(`odigoi/${g.slug}/index.html`, ROOT), guidePage(g)); }
 await writeFile(new URL('odigoi/index.html', ROOT), guidesIndex());
 await mkdir(new URL('widget/', ROOT), { recursive: true }); await writeFile(new URL('widget/index.html', ROOT), widgetPage());

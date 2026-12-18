@@ -1114,13 +1114,16 @@ map.on('moveend', () => {
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 (() => {
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  const count = (what) => { try { const f = document.createElement('iframe'); f.src = '/metrisi/' + what + '/'; f.hidden = true; document.body.append(f); setTimeout(() => f.remove(), 20000); } catch (e) {} }; // ίδια μέτρηση με το efimeries/kinito.js
+  if (standalone) { let first = true; try { first = !sessionStorage.getItem('app'); sessionStorage.setItem('app', '1'); } catch (e) {} if (first) count('anoigma'); }
   let visits = 0, dismissed = false;
   try { visits = +(localStorage.getItem('visits') || 0) + 1; localStorage.setItem('visits', visits); dismissed = !!localStorage.getItem('installX'); } catch (e) {}
   let prompt = null;
   const show = () => { if (!standalone && !dismissed && innerWidth < 860 && (visits >= 2 || prompt)) $('install').hidden = false; };
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); prompt = e; show(); });
-  addEventListener('appinstalled', () => { $('install').hidden = true; });
+  addEventListener('appinstalled', () => { count('egkatastasi'); $('install').hidden = true; });
   $('installBtn').onclick = async () => {
+    count('patima');
     if (prompt) { prompt.prompt(); const r = await prompt.userChoice.catch(() => null); prompt = null; if (r && r.outcome === 'accepted') $('install').hidden = true; return; }
     const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
     $('installHow').textContent = ios ? 'Στο Safari: πάτα το κουμπί Κοινοποίηση (τετράγωνο με βελάκι) και μετά «Προσθήκη στην οθόνη Αφετηρίας».'

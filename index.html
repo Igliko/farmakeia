@@ -32,7 +32,7 @@
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',wait_for_update:500});gtag('js',new Date());gtag('config','G-FSMVCGVBW1');</script>
 <!-- Google AdSense -->
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9034108335136717" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="/pages.css?v=c1f32779">
+<link rel="stylesheet" href="/pages.css?v=496090a2">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Ανοιχτά Φαρμακεία","alternateName":["Εφημερεύοντα Φαρμακεία","anoixtafarmakeia.gr"],"url":"https://anoixtafarmakeia.gr/","inLanguage":"el","description":"Εφημερεύοντα και ανοιχτά φαρμακεία σε όλη την Ελλάδα, σε χάρτη."}</script>
 <style>
 /* ---- αρχική ---- */
@@ -304,12 +304,15 @@ footer.sf{display:block;max-width:none;margin:48px 0 0;padding:0;border-top:1px 
   // ---- Βάλ' το στο κινητό ----
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const count = (what) => { try { const f = document.createElement('iframe'); f.src = '/metrisi/' + what + '/'; f.hidden = true; document.body.append(f); setTimeout(() => f.remove(), 20000); } catch (e) {} }; // ίδια μέτρηση με το efimeries/kinito.js
+  if (standalone) { let first = true; try { first = !sessionStorage.getItem('app'); sessionStorage.setItem('app', '1'); } catch (e) {} if (first) count('anoigma'); }
   let bip = null;
   addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); bip = e; });
-  addEventListener('appinstalled', () => { $('inst').hidden = true; $('tip').hidden = true; });
+  addEventListener('appinstalled', () => { count('egkatastasi'); $('inst').hidden = true; $('tip').hidden = true; });
   if (standalone) $('inst').hidden = true;
   const tip = (html) => { const t = $('tip'); t.innerHTML = html; t.hidden = false; };
   $('inst').onclick = async () => {
+    count('patima');
     try { gtag('event', 'install_click'); } catch (e) {}
     if (bip) { bip.prompt(); const r = await bip.userChoice.catch(() => null); bip = null; if (r && r.outcome === 'accepted') $('inst').hidden = true; return; }
     if (ios) tip('<b>Στο iPhone:</b> πάτα το κουμπί <b>Κοινοποίηση</b> κάτω στο Safari (το τετράγωνο με το βελάκι προς τα πάνω) και μετά <b>«Προσθήκη στην οθόνη Αφετηρίας»</b>. Θα το βρίσκεις σαν εφαρμογή.');
