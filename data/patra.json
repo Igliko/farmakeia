@@ -1,25 +1,7 @@
 {
- "updated": "2026-12-18T02:07",
+ "updated": "2026-12-18T08:31",
  "source": "https://www.vrisko.gr/efimeries-farmakeion/patra/",
  "pharmacies": [
-  {
-   "id": "2f761i2g3f1354440cac5dc0c3a_55be",
-   "name": "Αλατάκης Αντώνιος Α.",
-   "address": "Λυσίου 6 & Ηρώων, Άνωθεν Κέντρου Εκπαίδευσης Τεχνικού ( ΚΕΤΧ )",
-   "area": "Πάτρα",
-   "zip": "26331",
-   "phone": "2610243909",
-   "mapUrl": "https://www.vrisko.gr/details/map/2f761i2g3f1354440cac5dc0c3a_55be",
-   "slots": [
-    {
-     "from": "2026-12-17T21:00",
-     "to": "2026-12-18T08:30",
-     "type": "duty"
-    }
-   ],
-   "lat": 38.238988,
-   "lng": 21.753553
-  },
   {
    "id": "a_cb_1660b14c3deaebb4h6ad7_f73be",
    "name": "Νικόλαος Παπανικολάου και Σία ΟΕ",
