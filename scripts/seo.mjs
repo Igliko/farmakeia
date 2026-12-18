@@ -769,26 +769,24 @@ function widgetPage() {
 <body>
 ${top('/xartis/')}
 <main>
-<h1>Τα φαρμακεία της πόλης σου, στο κινητό ή στο site σου</h1>
-<p class="lead">Δωρεάν, χωρίς εγγραφή, και ενημερώνονται μόνα τους.</p>
-<h2>Για το κινητό σου</h2>
-<p>Βάλε ένα εικονίδιο στην οθόνη του κινητού σου. Με ένα πάτημα βλέπεις ποια φαρμακεία είναι ανοιχτά τώρα στην πόλη σου.</p>
-<p><label class="pick">Η πόλη σου <select id="kp">${opts}</select></label></p>
-<p><a class="cta" id="kgo" href="/efimeries/patra/#kinito">Συνέχεια</a></p>
-<h2 id="site">Για το site σου</h2>
-<p>Έχεις τοπικό site, blog ή σελίδα δήμου; Βάλε ένα κουτάκι με τα φαρμακεία που εφημερεύουν σήμερα. Ενημερώνεται μόνο του, οπότε δεν χρειάζεται να αντιγράφεις τις εφημερίες κάθε μέρα.</p>
+<h1>Εφημερεύοντα φαρμακεία σήμερα</h1>
 <div class="wg">
-<div>
-<p><label class="pick">Περιοχή <select id="wr">${opts}</select></label></p>
+<div class="wsel"><label class="pick">Η πόλη σου <select id="wr">${opts}</select></label></div>
+<div class="wview" id="wp"><iframe src="/widget/embed.html?r=patra" width="100%" height="460" style="max-width:480px;border:1px solid #d6e0db;border-radius:10px" title="Εφημερεύοντα φαρμακεία Πάτρα"></iframe></div>
+<div class="wact"><p><a class="cta" id="kgo" href="/efimeries/patra/#kinito">Βάλε το στο κινητό σου</a></p>
+<p><a href="#site">Βάλε το στο site σου</a></p>
+<p class="muted small">Δωρεάν, χωρίς εγγραφή. Ενημερώνεται μόνο του. Στο κινητό μπαίνει σαν εικονίδιο και ανοίγει με ένα πάτημα τα φαρμακεία της πόλης σου.</p></div>
+</div>
+<h2 id="site">Βάλε το στο site σου</h2>
+<p>Έχεις τοπικό site, blog ή σελίδα δήμου; Βάλε το κουτάκι που βλέπεις πιο πάνω. Ενημερώνεται μόνο του, οπότε δεν χρειάζεται να αντιγράφεις τις εφημερίες κάθε μέρα.</p>
+<div class="wcode">
 <p><label class="pick">Χρώματα <select id="wt"><option value="">Ανοιχτά</option><option value="dark">Σκούρα</option></select></label></p>
-<p><b>Ο κώδικας</b> (βάλ' τον εκεί που θες να φαίνεται):</p>
+<p><b>Ο κώδικας</b> για την πόλη που διάλεξες:</p>
 <textarea id="wc" rows="7" readonly spellcheck="false"></textarea>
 <p><button type="button" class="cta" id="wcopy">Αντιγραφή κώδικα</button></p>
 </div>
-<div><p class="muted small">Προεπισκόπηση</p><div id="wp"></div></div>
-</div>
 <h3>Πώς το βάζω</h3>
-<p>Διάλεξε περιοχή, πάτα «Αντιγραφή κώδικα» και επικόλλησέ τον στη σελίδα σου. Στο WordPress μπαίνει σε ένα μπλοκ «Προσαρμοσμένο HTML», στο Blogger σε gadget «HTML/JavaScript». Το κουτάκι δείχνει ποια φαρμακεία είναι ανοιχτά τώρα και ποια εφημερεύουν αργότερα σήμερα, με τηλέφωνο και οδηγίες, και ανανεώνεται μόνο του.</p>
+<p>Διάλεξε πόλη στην αρχή της σελίδας, πάτα «Αντιγραφή κώδικα» και επικόλλησέ τον στη σελίδα σου. Στο WordPress μπαίνει σε ένα μπλοκ «Προσαρμοσμένο HTML», στο Blogger σε gadget «HTML/JavaScript». Το κουτάκι δείχνει ποια φαρμακεία είναι ανοιχτά τώρα και ποια εφημερεύουν αργότερα σήμερα, με τηλέφωνο και οδηγίες, και ανανεώνεται μόνο του.</p>
 <p>Το μόνο που ζητάμε: άφησε το μικρό link κάτω από το κουτάκι. Έτσι βρίσκουν κι άλλοι τη σελίδα με όλες τις εφημερίες της περιοχής. Για οτιδήποτε γράψε μας στο <a href="mailto:info@anoixtafarmakeia.gr">info@anoixtafarmakeia.gr</a>.</p>
 </main>
 ${foot}
@@ -801,9 +799,7 @@ ${foot}
     const src = SITE + '/widget/embed.html?r=' + r.value + (t.value ? '&theme=' + t.value : '');
     return '<iframe src="' + src + '" width="100%" height="460" style="max-width:480px;border:1px solid #d6e0db;border-radius:10px" loading="lazy" title="Εφημερεύοντα φαρμακεία ' + name + '"></iframe>\\n<p style="font-size:13px;margin:4px 0 0">Πηγή: <a href="' + SITE + '/efimeries/' + r.value + '/">εφημερεύοντα φαρμακεία ' + name + '</a></p>';
   };
-  const kp = document.getElementById('kp'), go = () => { document.getElementById('kgo').href = '/efimeries/' + kp.value + '/#kinito'; };
-  kp.onchange = go; go();
-  const upd = () => { c.value = code(); pv.innerHTML = c.value.replace(SITE + '/widget/', '/widget/'); };
+  const upd = () => { c.value = code(); pv.innerHTML = c.value.split('\\n')[0].replace(SITE + '/widget/', '/widget/').replace(' loading="lazy"', ''); document.getElementById('kgo').href = '/efimeries/' + r.value + '/#kinito'; };
   r.onchange = t.onchange = upd; upd();
   b.onclick = async () => { try { await navigator.clipboard.writeText(c.value); } catch (e) { c.select(); document.execCommand('copy'); } b.textContent = 'Αντιγράφηκε'; setTimeout(() => (b.textContent = 'Αντιγραφή κώδικα'), 2000); };
 })();
