@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-18T00:07",
+ "updated": "2026-12-18T02:07",
  "source": "https://www.vrisko.gr/efimeries-farmakeion/patra/",
  "pharmacies": [
   {
@@ -19,24 +19,6 @@
    ],
    "lat": 38.238988,
    "lng": 21.753553
-  },
-  {
-   "id": "b52jbh0i34adbk70d_0cde1e3i1d1f6g",
-   "name": "Κονίδα Δήμητρα Κ.",
-   "address": "Θεοδότου 8 & Αμερικής",
-   "area": "Πάτρα",
-   "zip": "26442",
-   "phone": "2610452158",
-   "mapUrl": "https://www.vrisko.gr/details/map/b52jbh0i34adbk70d_0cde1e3i1d1f6g",
-   "slots": [
-    {
-     "from": "2026-12-17T21:00",
-     "to": "2026-12-18T02:00",
-     "type": "duty"
-    }
-   ],
-   "lat": 38.262687,
-   "lng": 21.747295
   },
   {
    "id": "a_cb_1660b14c3deaebb4h6ad7_f73be",
