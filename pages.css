@@ -145,7 +145,7 @@ header.hosp .map{background:#fff;color:var(--hred)}
 .wg .cta{border:0;cursor:pointer;font:inherit;font-weight:700}
 @media (max-width:760px){.wg{grid-template-columns:1fr}}
 /* «Βάλε το στο κινητό σου»: μόνο σε κινητό/τάμπλετ, και όχι όταν άνοιξε ήδη από το εικονίδιο */
-.kinito{display:none;margin:6px 0 18px}
+.kinito{display:none;margin:6px 0 18px;scroll-margin-top:140px}
 @media (hover:none) and (pointer:coarse){.kinito{display:block}}
 .kinito.on{display:block}
 @media (display-mode:standalone){.kinito,.kinito.on{display:none}}
