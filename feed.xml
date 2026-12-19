@@ -5,8 +5,9 @@
 <link rel="self" type="application/atom+xml" href="https://anoixtafarmakeia.gr/feed.xml"/>
 <link rel="hub" href="https://pubsubhubbub.appspot.com/"/>
 <id>https://anoixtafarmakeia.gr/</id>
-<updated>2026-12-19T08:38:00+02:00</updated>
+<updated>2026-12-19T09:08:00+02:00</updated>
 <author><name>Ανοιχτά Φαρμακεία</name></author>
+<entry><title>Εφημερεύοντα φαρμακεία Σκιάθος, Σάββατο 19/12</title><link href="https://anoixtafarmakeia.gr/efimeries/skiathos/"/><id>https://anoixtafarmakeia.gr/efimeries/skiathos/</id><updated>2026-12-19T09:08:00+02:00</updated><summary>Συστεγασμένα φαρμακεία Ζούχα Αργυρώ και Πρεβεζανος Ηλίας ΟΕ (09:00–09:00)</summary></entry>
 <entry><title>Εφημερεύοντα φαρμακεία Ηράκλειο, Σάββατο 19/12</title><link href="https://anoixtafarmakeia.gr/efimeries/irakleio/"/><id>https://anoixtafarmakeia.gr/efimeries/irakleio/</id><updated>2026-12-19T08:38:00+02:00</updated><summary>Βρέντζος Ιωάννης Δ. (08:30–23:00), Ζαχαρενάκης Ιωάννης Κ. (08:30–23:00), Καταλαγαριανού Ευαγγελία Ι. (08:30–23:00), Κοκκινάκη Μαρίνα (08:30–23:00), Μπαρμπαρήγου Αναστασία (08:30–23:00), Παπαδοβασιλάκη Θεονύμφη Γ. (08:30–23:00), Συστεγασμένα φαρμακεία Λουμπουνη Π Μπαλτουμας Κ ΟΕ (08:30–23:00), Μαρκάκης Κωνσταντίνος Ε. (22:00–08:30)</summary></entry>
 <entry><title>Εφημερεύοντα φαρμακεία Χανιά, Σάββατο 19/12</title><link href="https://anoixtafarmakeia.gr/efimeries/xania/"/><id>https://anoixtafarmakeia.gr/efimeries/xania/</id><updated>2026-12-19T08:38:00+02:00</updated><summary>Μονοτράκη Γεωργία Σ. (08:30–22:00), Βαμβουκας Αναστάσιος (08:30–22:00), Αναστασάκης Θρασύβουλος Ε. (08:30–14:30, 17:30–08:30), Ελένη Αδοντακη και Σία ΟΕ (08:30–22:00), Κυριακάκη Ελένη Μ. (08:30–22:00), Σολιδάκη Ελένη Γ. (08:30–22:00), Ψαρουδάκη Αφροδίτη (08:30–20:00)</summary></entry>
 <entry><title>Εφημερεύοντα φαρμακεία Ρόδος, Σάββατο 19/12</title><link href="https://anoixtafarmakeia.gr/efimeries/rodos/"/><id>https://anoixtafarmakeia.gr/efimeries/rodos/</id><updated>2026-12-19T08:38:00+02:00</updated><summary>Αλαφάκη Τσαμπίκα - Ελευθερία (08:30–20:30), Υψηλάντης Ζαχαρίας Ι. (08:30–13:30, 16:30–08:30)</summary></entry>
@@ -156,5 +157,4 @@
 <entry><title>Εφημερεύοντα φαρμακεία Πάρος, Σάββατο 19/12</title><link href="https://anoixtafarmakeia.gr/efimeries/paros/"/><id>https://anoixtafarmakeia.gr/efimeries/paros/</id><updated>2026-12-19T08:08:00+02:00</updated><summary>Ιωάννης Γραβαρης και Σία ΟΕ (08:00–08:00)</summary></entry>
 <entry><title>Εφημερεύοντα φαρμακεία Μύρινα, Σάββατο 19/12</title><link href="https://anoixtafarmakeia.gr/efimeries/myrina/"/><id>https://anoixtafarmakeia.gr/efimeries/myrina/</id><updated>2026-12-19T08:08:00+02:00</updated><summary>Παλαίστρου Ειρήνη Ε. (08:00–08:00)</summary></entry>
 <entry><title>Εφημερεύοντα φαρμακεία Παππάδος, Σάββατο 19/12</title><link href="https://anoixtafarmakeia.gr/efimeries/pappados/"/><id>https://anoixtafarmakeia.gr/efimeries/pappados/</id><updated>2026-12-19T08:08:00+02:00</updated><summary>Σκαρλάτος Στυλιανός Ε. (08:00–08:00)</summary></entry>
-<entry><title>Εφημερεύοντα φαρμακεία Κυπαρισσία, Σάββατο 19/12</title><link href="https://anoixtafarmakeia.gr/efimeries/kyparissia/"/><id>https://anoixtafarmakeia.gr/efimeries/kyparissia/</id><updated>2026-12-19T08:08:00+02:00</updated><summary>Τολόγλου Σοφία Γ. (08:00–08:00)</summary></entry>
 </feed>
