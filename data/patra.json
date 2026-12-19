@@ -1,25 +1,7 @@
 {
- "updated": "2026-12-19T02:12",
+ "updated": "2026-12-19T08:08",
  "source": "https://www.vrisko.gr/efimeries-farmakeion/patra/",
  "pharmacies": [
-  {
-   "id": "ae__ai72_b7dba2cc62j3b6c130_1a5b",
-   "name": "Αποστολόπουλος Ανδρέας Μ.",
-   "address": "Αγίου Κωνσταντίνου 44",
-   "area": "Έξω Αγυιά",
-   "zip": "26442",
-   "phone": "2610438200",
-   "mapUrl": "https://www.vrisko.gr/details/map/ae__ai72_b7dba2cc62j3b6c130_1a5b",
-   "slots": [
-    {
-     "from": "2026-12-18T21:00",
-     "to": "2026-12-19T08:00",
-     "type": "duty"
-    }
-   ],
-   "lat": 38.271028,
-   "lng": 21.744446
-  },
   {
    "id": "a66c52_g705k3cdg2jagd_be0_1k1a22",
    "name": "Γαλάνης Ιωάννης Α.",
