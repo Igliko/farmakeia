@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-19T17:20",
+ "updated": "2026-12-19T20:15",
  "source": "https://www.vrisko.gr/efimeries-farmakeion/patra/",
  "pharmacies": [
   {
@@ -39,24 +39,6 @@
    "lng": 21.73601
   },
   {
-   "id": "a_cb_1660b14c3deaebb4h6ad7_f73be",
-   "name": "Νικόλαος Παπανικολάου και Σία ΟΕ",
-   "address": "Γλαύκου 9, Εντός Στοάς Patra Mall",
-   "area": "Περιβόλα",
-   "zip": "26332",
-   "phone": "2610644006",
-   "mapUrl": "https://www.vrisko.gr/details/map/a_cb_1660b14c3deaebb4h6ad7_f73be",
-   "slots": [
-    {
-     "from": "2026-12-19T08:00",
-     "to": "2026-12-19T20:00",
-     "type": "extended"
-    }
-   ],
-   "lat": 38.210312,
-   "lng": 21.763538
-  },
-  {
    "id": "5a_a__aja17eafaj760a6k0436df1571",
    "name": "Παπαδόπουλος Παναγιώτης Φ. (PHARMACY4U.GR - ΠΑΠΑΔΟΠΟΥΛΟΣ ΠΑΝΑΓΙΩΤΗΣ ΚΑΙ ΣΙΑ ΟΕ)",
    "address": "Γιαννιτσών 4, Έναντι ΙΚΑ Αγίου Αλεξίου",
@@ -69,51 +51,10 @@
      "from": "2026-12-19T08:00",
      "to": "2026-12-19T21:00",
      "type": "duty"
-    },
-    {
-     "from": "2026-12-19T08:00",
-     "to": "2026-12-19T20:00",
-     "type": "extended"
     }
    ],
    "lat": 38.255745,
    "lng": 21.73892
-  },
-  {
-   "id": "6f3gb116__cfde7g0b661a7c1eck3j7b",
-   "name": "Παπαθανάσης Δαμιανός Α.",
-   "address": "Νέα Εθνική Οδός Πατρών - Αθηνών & Αμερικής, Εντός Στοάς Σούπερ Μάρκετ ΑΒ Βασιλόπουλος",
-   "area": "Πάτρα",
-   "zip": "26441",
-   "phone": "2610425352",
-   "mapUrl": "https://www.vrisko.gr/details/map/6f3gb116__cfde7g0b661a7c1eck3j7b",
-   "slots": [
-    {
-     "from": "2026-12-19T08:00",
-     "to": "2026-12-19T20:00",
-     "type": "extended"
-    }
-   ],
-   "lat": 38.261583,
-   "lng": 21.749788
-  },
-  {
-   "id": "c0df1c2acecc401faea14ba6_g0_0a_3",
-   "name": "Πασλή Ελισάβετ Κ.",
-   "address": "Κιλκίς 41",
-   "area": "Πλατεία Αγίας Σοφίας",
-   "zip": "26223",
-   "phone": "2610452209",
-   "mapUrl": "https://www.vrisko.gr/details/map/c0df1c2acecc401faea14ba6_g0_0a_3",
-   "slots": [
-    {
-     "from": "2026-12-19T08:00",
-     "to": "2026-12-19T20:00",
-     "type": "extended"
-    }
-   ],
-   "lat": 38.256354,
-   "lng": 21.743374
   },
   {
    "id": "cg3a_ja25_bhba5fd3akac3i573jb12c",
@@ -132,24 +73,6 @@
    ],
    "lat": 38.232077,
    "lng": 21.757041
-  },
-  {
-   "id": "4f3ebk73da3f_55daga221465g1c_5ck",
-   "name": "Σύρος Γεώργιος (GREEN PHARMACY LAB ΜΟΝΟΠΡΟΣΩΠΗ ΕΠΕ)",
-   "address": "Λεωφόρος Παπανδρέου Γεωργίου 44-48, Πλησίον Νοσοκομείου Αγίου Ανδρέα",
-   "area": "Πάτρα",
-   "zip": "26226",
-   "phone": "2616009264",
-   "mapUrl": "https://www.vrisko.gr/details/map/4f3ebk73da3f_55daga221465g1c_5ck",
-   "slots": [
-    {
-     "from": "2026-12-19T08:00",
-     "to": "2026-12-19T20:00",
-     "type": "extended"
-    }
-   ],
-   "lat": 38.233958,
-   "lng": 21.745693
   },
   {
    "id": "7a3_0600c53aa3db7_cb3e53dgb5b2_h",
@@ -186,42 +109,6 @@
    ],
    "lat": 38.239812,
    "lng": 21.741811
-  },
-  {
-   "id": "47ac7kabcd431gagbe407e261d16aaai",
-   "name": "Θεοδωρακοπούλου Δήμητρα Θ.",
-   "address": "Ηρώων Πολυτεχνείου 44-46 & Πέντε Πηγαδιών 2",
-   "area": "Μαρίνα",
-   "zip": "26441",
-   "phone": "2610452474",
-   "mapUrl": "https://www.vrisko.gr/details/map/47ac7kabcd431gagbe407e261d16aaai",
-   "slots": [
-    {
-     "from": "2026-12-19T08:30",
-     "to": "2026-12-19T20:00",
-     "type": "extended"
-    }
-   ],
-   "lat": 38.259481,
-   "lng": 21.738681
-  },
-  {
-   "id": "266b4g50d3413fb14f335i5d2g6_dfb3",
-   "name": "Ράγγου Μαρία Γ.",
-   "address": "Ανθείας 83, Πλησίον Εργατικών Κατοικιών",
-   "area": "Πάτρα",
-   "zip": "26333",
-   "phone": "2610313868",
-   "mapUrl": "https://www.vrisko.gr/details/map/266b4g50d3413fb14f335i5d2g6_dfb3",
-   "slots": [
-    {
-     "from": "2026-12-19T09:00",
-     "to": "2026-12-19T20:00",
-     "type": "extended"
-    }
-   ],
-   "lat": 38.223307,
-   "lng": 21.727612
   },
   {
    "id": "2g564baab_36be4_11155_0c5_df0007",
