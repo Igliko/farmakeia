@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-21T08:37",
+ "updated": "2026-12-21T13:31",
  "source": "https://www.vrisko.gr/efimeries-farmakeion/patra/",
  "pharmacies": [
   {
@@ -296,11 +296,6 @@
    "phone": "2610590336",
    "mapUrl": "https://www.vrisko.gr/details/map/616h3j7ac3c_2dcg6ga7ac365e7i5bd_",
    "slots": [
-    {
-     "from": "2026-12-21T09:00",
-     "to": "2026-12-21T13:30",
-     "type": "duty"
-    },
     {
      "from": "2026-12-21T17:30",
      "to": "2026-12-21T22:30",
