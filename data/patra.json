@@ -1,25 +1,7 @@
 {
- "updated": "2026-12-21T21:00",
+ "updated": "2026-12-21T22:31",
  "source": "https://www.vrisko.gr/efimeries-farmakeion/patra/",
  "pharmacies": [
-  {
-   "id": "616h3j7ac3c_2dcg6ga7ac365e7i5bd_",
-   "name": "Γκούμα Λαμπρινή Γ.",
-   "address": "Καλλιθέα & Εθνική Οδός Πατρών - Τριπόλεως",
-   "area": "Πάτρα",
-   "zip": "26500",
-   "phone": "2610590336",
-   "mapUrl": "https://www.vrisko.gr/details/map/616h3j7ac3c_2dcg6ga7ac365e7i5bd_",
-   "slots": [
-    {
-     "from": "2026-12-21T17:30",
-     "to": "2026-12-21T22:30",
-     "type": "duty"
-    }
-   ],
-   "lat": 38.161822,
-   "lng": 21.728647
-  },
   {
    "id": "1i4d706405bj0cc6_f4gbg7i5d1aa276",
    "name": "Ευθυμίου Πηνελόπη Δ. (ΣΥΣΤΕΓΑΣΜΕΝΑ ΦΑΡΜΑΚΕΙΑ ΕΥΘΥΜΙΟΥ ΠΗΝΕΛΟΠΗ - ΕΥΓΕΝΙΑ ΑΚΡΙΩΤΗΣ ΣΑΡΑΝΤΗΣ - ΠΑΥΛΟΣ ΟΕ)",
