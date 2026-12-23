@@ -244,7 +244,7 @@ const top = (mapHref, hosp) => hosp ? `<header class="hosp"><div class="bar">
   <a class="map" href="${mapHref}">Χάρτης</a>
 </div></header>`;
 const BEACON = `<!-- Cloudflare Web Analytics: πόσοι μπαίνουν (χωρίς cookies) --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "${CF}"}'></script><!-- End Cloudflare Web Analytics -->`;
-const foot = `<p class="rep">Βρήκες λάθος (κλειστό φαρμακείο, λάθος τηλέφωνο ή διεύθυνση); Γράψε μας στο <a href="mailto:info@anoixtafarmakeia.gr?subject=${encodeURIComponent('Αναφορά λάθους')}">info@anoixtafarmakeia.gr</a></p><footer><a href="/">Αρχική</a><a href="/xartis/">Χάρτης</a><a href="/efimeries/">Εφημερίες ανά περιοχή</a><a href="/nosokomeia/">Νοσοκομεία</a><a href="/odigoi/">Οδηγοί</a><a href="/widget/">Στο κινητό ή στο site σου</a><a href="/about.html">Σχετικά &amp; επικοινωνία</a><a href="/privacy.html">Πολιτική απορρήτου</a><span>© 2026 anoixtafarmakeia.gr</span></footer>
+const foot = `<p class="rep">Βρήκες λάθος (κλειστό φαρμακείο, λάθος τηλέφωνο ή διεύθυνση); Γράψε μας στο <a href="mailto:info@anoixtafarmakeia.gr?subject=${encodeURIComponent('Αναφορά λάθους')}">info@anoixtafarmakeia.gr</a></p><footer><a href="/">Αρχική</a><a href="/xartis/">Χάρτης</a><a href="/efimeries/">Εφημερίες ανά περιοχή</a><a href="/nosokomeia/">Νοσοκομεία</a><a href="/odigoi/">Οδηγοί</a><a href="/widget/">Στο κινητό ή στο site σου</a><a href="/about.html">Σχετικά &amp; επικοινωνία</a><a href="/privacy.html">Πολιτική απορρήτου</a><a href="/oroi.html">Όροι χρήσης</a><span>© 2026 anoixtafarmakeia.gr</span></footer>
 ${BEACON}`;
 const crumbs = (items) => ({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: items.map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE + path })) });
 // «Βάλε το στο κινητό σου»: κουμπί (φαίνεται μόνο σε κινητό, δες pages.css) και το manifest της κάθε πόλης. Η λογική είναι στο efimeries/kinito.js
@@ -570,6 +570,26 @@ function hoursToday() {
   return `<p class="box"><span data-nosnippet><b>Σήμερα, ${dayTag}:</b> ${txt}. <a href="/">Δες ποια είναι ανοιχτά τώρα κοντά σου</a>.</span></p>`;
 }
 const GUIDES = [
+  { slug: 'efimereyon-i-dianyktereyon', title: 'Εφημερεύον, διανυκτερεύον ή διευρυμένο: ποια η διαφορά', head: 'Διανυκτερεύον ή εφημερεύον φαρμακείο: ποια η διαφορά και οι ώρες', desc: 'Τι σημαίνει εφημερεύον, διημερεύον, διανυκτερεύον και διευρυμένο ωράριο, ποιες ώρες είναι ανοιχτό το καθένα και ποιο χρειάζεσαι ανάλογα με την ώρα.', read: 4, src: [['Ωράριο φαρμακείων: άρθρο 257 ν. 4512/2018 (Οδηγός του Πολίτη)', 'https://www.odigostoupoliti.eu/allages-sto-orario-leitourgias-farmakeion/amp/']], body: `
+<p class="lead">Αν είναι πριν από τις 21:00, σου κάνει οποιοδήποτε ανοιχτό φαρμακείο. Αν είναι αργά τη νύχτα, χρειάζεσαι ένα που <b>διανυκτερεύει</b>. Όλα τα διανυκτερεύοντα εφημερεύουν, αλλά δεν διανυκτερεύουν όλα τα εφημερεύοντα.</p>
+<table class="hours"><thead><tr><th>Λέξη</th><th>Συνηθισμένες ώρες</th><th>Τι είναι</th></tr></thead><tbody>
+<tr><td><b>Κανονικό ωράριο</b></td><td>πρωί, και κάποια απογεύματα</td><td>Οι ώρες που δουλεύουν τα περισσότερα. Δες το <a href="/odigoi/orario-farmakeion/">ωράριο ανά μέρα</a></td></tr>
+<tr><td><b>Διευρυμένο ωράριο</b></td><td>συχνά 08:00–21:00</td><td>Το φαρμακείο διάλεξε μόνο του να δουλεύει παραπάνω</td></tr>
+<tr><td><b>Διημερεύον</b></td><td>08:00–21:00</td><td>Έχει βάρδια την ημέρα</td></tr>
+<tr><td><b>Διανυκτερεύον</b></td><td>21:00–08:00</td><td>Έχει βάρδια τη νύχτα</td></tr>
+<tr><td><b>Εφημερεύον</b></td><td>και τα δύο παραπάνω</td><td>Η γενική λέξη για όποιο έχει βάρδια</td></tr>
+</tbody></table>
+<h2>Γιατί μπερδευόμαστε</h2>
+<p>Ο νόμος μιλάει για «διημέρευση» και «διανυκτέρευση». Στην καθημερινή γλώσσα τα λέμε και τα δύο «εφημερία». Έτσι, όταν μια λίστα γράφει «εφημερεύει», δεν ξέρεις αν το φαρμακείο κλείνει στις 21:00 ή μένει ανοιχτό ως το πρωί. Κοίτα πάντα την ώρα που κλείνει, όχι μόνο τη λέξη. Γι' αυτό σε κάθε σελίδα περιοχής γράφουμε δίπλα σε κάθε φαρμακείο ως τι ώρα είναι ανοιχτό.</p>
+<h2>Στην πράξη οι ώρες διαφέρουν</h2>
+<p>Στο πρόγραμμα της 23ης Δεκεμβρίου 2026 που συγκεντρώσαμε από όλη τη χώρα, βρήκαμε βάρδιες 08:00–08:00 (ολόκληρο 24ωρο), 08:00–21:00, 08:00–23:00, 17:00–08:00 και 21:00–08:00. Σε μικρές πόλεις συνηθίζεται ένα φαρμακείο να κάνει όλο το 24ωρο. Σε μεγάλες, άλλα κλείνουν στις 23:00 και λίγα συνεχίζουν ως το πρωί.</p>
+<h2>Η εφημερία είναι υποχρέωση, το διευρυμένο επιλογή</h2>
+<p>Στις εφημερίες συμμετέχουν όλα τα φαρμακεία με τη σειρά, εκτός από όσα έχουν πάρει απαλλαγή. Το διευρυμένο ωράριο το δηλώνει ο φαρμακοποιός και δεν είναι υποχρεωμένος από τον νόμο να είναι ανοιχτός κάθε ώρα που δήλωσε. Αν λοιπόν έχεις να διαλέξεις ανάμεσα στα δύο αργά το απόγευμα, το εφημερεύον είναι πιο σίγουρο.</p>
+<h2>Ποιο χρειάζεσαι τώρα</h2>
+<ul><li><b>Καθημερινή, 15:00:</b> διευρυμένο ή εφημερεύον.</li><li><b>Κυριακή, 11:00:</b> εφημερεύον. Δες <a href="/odigoi/anoixta-farmakeia-kyriaki/">τι ισχύει την Κυριακή</a>.</li><li><b>Οποιαδήποτε μέρα, 02:00:</b> διανυκτερεύον. Πρόσεξε την ημερομηνία: στις 02:00 της Τρίτης ισχύει ακόμα η βάρδια που ξεκίνησε το βράδυ της Δευτέρας.</li></ul>
+<h2>Τι να περιμένεις τη νύχτα</h2>
+<ul><li>Η πόρτα μπορεί να είναι κλειδωμένη. Ψάξε κουδούνι ή παραθυράκι.</li><li>Σε μικρά μέρη ο φαρμακοποιός μπορεί να μην είναι μέσα, και στην πόρτα να υπάρχει τηλέφωνο για να τον καλέσεις.</li><li>Στα κλειστά φαρμακεία υπάρχει πίνακας με όσα έχουν βάρδια. Αν δεν έχεις ίντερνετ, πήγαινε στο κοντινότερο και διάβασέ τον.</li><li>Τηλεφώνησε πριν ξεκινήσεις και ρώτα αν έχουν το φάρμακο. Τη νύχτα δεν μπορούν να το παραγγείλουν.</li></ul>
+<div class="box">Σε επείγον μην ψάχνεις φαρμακείο: κάλεσε το <b>166</b> ή το <b>112</b>.</div>` },
   { slug: 'farmakeio-spitiou', title: 'Τι να έχεις στο φαρμακείο του σπιτιού', desc: 'Μια απλή λίστα με τα βασικά που καλό είναι να υπάρχουν σε κάθε σπίτι για μικροτραυματισμούς, πυρετό και πρώτες βοήθειες.', read: 3, body: `
 <p class="lead">Τα περισσότερα μικρά προβλήματα συμβαίνουν βράδυ ή Κυριακή, όταν τα φαρμακεία είναι κλειστά. Ένα μικρό κουτί στο σπίτι σε γλιτώνει από τρεχάματα.</p>
 <h2>Για πληγές και μικροτραυματισμούς</h2>
@@ -581,7 +601,7 @@ const GUIDES = [
 <h2>Πώς να το φυλάς</h2>
 <ul><li>Σε δροσερό και ξηρό μέρος, όχι στο μπάνιο, όπου έχει υγρασία.</li><li>Ψηλά, μακριά από παιδιά.</li><li>Κοίτα μία φορά τον χρόνο τις ημερομηνίες λήξης. Τα ληγμένα φάρμακα πήγαινέ τα σε φαρμακείο για ασφαλή απόρριψη, μην τα πετάς στα σκουπίδια.</li></ul>
 <div class="box">Αυτή η λίστα είναι γενική και δεν αντικαθιστά τη συμβουλή γιατρού ή φαρμακοποιού. Για το τι φάρμακο και ποια δόση ταιριάζει σε σένα ή στο παιδί σου, ρώτα τον φαρμακοποιό σου.</div>` },
-  { slug: 'orario-farmakeion', title: 'Ωράριο φαρμακείων: τι ώρα ανοίγουν και κλείνουν', head: 'Ωράριο φαρμακείων σήμερα: τι ώρα ανοίγουν και κλείνουν', desc: 'Τι ώρα ανοίγουν και κλείνουν τα φαρμακεία κάθε μέρα: πρωί, απόγευμα, Σάββατο και Κυριακή, χειμώνα και καλοκαίρι. Και ποια είναι ανοιχτά το μεσημέρι και το βράδυ.', read: 3, body: `
+  { slug: 'orario-farmakeion', title: 'Ωράριο φαρμακείων: τι ώρα ανοίγουν και κλείνουν', head: 'Ωράριο φαρμακείων σήμερα: τι ώρα ανοίγουν και κλείνουν', desc: 'Τι ώρα ανοίγουν και κλείνουν τα φαρμακεία κάθε μέρα: πρωί, απόγευμα, Σάββατο και Κυριακή, χειμώνα και καλοκαίρι. Και ποια είναι ανοιχτά το μεσημέρι και το βράδυ.', read: 5, src: [['Ωράριο φαρμακείων: άρθρο 257 ν. 4512/2018 (Οδηγός του Πολίτη)', 'https://www.odigostoupoliti.eu/allages-sto-orario-leitourgias-farmakeion/amp/']], body: `
 <p class="lead">Τα φαρμακεία ανοίγουν συνήθως στις 08:00 και κλείνουν το μεσημέρι, στις 14:00 ή 14:30. Στις περισσότερες πόλεις ανοίγουν ξανά το απόγευμα Τρίτη, Πέμπτη και Παρασκευή. Σάββατο ανοίγουν όσα έχουν διευρυμένο ωράριο ή εφημερεύουν, και Κυριακή μόνο όσα εφημερεύουν.</p>
 ${hoursToday()}
 <h2>Ωράριο φαρμακείων ανά μέρα</h2>
@@ -602,6 +622,17 @@ ${hoursToday()}
 <li><b>Λάρισα:</b> το απόγευμα ανοίγουν Δευτέρα, Τετάρτη και Παρασκευή, όχι Τρίτη και Πέμπτη. Δες και τα <a href="/efimeries/larisa/">εφημερεύοντα φαρμακεία στη Λάρισα</a>.</li>
 </ul>
 <p>Για ένα συγκεκριμένο φαρμακείο, το πιο σίγουρο είναι ένα τηλεφώνημα. Τηλέφωνα για κάθε πόλη θα βρεις στις <a href="/efimeries/">εφημερίες ανά περιοχή</a>.</p>
+<h2>Γιατί δεν έχουν όλα το ίδιο ωράριο</h2>
+<p>Ο νόμος ζητάει από κάθε φαρμακείο να ανοίγει τουλάχιστον <b>40 ώρες την εβδομάδα</b>, από Δευτέρα ως Παρασκευή και μέσα στο διάστημα 08:00–21:00. Το πώς μοιράζονται αυτές οι ώρες το αποφασίζει η Περιφέρεια μαζί με τον τοπικό Φαρμακευτικό Σύλλογο. Γι' αυτό η Λάρισα ανοίγει άλλα απογεύματα από την Αθήνα.</p>
+<p>Όποιο φαρμακείο θέλει, μπορεί να δηλώσει ότι θα δουλεύει περισσότερο. Αυτό είναι το <b>διευρυμένο ωράριο</b>. Το πιο συνηθισμένο στα προγράμματα που συγκεντρώνουμε είναι 08:00–21:00 χωρίς διακοπή, αλλά πολλά δηλώνουν μόνο τα απογεύματα, π.χ. 17:00–21:00.</p>
+<h2>Τι αλλάζει χειμώνα και καλοκαίρι</h2>
+<p>Το πρωινό μένει ίδιο. Αλλάζει το απόγευμα: τον χειμώνα ανοίγουν συνήθως στις 17:00 και το καλοκαίρι στις 17:30, και κλείνουν αργότερα. Η αλλαγή γίνεται κοντά στην αλλαγή της ώρας, όμως την ακριβή μέρα την ανακοινώνει κάθε Σύλλογος, οπότε εκείνες τις εβδομάδες ένα τηλεφώνημα σε γλιτώνει από άσκοπη διαδρομή.</p>
+<h2>Τρία παραδείγματα</h2>
+<ul>
+<li><b>Δευτέρα, 18:00.</b> Στις περισσότερες πόλεις το κανονικό ωράριο τελείωσε στις 14:30. Ψάξε φαρμακείο με διευρυμένο ωράριο ή εφημερία.</li>
+<li><b>Πέμπτη, 15:30.</b> Είναι η μεσημεριανή διακοπή. Αν δεν βιάζεσαι, τα περισσότερα ανοίγουν ξανά στις 17:00 ή 17:30.</li>
+<li><b>Σάββατο, 22:00.</b> Τα περισσότερα διευρυμένα έχουν κλείσει. Χρειάζεσαι φαρμακείο που <a href="/odigoi/efimereyon-i-dianyktereyon/">διανυκτερεύει</a>.</li>
+</ul>
 <h2>Ποια φαρμακεία είναι ανοιχτά το μεσημέρι</h2>
 <p>Από τις 14:00 ως τις 17:00 ή 17:30 τα περισσότερα κλείνουν. Ανοιχτά μένουν όσα έχουν <b>διευρυμένο ωράριο</b>, δηλαδή δουλεύουν συνεχόμενα από το πρωί ως το βράδυ, και όσα εφημερεύουν εκείνη τη μέρα. Το ίδιο ισχύει για τα απογεύματα Δευτέρας και Τετάρτης.</p>
 <h2>Σάββατο, Κυριακή και αργίες</h2>
@@ -610,7 +641,7 @@ ${hoursToday()}
 <p>Για να υπάρχει πάντα κάποιο ανοιχτό, ο τοπικός Φαρμακευτικός Σύλλογος ορίζει κάθε μέρα ποια φαρμακεία <b>εφημερεύουν</b>. Σε μεγάλες πόλεις κάποια μένουν ανοιχτά όλη τη νύχτα (<b>διανυκτερεύουν</b>). Σε μικρά μέρη μπορεί να εφημερεύει μόνο ένα για όλη την περιοχή. Περισσότερα στον <a href="/odigos.html">οδηγό εφημεριών</a>.</p>
 <h2>Πώς βρίσκεις ποιο είναι ανοιχτό τώρα</h2>
 <p>Στην <a href="/">αρχική σελίδα</a> πάτα «Βρες τα πιο κοντινά μου» και βλέπεις αμέσως ποια είναι ανοιχτά αυτή τη στιγμή και ως τι ώρα. Ή διάλεξε την <a href="/efimeries/">περιοχή σου</a> για το σημερινό πρόγραμμα. Επειδή οι εφημερίες αλλάζουν καμιά φορά τελευταία στιγμή, πάρε τηλέφωνο πριν πας.</p>` },
-  { slug: 'farmakeio-stis-diakopes', title: 'Φαρμακείο σε διακοπές, νησί ή Κυριακή', desc: 'Πώς βρίσκεις ανοιχτό φαρμακείο όταν είσαι σε άγνωστο μέρος, σε νησί, σε χωριό ή Κυριακή, και τι να έχεις μαζί σου στις διακοπές.', read: 2, body: `
+  { slug: 'farmakeio-stis-diakopes', title: 'Φαρμακείο σε διακοπές, νησί ή Κυριακή', desc: 'Πώς βρίσκεις ανοιχτό φαρμακείο όταν είσαι σε άγνωστο μέρος, σε νησί, σε χωριό ή Κυριακή, και τι να έχεις μαζί σου στις διακοπές.', read: 4, src: [['ΕΟΠΥΥ, Εθνικό Σημείο Επαφής: διασυνοριακές συνταγές (αγγλικά)', 'https://eu-healthcare.eopyy.gov.gr/en/medicines-and-medical-devices/cross-border-prescriptions/'],['ΕΟΠΥΥ, Εθνικό Σημείο Επαφής: περίθαλψη με ευρωπαϊκή κάρτα (αγγλικά)', 'https://eu-healthcare.eopyy.gov.gr/en/healthcare-in-greece/accessing-health-services-in-greece-for-eu-citizens/emergency-care-for-ehic-holders/']], body: `
 <p class="lead">Σε άγνωστο μέρος δεν ξέρεις πού είναι το φαρμακείο ούτε ποιο εφημερεύει. Λίγα πράγματα που βοηθάνε.</p>
 <h2>Βρες το πιο κοντινό ανοιχτό</h2>
 <p>Άνοιξε το <a href="/">anoixtafarmakeia.gr</a> και πάτα «Βρες τα πιο κοντινά μου». Βλέπεις τα ανοιχτά φαρμακεία γύρω σου, πόσο μακριά είναι και οδηγίες για να πας. Αν δεν θες να δώσεις τοποθεσία, γράψε το όνομα του χωριού ή της πόλης.</p>
@@ -620,6 +651,13 @@ ${hoursToday()}
 <p>Εφημερεύοντα φαρμακεία σε: <a href="/efimeries/rodos/">Ρόδο</a>, <a href="/efimeries/kos/">Κω</a>, <a href="/efimeries/kerkyra/">Κέρκυρα</a>, <a href="/efimeries/zakynthos/">Ζάκυνθο</a>, <a href="/efimeries/argostoli/">Κεφαλονιά</a>, <a href="/efimeries/leykada/">Λευκάδα</a>, <a href="/efimeries/thira/">Σαντορίνη</a>, <a href="/efimeries/naksos/">Νάξο</a>, <a href="/efimeries/paros/">Πάρο</a>, <a href="/efimeries/skiathos/">Σκιάθο</a>, <a href="/efimeries/irakleio/">Ηράκλειο</a>, <a href="/efimeries/xania/">Χανιά</a>, <a href="/efimeries/rethymno/">Ρέθυμνο</a>.</p>
 <h2>Κυριακές και αργίες</h2>
 <p>Τις Κυριακές και τις αργίες είναι ανοιχτά μόνο όσα εφημερεύουν. Στην <a href="/efimeries/">σελίδα της περιοχής σου</a> βλέπεις ποια εφημερεύουν σήμερα.</p>
+<h2>Σου τελείωσε το φάρμακο μακριά από το σπίτι</h2>
+<ol><li>Αν έχεις ενεργή <a href="/odigoi/ayli-syntagi/">άυλη συνταγή</a>, την εκτελείς σε οποιοδήποτε φαρμακείο της χώρας, όχι μόνο στη γειτονιά σου.</li><li>Αν δεν έχεις, τηλεφώνησε στον γιατρό σου. Για αγωγή που παίρνεις σταθερά μπορεί να σου γράψει συνταγή και να έρθει με μήνυμα στο κινητό.</li><li>Αν δεν τον βρίσκεις, πήγαινε στο κοντινότερο Κέντρο Υγείας με το κουτί του φαρμάκου.</li></ol>
+<p>Σε μικρό νησί το φαρμακείο μπορεί να περιμένει το πλοίο για να φέρει κάτι σπάνιο. Μη φτάσεις στο τελευταίο χάπι.</p>
+<h2>Συνταγή από άλλη χώρα της Ευρώπης</h2>
+<p>Μια συνταγή από χώρα της ΕΕ ισχύει στην Ελλάδα, αρκεί να γράφει ολόκληρο το όνομα και την ημερομηνία γέννησης του ασθενή, την ημερομηνία έκδοσης, τα στοιχεία και την υπογραφή του γιατρού, και το φάρμακο με την κοινή (όχι εμπορική) ονομασία, μορφή, ποσότητα και δόση. Να την έχεις <b>τυπωμένη</b>: ηλεκτρονικά η Ελλάδα ανταλλάσσει συνταγές μόνο με λίγες χώρες. Πληρώνεις στο φαρμακείο, κρατάς την απόδειξη και ρωτάς το ταμείο σου για επιστροφή.</p>
+<h2>Φιλοξενείς κάποιον από το εξωτερικό;</h2>
+<p>Όποιος έχει Ευρωπαϊκή Κάρτα Ασφάλισης Ασθένειας (ΕΚΑΑ) περιθάλπεται στα δημόσια νοσοκομεία και τα Κέντρα Υγείας δείχνοντας την κάρτα και ταυτότητα ή διαβατήριο. Στείλε του τον <a href="/en/guide/">αγγλικό οδηγό</a> μας.</p>
 <h2>Τι να έχεις μαζί σου</h2>
 <ul><li>Αρκετή ποσότητα από τα φάρμακα που παίρνεις κάθε μέρα, και τη συνταγή τους</li><li>Αντηλιακό, τσιρότα, ένα παυσίπονο που σου κάνει</li><li>Τα τηλέφωνα: <b>166</b> (ΕΚΑΒ) και <b>112</b>, που δουλεύει σε όλη την Ευρώπη</li></ul>
 <div class="box">Σε επείγον μην ψάχνεις φαρμακείο: πάρε <b>166</b> ή <b>112</b>.</div>` },
@@ -652,7 +690,7 @@ ${hoursToday()}
 <h2>Στις μεγάλες πόλεις</h2>
 <p>Δες τις σημερινές εφημερίες: <a href="/efimeries/athina/">Αθήνα</a>, <a href="/efimeries/thessaloniki/">Θεσσαλονίκη</a>, <a href="/efimeries/patra/">Πάτρα</a>, <a href="/efimeries/irakleio/">Ηράκλειο</a>, <a href="/efimeries/larisa/">Λάρισα</a>, <a href="/efimeries/ioannina/">Ιωάννινα</a>.</p>
 <p>Για την Κυριακή δες <a href="/odigoi/anoixta-farmakeia-kyriaki/">ανοιχτά φαρμακεία Κυριακή</a>, και για όλη την εβδομάδα το <a href="/odigoi/orario-farmakeion/">ωράριο φαρμακείων</a>.</p>` },
-  { slug: 'efimeria-nosokomeion', title: 'Εφημερεύοντα νοσοκομεία: πώς βρίσκεις το σωστό', desc: 'Τι σημαίνει γενική εφημερία και εφημερία κλινικής, πώς βρίσκεις ποιο νοσοκομείο εφημερεύει σήμερα για το πρόβλημά σου και τι να έχεις μαζί σου.', read: 3, body: `
+  { slug: 'efimeria-nosokomeion', title: 'Εφημερεύοντα νοσοκομεία: πώς βρίσκεις το σωστό', desc: 'Τι σημαίνει γενική εφημερία και εφημερία κλινικής, πώς βρίσκεις ποιο νοσοκομείο εφημερεύει σήμερα για το πρόβλημά σου και τι να έχεις μαζί σου.', read: 5, src: [['Υπουργείο Υγείας, εγκύκλιος Γ2α/οικ. 26010/4-6-2026 για τα απογευματινά ιατρεία', 'https://www.taxheaven.gr/circulars/53598/g2a-oik-26010-04-06-2026']], body: `
 <p class="lead">Τα νοσοκομεία, όπως και τα φαρμακεία, εφημερεύουν με σειρά. Αν πας σε νοσοκομείο που δεν εφημερεύει για αυτό που έχεις, μπορεί να σε στείλουν σε άλλο και να χάσεις χρόνο.</p>
 <h2>Τι σημαίνει «εφημερεύει»</h2>
 <p>Ένα νοσοκομείο που εφημερεύει δέχεται εκείνη τη μέρα τα επείγοντα περιστατικά της περιοχής του. Η εφημερία κρατάει συνήθως ένα εικοσιτετράωρο, από τις 08:00 το πρωί ως τις 08:00 της επόμενης μέρας.</p>
@@ -664,10 +702,20 @@ ${hoursToday()}
 <p>Αν κάποιος έχει πόνο στο στήθος, δυσκολεύεται να αναπνεύσει, λιποθύμησε ή χτύπησε σοβαρά, μην ψάχνεις νοσοκομείο. Κάλεσε το <b>166</b> (ΕΚΑΒ) ή το <b>112</b>. Το ασθενοφόρο ξέρει ποιο νοσοκομείο εφημερεύει και θα πάει εκεί.</p>
 <h2>Στο Τμήμα Επειγόντων (ΤΕΠ)</h2>
 <ul><li>Στα επείγοντα δεν εξυπηρετείσαι με τη σειρά που ήρθες, αλλά ανάλογα με το πόσο σοβαρό είναι το πρόβλημα. Αν περιμένεις πολύ, συνήθως σημαίνει ότι υπάρχουν πιο σοβαρά περιστατικά.</li><li>Για κάτι ελαφρύ (π.χ. συνάχι, ένα μικρό κόψιμο) πιο γρήγορα θα εξυπηρετηθείς από τον γιατρό σου, από ένα Κέντρο Υγείας ή ρωτώντας σε ένα <a href="/">ανοιχτό φαρμακείο</a>.</li></ul>
+<h2>Νοσοκομείο, Κέντρο Υγείας, φαρμακείο ή 166;</h2>
+<table class="hours"><thead><tr><th>Πού</th><th>Για τι</th></tr></thead><tbody>
+<tr><td><b>166 ή 112</b></td><td>Κίνδυνος για τη ζωή ή όταν ο άνθρωπος δεν πρέπει να μετακινηθεί μόνος του</td></tr>
+<tr><td><b>Νοσοκομείο που εφημερεύει</b></td><td>Κάτι ξαφνικό και σοβαρό που δεν μπορεί να περιμένει ως αύριο, π.χ. πιθανό κάταγμα</td></tr>
+<tr><td><b>Κέντρο Υγείας</b></td><td>Κάτι που θέλει γιατρό σήμερα αλλά δεν είναι βαρύ. Κάποια δουλεύουν όλο το 24ωρο, άλλα όχι: πάρε τηλέφωνο</td></tr>
+<tr><td><b>Ανοιχτό φαρμακείο</b></td><td>Συμβουλή για κάτι ελαφρύ ή ένα φάρμακο που τελείωσε</td></tr>
+</tbody></table>
+<p>Ο πίνακας είναι γενικός. Αν δεν είσαι σίγουρος πόσο σοβαρό είναι, διάλεξε την πιο ασφαλή επιλογή και κάλεσε το 166 ή το 112.</p>
+<h2>Αν δεν είναι επείγον: ραντεβού</h2>
+<p>Για εξέταση που μπορεί να προγραμματιστεί, κλείνεις ραντεβού δωρεάν στο <b>1566</b>, στο <a href="https://www.finddoctors.gov.gr" rel="noopener">finddoctors.gov.gr</a> ή από την εφαρμογή MyHealth. Από την 1η Ιουλίου 2026 εκεί βρίσκεις και τα <b>απογευματινά ιατρεία</b> των δημόσιων νοσοκομείων, δηλαδή ραντεβού με γιατρό του νοσοκομείου μετά το πρωινό ωράριο. Δωρεάν είναι το κλείσιμο του ραντεβού. Για το κόστος της ίδιας της επίσκεψης ρώτα πριν το επιβεβαιώσεις.</p>
 <h2>Τι να έχεις μαζί σου</h2>
 <ul><li>Ταυτότητα και ΑΜΚΑ</li><li>Μια λίστα με τα φάρμακα που παίρνεις και τυχόν αλλεργίες</li><li>Πρόσφατες εξετάσεις, αν έχουν σχέση με το πρόβλημα</li><li>Κινητό με μπαταρία (και φορτιστή, αν προλαβαίνεις)</li></ul>
 <div class="box">Οι εφημερίες αλλάζουν καμιά φορά. Αν δεν είναι επείγον, πάρε ένα τηλέφωνο στο νοσοκομείο πριν πας. Σε επείγον: <b>166</b> ή <b>112</b>.</div>` },
-  { slug: 'ayli-syntagi', title: 'Άυλη συνταγή: πώς παίρνεις τα φάρμακά σου με SMS', desc: 'Πώς λειτουργεί η άυλη (ηλεκτρονική) συνταγή, πώς την ενεργοποιείς στο gov.gr και τι κάνεις στο φαρμακείο αν έχασες το SMS.', read: 3, body: `
+  { slug: 'ayli-syntagi', title: 'Άυλη συνταγή: πώς παίρνεις τα φάρμακά σου με SMS', desc: 'Πώς λειτουργεί η άυλη (ηλεκτρονική) συνταγή, πώς την ενεργοποιείς στο gov.gr και τι κάνεις στο φαρμακείο αν έχασες το SMS.', read: 5, src: [['Άυλη συνταγογράφηση, gov.gr', 'https://www.gov.gr/ipiresies/ugeia-kai-pronoia/phakelos-ugeias/aule-suntagographese'],['ΕΟΠΥΥ, Εθνικό Σημείο Επαφής: περίθαλψη με ευρωπαϊκή κάρτα (αγγλικά)', 'https://eu-healthcare.eopyy.gov.gr/en/healthcare-in-greece/accessing-health-services-in-greece-for-eu-citizens/emergency-care-for-ehic-holders/'],['ΗΔΙΚΑ, ερωτήσεις και απαντήσεις για την άυλη συνταγή', 'https://forin.gr/files/84115?inline=1']], body: `
 <p class="lead">Με την άυλη συνταγή δεν χρειάζεσαι χαρτί. Ο γιατρός γράφει τα φάρμακα και εσύ παίρνεις ένα SMS ή email με τον αριθμό της συνταγής. Με αυτόν τον αριθμό τα παίρνεις από οποιοδήποτε φαρμακείο.</p>
 <h2>Πώς την ενεργοποιείς (μία φορά)</h2>
 <ol><li>Μπες στην υπηρεσία <a href="https://www.gov.gr/ipiresies/ugeia-kai-pronoia/phakelos-ugeias/aule-suntagographese" rel="noopener">Άυλη συνταγογράφηση στο gov.gr</a> με τους κωδικούς σου του Taxisnet.</li><li>Δήλωσε τον αριθμό του κινητού σου ή το email σου.</li><li>Θα σου έρθει ένας κωδικός για να επιβεβαιώσεις ότι είναι δικό σου. Γράψ' τον και τέλος.</li></ol>
@@ -679,8 +727,18 @@ ${hoursToday()}
 <p>Ναι. Την άυλη συνταγή την εκτελεί οποιοδήποτε φαρμακείο, και το βράδυ ή την Κυριακή σε όσα εφημερεύουν. Βρες το πιο κοντινό <a href="/">ανοιχτό φαρμακείο</a>.</p>
 <h3>Μπορεί να πάει κάποιος άλλος για μένα;</h3>
 <p>Συνήθως ναι, αν έχει τον αριθμό της συνταγής από το SMS. Αν θα πρέπει να βρει τη συνταγή με τον ΑΜΚΑ, θα χρειαστεί και ο κωδικός που θα έρθει στο δικό σου κινητό.</p>
-<h3>Μέχρι πότε ισχύει μια συνταγή;</h3>
-<p>Κάθε συνταγή έχει προθεσμία για να την εκτελέσεις. Μην την αφήνεις για τελευταία στιγμή. Αν δεν είσαι σίγουρος, ρώτα τον φαρμακοποιό ή τον γιατρό σου.</p>
+<h3>Μπορώ να τη σταματήσω;</h3>
+<p>Ναι, όποτε θέλεις. Μπαίνεις στην ίδια υπηρεσία με τους κωδικούς Taxisnet και βγάζεις την επιλογή της άυλης συνταγογράφησης. Από εκεί και πέρα παίρνεις ξανά χαρτί.</p>
+<h3>Δεν έχω ΑΜΚΑ. Μπορώ να γραφτώ;</h3>
+<p>Σύμφωνα με τις οδηγίες της υπηρεσίας, όχι. Ζήτα από τον γιατρό τυπωμένη συνταγή.</p>
+<h2>Μέχρι πότε ισχύει μια συνταγή</h2>
+<p>Οι περισσότερες συνταγές εκτελούνται μέσα σε <b>5 εργάσιμες ημέρες</b>. Κάποιες, όπως για αντιβιοτικά, μπορεί να έχουν μικρότερη προθεσμία. Η ημερομηνία που μετράει είναι αυτή που γράφει η δική σου: στην άυλη έρχεται μέσα στο μήνυμα και στην τυπωμένη είναι πάνω δεξιά. Αν περάσει, η συνταγή ακυρώνεται μόνη της και χρειάζεσαι καινούρια από τον γιατρό.</p>
+<p><b>Παράδειγμα:</b> αν ο γιατρός την έγραψε παραμονή αργίας, οι μέρες που τα πάντα είναι κλειστά δεν είναι εργάσιμες. Παρ' όλα αυτά, μην το αφήνεις για την τελευταία μέρα: αν το φάρμακο δεν υπάρχει, το φαρμακείο θέλει χρόνο για να το φέρει.</p>
+<h2>Τι πληρώνεις</h2>
+<ul><li>Η συμμετοχή του ασφαλισμένου είναι συνήθως <b>25%</b>. Για ορισμένες χρόνιες παθήσεις είναι 10% ή μηδενική.</li><li>Υπάρχει και <b>1 ευρώ</b> για κάθε συνταγή που εκτελείται.</li><li>Αν διαλέξεις ακριβότερο φάρμακο από αυτό που αποζημιώνει το ταμείο, πληρώνεις και μέρος της διαφοράς. Ρώτα πρώτα αν υπάρχει γενόσημο.</li></ul>
+<p>Υπάρχουν εξαιρέσεις, οπότε το ακριβές ποσό θα σου το πει ο φαρμακοποιός πριν πληρώσεις.</p>
+<h2>Αν κάτι δεν πάει καλά</h2>
+<ul><li><b>Δεν ήρθε μήνυμα:</b> έλεγξε στο gov.gr ότι το κινητό σου είναι σωστό και ζήτα από τον γιατρό να επιβεβαιώσει ότι η συνταγή καταχωρίστηκε.</li><li><b>Άλλαξες αριθμό:</b> δήλωσε τον καινούριο πριν ζητήσεις συνταγή, αλλιώς το μήνυμα πάει στον παλιό.</li><li><b>Έχεις μόνο τη φωτογραφία του κουτιού:</b> βοηθάει τον φαρμακοποιό να καταλάβει ποιο φάρμακο παίρνεις, αλλά δεν αντικαθιστά τη συνταγή.</li></ul>
 <div class="box">Ο οδηγός αυτός εξηγεί απλά τη διαδικασία. Για τα στοιχεία της δικής σου συνταγής ρώτα τον γιατρό ή τον φαρμακοποιό σου.</div>` },
   { slug: 'tilefona-ektaktis-anagkis', title: 'Τηλέφωνα έκτακτης ανάγκης στην Ελλάδα', desc: 'Όλα τα σημαντικά τηλέφωνα σε ένα μέρος: ΕΚΑΒ 166, 112, Αστυνομία, Πυροσβεστική, Λιμενικό, Κέντρο Δηλητηριάσεων, γραμμές για παιδιά και γυναίκες.', read: 2, body: `
 <p class="lead">Σε μια δύσκολη στιγμή δεν θυμάσαι νούμερα. Αποθήκευσε αυτά στο κινητό σου ή κράτα αυτή τη σελίδα.</p>
@@ -702,7 +760,7 @@ ${hoursToday()}
 <ol><li><b>Πού είσαι</b>: διεύθυνση, χωριό, ή κάτι που φαίνεται κοντά σου.</li><li><b>Τι έγινε</b> και πόσοι χρειάζονται βοήθεια.</li><li><b>Ένα τηλέφωνο</b> για να σε ξαναπάρουν.</li><li>Μην κλείσεις πρώτος. Άκου τι σου λένε να κάνεις μέχρι να έρθει βοήθεια.</li></ol>
 <h2>Όταν δεν είναι επείγον</h2>
 <p>Για κάτι που μπορεί να περιμένει, π.χ. πυρετό το βράδυ ή ένα φάρμακο που τελείωσε, βρες ένα <a href="/">ανοιχτό φαρμακείο</a> ή ένα <a href="/nosokomeia/">εφημερεύον νοσοκομείο</a> για την ειδικότητα που χρειάζεσαι.</p>` },
-  { slug: 'lixmena-farmaka', title: 'Ληγμένα φάρμακα: πώς τα καταλαβαίνεις και πού τα πετάς', desc: 'Πώς διαβάζεις την ημερομηνία λήξης, ποια φάρμακα λήγουν πιο γρήγορα όταν ανοιχτούν και γιατί τα ληγμένα πάνε στον κάδο του φαρμακείου.', read: 2, body: `
+  { slug: 'lixmena-farmaka', title: 'Ληγμένα φάρμακα: πώς τα καταλαβαίνεις και πού τα πετάς', desc: 'Πώς διαβάζεις την ημερομηνία λήξης, ποια φάρμακα λήγουν πιο γρήγορα όταν ανοιχτούν και γιατί τα ληγμένα πάνε στον κάδο του φαρμακείου.', read: 4, src: [['Το Βήμα, μέσω oenet.gr: το πρόγραμμα συλλογής οικιακών φαρμάκων του ΙΦΕΤ', 'https://www.oenet.gr/τελευταία-νέα/φάρμακα/item/23577-διακόσιοι-σαράντα-τόνοι-ξεχασμένα-φάρμακα'], ['iefimerida: τι ισχύει για τα ληγμένα φάρμακα', 'https://www.iefimerida.gr/ellada/poy-kataligoyn-ligmena-farmaka-stin-ellada']], body: `
 <p class="lead">Σχεδόν σε κάθε σπίτι υπάρχει ένα συρτάρι με παλιά φάρμακα. Δες πώς ξεχωρίζεις τι κρατάς και τι πετάς, και πού.</p>
 <h2>Πώς διαβάζεις την ημερομηνία λήξης</h2>
 <ul><li>Τη βρίσκεις στο κουτί και στο ταμπλετάκι, συνήθως με τα γράμματα <b>EXP</b> ή «Λήξη», π.χ. <b>EXP 05/2027</b>.</li><li>Όταν γράφει μόνο μήνα και χρονιά, το φάρμακο ισχύει ως το τέλος εκείνου του μήνα.</li></ul>
@@ -711,6 +769,13 @@ ${hoursToday()}
 <h2>Μην τα πετάς στα σκουπίδια ή στον νεροχύτη</h2>
 <p>Τα φάρμακα που καταλήγουν στα σκουπίδια ή στην αποχέτευση μολύνουν το νερό και το χώμα. Στην Ελλάδα, πολλά φαρμακεία έχουν <b>ειδικό κάδο για ληγμένα φάρμακα</b>. Τα φάρμακα που μαζεύονται εκεί πάνε για ασφαλή καταστροφή. Ρώτα στο φαρμακείο της γειτονιάς σου.</p>
 <ul><li>Το χαρτόνι του κουτιού και το φύλλο οδηγιών μπορούν να πάνε στην ανακύκλωση χαρτιού. Στον κάδο του φαρμακείου βάλε το φάρμακο.</li><li>Βελόνες και σύριγγες μην τις βάζεις στον κάδο φαρμάκων. Ρώτα τον φαρμακοποιό πού να τις δώσεις.</li></ul>
+<h2>Βήμα βήμα: πώς τα δίνεις στο φαρμακείο</h2>
+<ol><li>Μάζεψε τα φάρμακα σε μια σακούλα. Βγάλε χωριστά τα χαρτόκουτα και τα φύλλα οδηγιών.</li><li>Άφησε χάπια και κάψουλες στο ταμπλετάκι τους και κλείσε καλά τα μπουκάλια.</li><li>Σβήσε ή κόψε όποια ετικέτα γράφει το όνομά σου.</li><li>Τηλεφώνησε στο φαρμακείο και ρώτα αν έχει κάδο και αν χωράει. Αν έχεις πολλά, πήγαινε ώρα που δεν έχει κόσμο.</li></ol>
+<p>Οι κάδοι μπήκαν στα φαρμακεία το 2012, με πρόγραμμα του Ινστιτούτου Φαρμακευτικής Έρευνας και Τεχνολογίας (ΙΦΕΤ) υπό την εποπτεία του ΕΟΦ. Είναι μόνο για φάρμακα του σπιτιού.</p>
+<h2>Δεν έληξαν, αλλά δεν τα χρειάζεσαι</h2>
+<p>Κάποια κοινωνικά φαρμακεία δήμων και οργανώσεων δέχονται φάρμακα που δεν έχουν λήξει, για ανθρώπους που δεν μπορούν να τα αγοράσουν. Τηλεφώνησε πρώτα: το καθένα έχει δικούς του κανόνες για το πόσος χρόνος πρέπει να μένει ως τη λήξη και αν παίρνει ανοιγμένα κουτιά. Μη δίνεις ο ίδιος συνταγογραφούμενο φάρμακο σε γνωστό σου, ακόμα κι αν έχει τα ίδια συμπτώματα.</p>
+<h2>Συνηθισμένα λάθη</h2>
+<ul><li><b>«Το ρίχνω στην τουαλέτα για να μην το βρει παιδί».</b> Καταλήγει στο νερό. Κλείδωσέ το ψηλά ως την επόμενη φορά που θα περάσεις από φαρμακείο.</li><li><b>«Έληξε τον προηγούμενο μήνα, δεν πειράζει».</b> Μετά τη λήξη κανείς δεν εγγυάται ότι δουλεύει όπως πρέπει. Σε φάρμακο που παίρνεις για κάτι σοβαρό, αυτό μετράει πολύ.</li><li><b>«Το κρατάω στο μπάνιο».</b> Η υγρασία και η ζέστη χαλάνε τα φάρμακα πριν από την ημερομηνία που γράφουν.</li></ul>
 <h2>Μια φορά τον χρόνο, ένα ξεσκαρτάρισμα</h2>
 <p>Διάλεξε μια μέρα, π.χ. την αλλαγή της ώρας, και κοίτα όλα τα φάρμακα του σπιτιού. Πέτα όσα έληξαν και γράψε τι λείπει. Δες και τι καλό είναι να έχεις στο <a href="/odigoi/farmakeio-spitiou/">φαρμακείο του σπιτιού</a>.</p>
 <div class="box">Μην παίρνεις ληγμένο φάρμακο, ούτε φάρμακο που άλλαξε χρώμα, μυρωδιά ή όψη. Αν δεν είσαι σίγουρος, ρώτα τον φαρμακοποιό.</div>` },
@@ -741,6 +806,8 @@ ${top('/xartis/')}
 <nav class="crumbs"><a href="/odigoi/">Οδηγοί</a>, ${g.read} λεπτά διάβασμα</nav>
 <h1>${esc(g.title)}</h1>
 ${g.body}
+${g.src ? `<h2>Πηγές</h2>\n<ul>${g.src.map(([t, u]) => `<li><a href="${esc(encodeURI(u))}" rel="noopener">${esc(t)}</a></li>`).join('')}</ul>` : ''}
+<p class="muted">Υπεύθυνος για το περιεχόμενο: <a href="/about.html">Igli Kotsiai</a>. Δεν είναι γιατρός ούτε φαρμακοποιός. Ο οδηγός είναι ενημερωτικός και δεν αντικαθιστά τη συμβουλή τους.</p>
 <a class="cta" href="/" style="margin-top:22px">Βρες ανοιχτό φαρμακείο κοντά σου</a>
 <h2>Άλλοι οδηγοί</h2>
 <div class="chips">${others}<a href="/odigos.html">Πώς λειτουργούν οι εφημερίες</a></div>
@@ -990,6 +1057,52 @@ ${HOSPJS}
 `;
 }
 
+// ---- αγγλικός οδηγός για επισκέπτες (/en/guide/) ----
+function enGuide() {
+  const path = '/en/guide/', E = 'https://eu-healthcare.eopyy.gov.gr/en/';
+  return `${head({ lang: 'en', title: 'Pharmacies and hospitals in Greece: a visitor’s guide', desc: 'How on-duty pharmacies and public hospitals work in Greece: opening hours, night pharmacies, foreign prescriptions, what the EHIC covers and which number to call.', path, jsonld: crumbs([['Open pharmacies in Greece', '/en/'], ['Visitor’s guide', path]]) })}
+<body>
+${topEn('/xartis/')}
+<main>
+<nav class="crumbs"><a href="/en/">Open pharmacies in Greece</a></nav>
+<h1>Pharmacies and hospitals in Greece: a visitor’s guide</h1>
+<p class="lead">In an emergency call <a href="tel:112"><b>112</b></a> or <a href="tel:166"><b>166</b></a> for an ambulance. For anything minor, start with a pharmacy: look for the green cross, no appointment needed.</p>
+<h2>When are pharmacies open?</h2>
+<table class="hours"><thead><tr><th>Day</th><th>Morning</th><th>Afternoon</th></tr></thead><tbody>
+<tr><td>Monday, Wednesday</td><td>08:00–14:30</td><td>mostly closed</td></tr>
+<tr><td>Tuesday, Thursday, Friday</td><td>08:00–14:00</td><td>about 17:00–20:30 (17:30–21:00 in summer)</td></tr>
+<tr><td>Saturday</td><td colspan="2">only pharmacies with extended hours or on duty</td></tr>
+<tr><td>Sunday, public holidays</td><td colspan="2">only pharmacies on duty</td></tr>
+</tbody></table>
+<p>These are the usual hours and they differ from town to town. The long midday break surprises many visitors: at 15:00 most pharmacies are shut.</p>
+<h2>On duty, all night, extended: what is the difference?</h2>
+<ul><li><b>On duty</b> (<span lang="el">εφημερεύον</span>, efimerévon): open outside normal hours because it is its turn on the local rota.</li><li><b>All night</b> (<span lang="el">διανυκτερεύον</span>, dianykterévon): on duty through the night, usually 21:00–08:00.</li><li><b>Extended hours</b> (<span lang="el">διευρυμένο ωράριο</span>): chooses to stay open longer, often 08:00–21:00 without a break.</li></ul>
+<p>On our <a href="/en/">pharmacy pages</a> check the closing time, not just the words “on duty”. Some duties end at 21:00 or 23:00.</p>
+<h2>At a night pharmacy</h2>
+<ul><li>The door may be locked. Look for a bell or a small window.</li><li>In villages and on small islands the pharmacist may be at home, with a phone number on the door.</li><li>Closed pharmacies post a list of those on duty. It is in Greek, so take a photo and use a translation app.</li><li>Call before a long drive. On a small island there may be one pharmacy for the whole island.</li></ul>
+<h2>Using a prescription from another EU country</h2>
+<p>A prescription from an EU country is valid in Greece if it shows your full name and date of birth, the issue date, the doctor’s name, qualification, contact details, work address and signature, and the medicine by its <b>common name</b>, with form, strength, quantity and dose. Bring it <b>on paper</b>: Greece exchanges electronic prescriptions with only a limited number of countries. You pay at the pharmacy, then ask your insurer at home about a refund, so keep the receipt.</p>
+<p>Coming from outside the EU? Bring enough medicine for the whole trip in its original box, with a letter from your doctor. If you run out, a doctor in Greece can assess you and prescribe. Some medicines that are common elsewhere are controlled in Greece, so check with the Greek embassy before you travel.</p>
+<h2>What the European Health Insurance Card (EHIC) covers</h2>
+<p>Show your card together with your ID or passport.</p>
+<ul><li><b>Public hospitals and health centres:</b> necessary treatment is free with the card.</li><li><b>Emergency ambulance (166):</b> free.</li><li><b>Medicines prescribed in Greece:</b> you usually pay 25% of the cost, plus €1 per prescription. Use the prescription quickly: it is normally valid for 5 days, and the date is printed on it.</li><li><b>Private doctors and clinics without a contract with EOPYY,</b> the Greek public insurer: not covered. Ask before you are treated.</li></ul>
+<p>UK visitors can use a GHIC or a valid UK-issued EHIC. Neither card replaces travel insurance.</p>
+<h2>Which hospital should you go to?</h2>
+<p>In Athens and Thessaloniki the public hospitals take turns. A hospital that is not on duty may send you to another one, so check <a href="/en/hospitals/">which hospitals are on duty today</a>. In smaller towns the local hospital normally takes emergencies every day. Patients are seen by urgency, not by order of arrival, and waits can be long.</p>
+<p>If someone has chest pain, trouble breathing or a serious injury, or has collapsed, do not look for a hospital yourself. Call 112 or 166.</p>
+<h2>What to say at the pharmacy</h2>
+<ul><li><b>Pou ponáte?</b> (<span lang="el">Πού πονάτε;</span>) Where does it hurt?</li><li><b>Écho allergía se…</b> (<span lang="el">Έχω αλλεργία σε…</span>) I am allergic to…</li><li><b>Íne ya pedí</b> (<span lang="el">Είναι για παιδί</span>) It is for a child</li><li><b>Chriázome yatró</b> (<span lang="el">Χρειάζομαι γιατρό</span>) I need a doctor</li></ul>
+<p>Show the box or a photo of the medicine you take at home. Brand names change between countries, but the active ingredient on the box does not.</p>
+<h2>Sources</h2>
+<ul><li><a href="${E}healthcare-in-greece/accessing-health-services-in-greece-for-eu-citizens/emergency-care-for-ehic-holders/" rel="noopener">EOPYY National Contact Point: care for EHIC holders</a></li><li><a href="${E}medicines-and-medical-devices/cross-border-prescriptions/" rel="noopener">EOPYY National Contact Point: cross-border prescriptions</a></li><li><a href="https://employment-social-affairs.ec.europa.eu/policies-and-activities/moving-working-europe/eu-social-security-coordination/european-health-insurance-card/how-use-card/greece-european-health-insurance-card_en" rel="noopener">European Commission: using the EHIC in Greece</a></li><li><a href="https://www.gov.uk/foreign-travel-advice/greece/health" rel="noopener">GOV.UK: health advice for Greece</a></li></ul>
+<p class="muted">Published by Igli Kotsiai, who is not a doctor or pharmacist. This guide is general information, not medical advice.</p>
+<a class="cta" href="/en/" style="margin-top:22px">Find an open pharmacy</a>
+</main>
+${footEn('/odigoi/farmakeio-stis-diakopes/')}
+</body>
+</html>
+`;
+}
 function enIndex() {
   const path = '/en/';
   const title = 'Pharmacy open now in Greece – on-duty and late-night pharmacies near you';
@@ -1014,6 +1127,7 @@ ${SOS_EN}
 <h3>Athens and the mainland</h3>
 <div class="chips">${grp('m')}</div>
 ${HOW_EN}
+<p><a href="/en/guide/"><b>Visitor’s guide: pharmacies, hospitals, prescriptions and the EHIC</b></a></p>
 <h2>Can I buy medicine without a prescription?</h2>
 <p>Many everyday medicines, such as painkillers, allergy tablets and stomach remedies, are sold over the counter, and pharmacists will gladly advise you. Antibiotics and many other medicines need a doctor's prescription.</p>
 <h2>A few useful words</h2>
@@ -1090,6 +1204,7 @@ for (const vk of Object.keys(HCITY)) { const dir = vk ? `nosokomeia/${HCITY[vk][
 await mkdir(new URL('efimeries/argies/', ROOT), { recursive: true }); await writeFile(new URL('efimeries/argies/index.html', ROOT), holidayPage());
 await mkdir(new URL('en/hospitals/', ROOT), { recursive: true });
 await writeFile(new URL('en/index.html', ROOT), enIndex());
+await mkdir(new URL('en/guide/', ROOT), { recursive: true }); await writeFile(new URL('en/guide/index.html', ROOT), enGuide());
 await writeFile(new URL('en/hospitals/index.html', ROOT), hospPageEn());
 await mkdir(new URL('en/pharmacies/', ROOT), { recursive: true }); await writeFile(new URL('en/pharmacies/index.html', ROOT), enRedirect);
 for (const [a, en] of EN_LIST) { await mkdir(new URL(`en/pharmacies/${a.slug}/`, ROOT), { recursive: true }); await writeFile(new URL(`en/pharmacies/${a.slug}/index.html`, ROOT), areaPageEn(a, en)); await writeFile(new URL(`en/pharmacies/${a.slug}/app.webmanifest`, ROOT), appManifest(`/en/pharmacies/${a.slug}/`, en, true)); }
@@ -1126,7 +1241,7 @@ for (const f of ['index.html', 'about.html', 'privacy.html', 'odigos.html', '404
   if (h) await writeFile(u, h.replace(/(href="\/?pages\.css)(\?v=[0-9a-f]*)?"/g, `$1?v=${CSSV}"`));
 }
 
-const urls = ['/', '/xartis/', '/efimeries/', '/efimeries/argies/', ...[...new Set(list.map((a) => a.pref))].map((p) => `/efimeries/${prefSlug(p)}/`), ...list.filter((a) => !a.thin).map((a) => `/efimeries/${a.slug}/`), ...Object.keys(HCITY).map((k) => (k ? `/nosokomeia/${HCITY[k][0]}/` : '/nosokomeia/')), ...Object.keys(HCITY).filter(Boolean).flatMap((k) => clinicsOf(k).map((c) => `/nosokomeia/${HCITY[k][0]}/${clinicSlug(c)}/`)), '/nosokomeia/xartis/', '/en/', '/en/hospitals/', ...EN_LIST.map(([a]) => `/en/pharmacies/${a.slug}/`), '/odigoi/', ...GUIDES.map((g) => `/odigoi/${g.slug}/`), '/odigos.html', '/widget/', '/about.html', '/privacy.html'];
+const urls = ['/', '/xartis/', '/efimeries/', '/efimeries/argies/', ...[...new Set(list.map((a) => a.pref))].map((p) => `/efimeries/${prefSlug(p)}/`), ...list.filter((a) => !a.thin).map((a) => `/efimeries/${a.slug}/`), ...Object.keys(HCITY).map((k) => (k ? `/nosokomeia/${HCITY[k][0]}/` : '/nosokomeia/')), ...Object.keys(HCITY).filter(Boolean).flatMap((k) => clinicsOf(k).map((c) => `/nosokomeia/${HCITY[k][0]}/${clinicSlug(c)}/`)), '/nosokomeia/xartis/', '/en/', '/en/guide/', '/en/hospitals/', ...EN_LIST.map(([a]) => `/en/pharmacies/${a.slug}/`), '/odigoi/', ...GUIDES.map((g) => `/odigoi/${g.slug}/`), '/odigos.html', '/widget/', '/about.html', '/privacy.html', '/oroi.html'];
 // lastmod: πότε άλλαξε πραγματικά το περιεχόμενο κάθε σελίδας (data/lastmod.json: αποτύπωμα και ώρα). Με αυτό αποφασίζει η Google
 // ποιες να ξαναδιαβάσει, και το εμπιστεύεται μόνο αν είναι σωστό. Δεν μετράνε η ώρα της τελευταίας ανάγνωσης («u») και οι εκδόσεις των css/js.
 const isoAth = (t) => { const u = Date.parse(t + ':00Z'), h = +new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Athens', hour: '2-digit', hourCycle: 'h23' }).format(u) - new Date(u).getUTCHours(); return `${t}:00+0${(h + 24) % 24}:00`; };
