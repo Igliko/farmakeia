@@ -21,6 +21,9 @@ export async function buildTowns(areas, pharmacies) {
   for (const p of pharmacies) if (p.lat) { const s = (sums[p.r] ||= [[], []]); s[0].push(p.lat); s[1].push(p.lng); }
   for (const a of areas) if (sums[a.slug]) add({ n: CITY[a.slug] || a.name, p: a.pref, c: [+median(sums[a.slug][0]).toFixed(4), +median(sums[a.slug][1]).toFixed(4)] });
   add({ n: 'Πάτρα', p: 'ΑΧΑΪΑΣ', c: [38.2466, 21.7346] });
+  // Νησιά με το όνομα που ψάχνει ο κόσμος (η περιοχή του vrisko έχει το όνομα της πρωτεύουσας)
+  const ISL = { thira: 'Σαντορίνη', ermoypoli: 'Σύρος', argostoli: 'Κεφαλονιά', 'bathy-samoy': 'Σάμος', myrina: 'Λήμνος', mytilini: 'Λέσβος' };
+  for (const a of areas) if (ISL[a.slug] && sums[a.slug]) add({ n: ISL[a.slug], p: a.pref, c: [+median(sums[a.slug][0]).toFixed(4), +median(sums[a.slug][1]).toFixed(4)] });
   // Πόλεις από προηγούμενες φορές (π.χ. περιοχές χωρίς εφημερίες τώρα): μένουν, για να βρίσκονται στην αναζήτηση.
   // Πετάμε μόνο τα λάθος ονόματα νομών σε γενική (π.χ. «Φθιωτιδας», «Ρεθυμνου»).
   const isPrefName = (t) => t.p && norm(t.n) === norm(t.p) && /(ου|ων|ας|ης)$/.test(norm(t.n));

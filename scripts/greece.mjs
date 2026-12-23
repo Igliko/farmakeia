@@ -83,6 +83,20 @@ console.log(`Νέες θέσεις από vrisko: ${found} (από ${tries} δο
 // 3) Φαρμακεία ανά περιοχή
 const now = athensNow();
 const oldByArea = new Map();
+// Μετά τα μεσάνυχτα το vrisko δείχνει μόνο το πρόγραμμα της νέας μέρας. Οι χθεσινές εφημερίες που κρατάνε ακόμα
+// (π.χ. 21:00 → 08:00) χάνονταν και ως το πρωί φαίνονταν σχεδόν κανένα ανοιχτό. Κρατάμε όσες δεν έχουν λήξει (όπως το update.mjs της Πάτρας).
+function keepLive(fresh, old) {
+  const byId = new Map(fresh.map((p) => [p.id, p]));
+  for (const o of old) {
+    const live = (o.slots || []).filter((s) => s.to > now);
+    if (!live.length) continue;
+    const p = byId.get(o.id);
+    if (!p) { byId.set(o.id, { ...o, slots: live }); continue; }
+    for (const s of live) if (!p.slots.some((x) => x.from === s.from && x.to === s.to)) p.slots.push(s);
+    p.slots.sort((x, y) => x.from.localeCompare(y.from));
+  }
+  return [...byId.values()];
+}
 for (const p of old.pharmacies || []) for (const r of [p.r, ...(p.rs || [])]) { if (!oldByArea.has(r)) oldByArea.set(r, []); oldByArea.get(r).push(p); }
 
 // Το vrisko δίνει άδειες σελίδες μετά από ~150-180 αιτήματα. Γι' αυτό κάθε ενημέρωση διαβάζει
@@ -108,7 +122,7 @@ for (; i < order.length; i++) {
   try {
     const h = await get(`${BASE}/efimeries-farmakeion/${a.slug}/`, 2);
     if (h === null) { good = true; oldByArea.set(a.slug, []); } // η περιοχή δεν υπάρχει πια
-    else if (h.includes('DutiesResults')) { good = true; oldByArea.set(a.slug, merge(parseList(h))); }
+    else if (h.includes('DutiesResults')) { good = true; oldByArea.set(a.slug, keepLive(merge(parseList(h)), oldByArea.get(a.slug) || [])); }
     if (good) areaTimes[a.slug] = athensNow(); // πότε διαβάστηκε τελευταία φορά αυτή η περιοχή
     else console.warn('Άδεια/μπλοκαρισμένη σελίδα:', a.slug);
   } catch (e) { console.warn('Δεν διαβάστηκε:', a.slug); }

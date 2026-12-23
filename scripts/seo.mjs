@@ -105,6 +105,8 @@ const pts = {};
 for (const p of [...greece, ...patra]) if (p.lat != null) for (const r of areasOf(p)) (pts[r] ||= []).push([p.lat, p.lng]);
 // καμία εφημερία σήμερα: από τα φαρμακεία που έχουμε δει να εφημερεύουν εκεί
 for (const a of areas) if (!pts[a.slug]) { const r = (rosterBy[a.slug] || []).filter((o) => o.lat != null).map((o) => [o.lat, o.lng]); if (r.length) pts[a.slug] = r; }
+// Νησιά: το vrisko δίνει την πρωτεύουσα («Θήρα»), ο κόσμος ψάχνει το νησί («Σαντορίνη»). Βάζουμε και τα δύο.
+const ISL = { thira: 'Σαντορίνη (Θήρα)', ermoypoli: 'Σύρος (Ερμούπολη)', argostoli: 'Κεφαλονιά (Αργοστόλι)', 'bathy-samoy': 'Σάμος (Βαθύ)', myrina: 'Λήμνος (Μύρινα)', mytilini: 'Λέσβος (Μυτιλήνη)' };
 const list = areas.map((a) => {
   let c = null, rad = 4;
   const ps = pts[a.slug];
@@ -119,7 +121,7 @@ const list = areas.map((a) => {
   if (a.slug === 'patra') { c = [38.2466, 21.7346]; rad = Math.max(rad, 5); }
   // «Αθήνα - Κυψέλη» -> «Κυψέλη (Αθήνα)»: πρώτα αυτό που γράφει ο κόσμος στη Google
   const hood = H.find((h) => h.slug === a.slug);
-  return { ...a, name: hood ? `${hood.hood} (${hood.city})` : a.name, c, rad, pref2: prefName(a.pref), shops: [] };
+  return { ...a, name: hood ? `${hood.hood} (${hood.city})` : ISL[a.slug] || a.name, c, rad, pref2: prefName(a.pref), shops: [] };
 });
 const withC = list.filter((a) => a.c);
 // Διεύθυνση μόνο με λατινικά («Leof. Knosou 220»): μένει στη σελίδα, αλλά να μη βγαίνει στο απόσπασμα της Google
@@ -612,6 +614,8 @@ ${hoursToday()}
 <p>Άνοιξε το <a href="/">anoixtafarmakeia.gr</a> και πάτα «Βρες τα πιο κοντινά μου». Βλέπεις τα ανοιχτά φαρμακεία γύρω σου, πόσο μακριά είναι και οδηγίες για να πας. Αν δεν θες να δώσεις τοποθεσία, γράψε το όνομα του χωριού ή της πόλης.</p>
 <h2>Νησιά και μικρά χωριά</h2>
 <ul><li>Σε μικρά νησιά και χωριά μπορεί να υπάρχει ένα μόνο φαρμακείο, που εφημερεύει σχεδόν συνέχεια, ή να εφημερεύει φαρμακείο σε διπλανό χωριό.</li><li>Η εφημερία τη νύχτα συχνά σημαίνει ότι χτυπάς κουδούνι ή τηλεφωνείς στο νούμερο που γράφει η πόρτα.</li><li>Το κοντινότερο Κέντρο Υγείας μπορεί να σε βοηθήσει και με φάρμακα σε επείγον.</li></ul>
+<h2>Δημοφιλείς προορισμοί</h2>
+<p>Εφημερεύοντα φαρμακεία σε: <a href="/efimeries/rodos/">Ρόδο</a>, <a href="/efimeries/kos/">Κω</a>, <a href="/efimeries/kerkyra/">Κέρκυρα</a>, <a href="/efimeries/zakynthos/">Ζάκυνθο</a>, <a href="/efimeries/argostoli/">Κεφαλονιά</a>, <a href="/efimeries/leykada/">Λευκάδα</a>, <a href="/efimeries/thira/">Σαντορίνη</a>, <a href="/efimeries/naksos/">Νάξο</a>, <a href="/efimeries/paros/">Πάρο</a>, <a href="/efimeries/skiathos/">Σκιάθο</a>, <a href="/efimeries/irakleio/">Ηράκλειο</a>, <a href="/efimeries/xania/">Χανιά</a>, <a href="/efimeries/rethymno/">Ρέθυμνο</a>.</p>
 <h2>Κυριακές και αργίες</h2>
 <p>Τις Κυριακές και τις αργίες είναι ανοιχτά μόνο όσα εφημερεύουν. Στην <a href="/efimeries/">σελίδα της περιοχής σου</a> βλέπεις ποια εφημερεύουν σήμερα.</p>
 <h2>Τι να έχεις μαζί σου</h2>
@@ -1105,7 +1109,7 @@ for (const [p, as] of prefs) { await mkdir(new URL(prefSlug(p) + '/', out), { re
   const txt = tod.length ? `Σήμερα, ${dayTag}, εφημερεύουν <b>${fmt(nd)}</b> φαρμακεία σε όλη την Ελλάδα${ne ? ` και άλλα <b>${fmt(ne)}</b> έχουν διευρυμένο ωράριο` : ''}${nh ? `· εφημερεύουν και <b>${fmt(nh)}</b> νοσοκομεία` : ''}.` : 'Οι εφημερίες για σήμερα σε όλη την Ελλάδα.';
   const u = new URL('index.html', ROOT), h = await readFile(u, 'utf8');
   const cities = `\n  <h2>Εφημερεύοντα φαρμακεία ανά πόλη</h2>\n${cityGroups('h3')}\n<p><a href="/efimeries/"><b>Όλες οι περιοχές (${list.length})</b></a></p>\n`;
-  await writeFile(u, h.replace(/(<p class="stat" id="statS">)[\s\S]*?(<\/p>)/, (m, a, b) => a + txt + b).replace(/(<div class="in" id="cities">)[\s\S]*?(<\/div><\/section>)/, (m, a, b) => a + cities + b));
+  await writeFile(u, h.replace(/(<p class="stat" id="statS">)[\s\S]*?(<\/p>)/, (m, a, b) => a + txt + b).replace(/(<div class="in" id="cities">)[\s\S]*?(<\/div><\/section>)/, (m, a, b) => a + cities + b).replace(/(<span id="nAreas">)\d+(<\/span>)/, `$1${list.length}$2`));
 }
 
 for (const f of ['index.html', 'about.html', 'privacy.html', 'odigos.html', '404.html']) {

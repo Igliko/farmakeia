@@ -35,7 +35,7 @@
     const addr = [p.address, p.area, many.length ? p.town : ''].filter(Boolean).reduce((a, x) => (a.includes(x) ? a : a ? a + ', ' + x : x), '');
     return `<li class="ph"><div class="t"><b>${esc(p.name)}</b>${st}</div>
 <div class="a">${esc(addr)}</div>
-<div class="m">${slots.map((s) => `<span class="kb ${s.type === 'duty' ? 'kd' : 'ke'}">${kind(s.type)}</span> ${hours(s)}`).join('<span class="sep"></span>')}${p.phone ? `<span class="sep"></span><a href="tel:${esc(p.phone.replace(/[^\d+]/g, ''))}">${esc(phoneFmt(p.phone))}</a>` : ''}<span class="sep"></span><a href="${esc(dir(p))}" target="_blank" rel="noopener">${L('Οδηγίες', 'Directions')}</a></div></li>`;
+<div class="m">${slots.map((s) => `<span class="kb ${s.type === 'duty' ? 'kd' : 'ke'}">${kind(s.type)}</span> ${hours(s)}`).join('<span class="sep"></span>')}${p.phone ? `<span class="sep"></span><a href="tel:${esc(p.phone.replace(/[^\d+]/g, ''))}">${esc(phoneFmt(p.phone))}</a>` : ''}<span class="sep"></span><a href="${esc(dir(p))}" target="_blank" rel="noopener">${L('Οδηγίες', 'Directions')}</a><span class="sep"></span><a class="muted" href="mailto:info@anoixtafarmakeia.gr?subject=${encodeURIComponent(L('Λάθος στο φαρμακείο: ', 'Wrong info: ') + p.name)}&body=${encodeURIComponent(L('Τι είναι λάθος (κλειστό, άλλο ωράριο, λάθος τηλέφωνο ή διεύθυνση);\n\n', 'What is wrong (closed, other hours, wrong phone or address)?\n\n') + location.href)}">${L('Λάθος;', 'Wrong?')}</a></div></li>`;
   }
 
   // Κείμενο περίληψης: ίδιο με το sumTxt του scripts/seo.mjs
