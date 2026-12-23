@@ -1,7 +1,5 @@
 User-agent: *
 Allow: /
-# Παλιοί σύνδεσμοι χάρτη με συντεταγμένες (?c=): ίδια σελίδα με τον χάρτη, δεν χρειάζεται να τους διαβάζει η Google
-Disallow: /*?c=
 
 Sitemap: https://anoixtafarmakeia.gr/sitemap.xml
 Sitemap: https://anoixtafarmakeia.gr/feed.xml
