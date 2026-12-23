@@ -176,7 +176,7 @@ footer.sf{display:block;max-width:none;margin:48px 0 0;padding:0;border-top:1px 
 <body>
 <header><div class="bar">
   <a class="home" href="/"><i><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.5 1h5v5.5H17v5h-5.5V17h-5v-5.5H1v-5h5.5z"/></svg></i>Ανοιχτά Φαρμακεία</a>
-  <a class="hos" href="/nosokomeia/"><i>H</i>Νοσοκομεία</a>
+  <a class="hos" href="/nosokomeia/"><i aria-hidden="true"></i>Νοσοκομεία</a>
   <a class="map" href="/xartis/">Χάρτης</a>
 </div></header>
 <main class="lp">
@@ -192,7 +192,7 @@ footer.sf{display:block;max-width:none;margin:48px 0 0;padding:0;border-top:1px 
       <input id="q" type="search" placeholder="ή γράψε πόλη, π.χ. Πάτρα, Γλυφάδα" enterkeyhint="search">
       <div class="sugg" id="sugg" hidden></div>
     </form>
-    <a class="gohosp" href="/nosokomeia/"><i class="hsign">H</i><span><b>Εφημερεύοντα νοσοκομεία</b><small id="hBtn">Ποιο νοσοκομείο εφημερεύει τώρα, ανά κλινική και ώρα</small></span></a>
+    <a class="gohosp" href="/nosokomeia/"><i class="hsign" aria-hidden="true"></i><span><b>Εφημερεύοντα νοσοκομεία</b><small id="hBtn">Ποιο νοσοκομείο εφημερεύει τώρα, ανά κλινική και ώρα</small></span></a>
     <!-- Γιορτές (20/12–7/1): εμφανής σύνδεσμος για τις εφημερίες στις αργίες -->
     <a class="gohosp gohol" id="hol" href="/efimeries/argies/" hidden><i class="star" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7.1L12 17.3 5.8 21l1.6-7.1L2 9.2l7.1-.6z"/></svg></i><span><b>Φαρμακεία στις γιορτές</b><small>Χριστούγεννα και Πρωτοχρονιά: ποια εφημερεύουν</small></span></a>
     <script>try{const d=new Date().toLocaleDateString('en-CA',{timeZone:'Europe/Athens'}).slice(5);if(d>='12-20'||d<='01-07')document.getElementById('hol').hidden=false}catch(e){}</script>
@@ -224,7 +224,7 @@ footer.sf{display:block;max-width:none;margin:48px 0 0;padding:0;border-top:1px 
 
 <section class="sec"><div class="in two">
   <div>
-    <h2 class="hosp-h"><i class="hsign">H</i>Εφημερεύοντα νοσοκομεία</h2>
+    <h2 class="hosp-h"><i class="hsign" aria-hidden="true"></i>Εφημερεύοντα νοσοκομεία</h2>
     <p id="hNow">Ποιο νοσοκομείο εφημερεύει σήμερα, ανά κλινική (παθολογική, χειρουργική, παιδιατρική, καρδιολογική) και ώρα.</p>
     <p class="row"><a class="btn blue" href="/nosokomeia/xartis/">Χάρτης νοσοκομείων</a><a href="/nosokomeia/">Όλες οι εφημερίες νοσοκομείων</a></p>
     <p class="muted small" style="margin-top:14px">Οι κλινικές που εφημερεύουν αλλάζουν κάθε μέρα. Για κάτι σοβαρό πάρε πρώτα το 166.</p>
@@ -516,6 +516,8 @@ footer.sf{display:block;max-width:none;margin:48px 0 0;padding:0;border-top:1px 
   const idle = window.requestIdleCallback || ((f) => setTimeout(f, 1200));
   idle(() => duty().then((d) => {
     const n = d.list.filter((p) => status(p).k === 'open').length;
+    // Παλιά δεδομένα (π.χ. σταμάτησε η αυτόματη ενημέρωση): όχι αριθμός «ανοιχτά τώρα» που θα ήταν λάθος
+    if (d.updated && Date.parse(nowStr() + ':00Z') - Date.parse(d.updated + ':00Z') > 6 * 36e5) { $('statS').textContent = `Τελευταία ενημέρωση: ${+d.updated.slice(8, 10)}/${+d.updated.slice(5, 7)}, ${hm(d.updated)}. Πάρε τηλέφωνο πριν πας.`; if (!$('res').dataset.user) preview(d); return; }
     const u = d.updated ? `Τελευταία ενημέρωση: ${+d.updated.slice(8, 10)}/${+d.updated.slice(5, 7)}, ${hm(d.updated)}.` : '';
     $('statLive').innerHTML = `<span class="num">${n.toLocaleString('el-GR')}</span> φαρμακεία είναι ανοιχτά αυτή τη στιγμή σε όλη την Ελλάδα<span id="cHosp">${window.nHosp ? ` και <span class="num">${window.nHosp}</span> νοσοκομεία εφημερεύουν` : ''}</span>. <span id="stat">${u}${regOpen() ? ' Τώρα είναι και κανονικό ωράριο: ανοιχτά είναι και τα περισσότερα υπόλοιπα φαρμακεία.' : ''}</span>`;
     $('statLive').hidden = false; $('statS').hidden = true;
@@ -526,5 +528,6 @@ footer.sf{display:block;max-width:none;margin:48px 0 0;padding:0;border-top:1px 
 })();
 </script>
 <!-- Cloudflare Web Analytics: πόσοι μπαίνουν (χωρίς cookies) --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "8d05bf1d312e4c21b231c05e9d08e3b6"}'></script><!-- End Cloudflare Web Analytics -->
+<script type="application/ld+json" id="faqld">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Ποια φαρμακεία εφημερεύουν και διανυκτερεύουν απόψε;","acceptedAnswer":{"@type":"Answer","text":"Πάτα «Βρες τα πιο κοντινά μου» πιο πάνω ή διάλεξε την περιοχή σου. Βλέπεις ποια εφημερεύουν σήμερα και ως τι ώρα."}},{"@type":"Question","name":"Ποια η διαφορά εφημερεύοντος και διανυκτερεύοντος φαρμακείου;","acceptedAnswer":{"@type":"Answer","text":"Το εφημερεύον φαρμακείο μένει ανοιχτό εκείνη τη μέρα πέρα από το κανονικό ωράριο, συνήθως ως τις 21:00, και τις Κυριακές και αργίες. Το διανυκτερεύον μένει ανοιχτό και τη νύχτα, συνήθως από τις 21:00 ως τις 08:00 το πρωί. Στη σελίδα κάθε περιοχής βλέπεις για κάθε φαρμακείο ως τι ώρα είναι ανοιχτό. Περισσότερα στον οδηγό εφημεριών."}},{"@type":"Question","name":"Ποιο νοσοκομείο εφημερεύει σήμερα;","acceptedAnswer":{"@type":"Answer","text":"Σε όλη την Ελλάδα: δες τα εφημερεύοντα νοσοκομεία ή τον χάρτη νοσοκομείων. Για κάθε νοσοκομείο βλέπεις ποιες κλινικές εφημερεύουν και ως τι ώρα. Σε κάτι σοβαρό πάρε το 166."}},{"@type":"Question","name":"Ποια φαρμακεία είναι ανοιχτά τα Χριστούγεννα και την Πρωτοχρονιά;","acceptedAnswer":{"@type":"Answer","text":"Στις αργίες ανοιχτά μένουν μόνο όσα εφημερεύουν. Δες τα στη σελίδα εφημερίες στις γιορτές ή πάτα «Βρες τα πιο κοντινά μου»."}},{"@type":"Question","name":"Τι είναι το διευρυμένο ωράριο;","acceptedAnswer":{"@type":"Answer","text":"Φαρμακεία που μένουν ανοιχτά συνεχόμενα, συνήθως 08:00–21:00, χωρίς μεσημεριανό διάλειμμα. Δεν είναι εφημερία, αλλά σε βολεύουν όταν τα άλλα είναι κλειστά. Περισσότερα στον οδηγό εφημεριών."}},{"@type":"Question","name":"Από πού έρχονται τα δεδομένα;","acceptedAnswer":{"@type":"Answer","text":"Οι εφημερίες από τα προγράμματα των Φαρμακευτικών Συλλόγων (μέσω vrisko.gr) και όλα τα φαρμακεία από το OpenStreetMap και το Overture Maps. Καμιά φορά οι εφημερίες αλλάζουν τελευταία στιγμή, γι' αυτό πάρε τηλέφωνο πριν πας."}},{"@type":"Question","name":"Κοστίζει κάτι; Πρέπει να κάνω λογαριασμό;","acceptedAnswer":{"@type":"Answer","text":"Όχι. Είναι δωρεάν και δεν χρειάζεται εγγραφή. Η τοποθεσία σου μένει μόνο στο κινητό σου και δεν αποθηκεύεται πουθενά."}},{"@type":"Question","name":"Μπορώ να το βάλω στο κινητό σαν εφαρμογή;","acceptedAnswer":{"@type":"Answer","text":"Ναι. Πάτα «Βάλ' το στο κινητό» πιο πάνω. Υπάρχει και Telegram bot που σου στέλνει τα κοντινά ανοιχτά φαρμακεία (δες Σχετικά)."}}]}</script>
 </body>
 </html>

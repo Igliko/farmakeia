@@ -198,7 +198,7 @@ const hcent = Object.entries((hdata.hospitals || []).reduce((m, h) => { if (h.la
 function hospBox(c) {
   const best = c ? hcent.map(([pg, cc]) => [km(c, cc), pg]).sort((a, b) => a[0] - b[0])[0] : null;
   const link = best && best[0] < 70 ? `<a href="/nosokomeia/${best[1][0]}/"><b>Εφημερεύοντα νοσοκομεία ${esc(best[1][1])} σήμερα</b></a>, ανά κλινική και ώρα` : `<a href="/nosokomeia/"><b>Εφημερεύοντα νοσοκομεία σήμερα</b></a> σε όλη την Ελλάδα`;
-  return `<p class="box hbox"><span class="hb">H</span><span>Χρειάζεσαι γιατρό; ${link}, ή δες τον <a href="/nosokomeia/xartis/">χάρτη νοσοκομείων</a>. Σε επείγον: <a href="tel:166"><b>166</b></a>.</span></p>`;
+  return `<p class="box hbox"><span class="hb" aria-hidden="true"></span><span>Χρειάζεσαι γιατρό; ${link}, ή δες τον <a href="/nosokomeia/xartis/">χάρτη νοσοκομείων</a>. Σε επείγον: <a href="tel:166"><b>166</b></a>.</span></p>`;
 }
 
 // ---- κοινά κομμάτια ----
@@ -238,7 +238,7 @@ const top = (mapHref, hosp) => hosp ? `<header class="hosp"><div class="bar">
   <a class="map" href="${mapHref}">Χάρτης</a>
 </div></header>` : `<header><div class="bar">
   <a class="home" href="/"><i><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="${P}" stroke="#4ADE80" stroke-width="1.35"/><path d="${P}" stroke="#E6FFEF" stroke-width=".45"/></svg></i>Ανοιχτά Φαρμακεία</a>
-  <a class="hos" href="/nosokomeia/"><i>H</i>Νοσοκομεία</a>
+  <a class="hos" href="/nosokomeia/"><i aria-hidden="true"></i>Νοσοκομεία</a>
   <a class="map" href="${mapHref}">Χάρτης</a>
 </div></header>`;
 const BEACON = `<!-- Cloudflare Web Analytics: πόσοι μπαίνουν (χωρίς cookies) --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "${CF}"}'></script><!-- End Cloudflare Web Analytics -->`;
@@ -896,7 +896,7 @@ const latin = (x) => (x || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerC
 const hEn = (k) => HEN[k] || latin(hcity(k)[1]);
 const topEn = (mapHref) => `<header><div class="bar">
   <a class="home" href="/en/"><i><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="${P}" stroke="#4ADE80" stroke-width="1.35"/><path d="${P}" stroke="#E6FFEF" stroke-width=".45"/></svg></i>Open Pharmacies</a>
-  <a class="hos" href="/en/hospitals/"><i>H</i>Hospitals</a>
+  <a class="hos" href="/en/hospitals/"><i aria-hidden="true"></i>Hospitals</a>
   <a class="map" href="${mapHref}">Map</a>
 </div></header>`;
 const footEn = (elHref) => `<p class="rep">Found a mistake (a closed pharmacy, a wrong phone number or address)? Email us at <a href="mailto:info@anoixtafarmakeia.gr?subject=${encodeURIComponent('Error report')}">info@anoixtafarmakeia.gr</a></p><footer><a href="/en/">Pharmacies</a><a href="/en/hospitals/">Hospitals</a><a href="/xartis/">Map</a><a href="${elHref}" hreflang="el" lang="el">Ελληνικά</a><a href="/privacy.html">Privacy</a><span>© 2026 anoixtafarmakeia.gr</span></footer>
@@ -905,7 +905,7 @@ const SOS_EN = `<p class="box"><b>Emergency: call 112</b> (European emergency nu
 function hospBoxEn(c) {
   const best = c ? hcent.map(([pg, cc]) => [km(c, cc), pg]).sort((a, b) => a[0] - b[0])[0] : null;
   const k = best && best[0] < 70 ? Object.keys(HPAGE).find((x) => HPAGE[x] === best[1]) : '';
-  return `<p class="box hbox"><span class="hb">H</span><span>Need a doctor? See the <a href="/en/hospitals/${k ? '#' + k : ''}"><b>hospitals on duty today${k ? ' in ' + esc(hEn(k)) : ''}</b></a>, by specialty and time.</span></p>`;
+  return `<p class="box hbox"><span class="hb" aria-hidden="true"></span><span>Need a doctor? See the <a href="/en/hospitals/${k ? '#' + k : ''}"><b>hospitals on duty today${k ? ' in ' + esc(hEn(k)) : ''}</b></a>, by specialty and time.</span></p>`;
 }
 const HOW_EN = `<h2>How pharmacies work in Greece</h2>
 <p>Pharmacies in Greece keep shop hours: they open on weekday mornings and on some afternoons, and close on Sundays and public holidays. Outside these hours a few pharmacies in each town stay open on a rota set by the local Pharmacists' Association. These are the <b>on-duty</b> pharmacies (<i lang="el">εφημερεύοντα</i>), and in bigger towns some of them stay open all night (<i lang="el">διανυκτερεύοντα</i>). Others keep <b>extended hours</b>, open without a break from morning to evening.</p>
@@ -1003,7 +1003,7 @@ ${topEn('/xartis/')}
 <button type="button" class="cta" id="find">Find open pharmacies near me</button>
 <section id="res" aria-live="polite"></section>
 ${SOS_EN}
-<p class="box hbox"><span class="hb">H</span><span>Need a doctor? See the <a href="/en/hospitals/"><b>hospitals on duty today</b></a>, by city and specialty.</span></p>
+<p class="box hbox"><span class="hb" aria-hidden="true"></span><span>Need a doctor? See the <a href="/en/hospitals/"><b>hospitals on duty today</b></a>, by city and specialty.</span></p>
 <h2>Pharmacies by destination</h2>
 <h3>Crete</h3>
 <div class="chips">${grp('c')}</div>
@@ -1110,6 +1110,13 @@ for (const [p, as] of prefs) { await mkdir(new URL(prefSlug(p) + '/', out), { re
   const u = new URL('index.html', ROOT), h = await readFile(u, 'utf8');
   const cities = `\n  <h2>Εφημερεύοντα φαρμακεία ανά πόλη</h2>\n${cityGroups('h3')}\n<p><a href="/efimeries/"><b>Όλες οι περιοχές (${list.length})</b></a></p>\n`;
   await writeFile(u, h.replace(/(<p class="stat" id="statS">)[\s\S]*?(<\/p>)/, (m, a, b) => a + txt + b).replace(/(<div class="in" id="cities">)[\s\S]*?(<\/div><\/section>)/, (m, a, b) => a + cities + b).replace(/(<span id="nAreas">)\d+(<\/span>)/, `$1${list.length}$2`));
+  // Συχνές ερωτήσεις της αρχικής και ως δομημένα δεδομένα (FAQPage), από τα ίδια <details>, για να μένουν πάντα ίδια
+  {
+    const h2 = await readFile(u, 'utf8'), txt = (x) => x.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+    const qa = [...h2.matchAll(/<details><summary>([\s\S]*?)<\/summary>([\s\S]*?)<\/details>/g)].map((m) => ({ '@type': 'Question', name: txt(m[1]), acceptedAnswer: { '@type': 'Answer', text: txt(m[2]) } }));
+    const ld = `<script type="application/ld+json" id="faqld">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: qa }).replace(/</g, '\\u003c')}</script>`;
+    if (qa.length) await writeFile(u, h2.includes('id="faqld"') ? h2.replace(/<script type="application\/ld\+json" id="faqld">[\s\S]*?<\/script>/, () => ld) : h2.replace('</body>', () => ld + '\n</body>'));
+  }
 }
 
 for (const f of ['index.html', 'about.html', 'privacy.html', 'odigos.html', '404.html']) {
@@ -1156,5 +1163,5 @@ ${fresh.map(entry).join('\n')}
 `);
 }
 console.log(`Χωρίς περιεχόμενο (noindex): ${list.filter((a) => a.thin).length}`);
-console.log(`Αγγλικά: /en/ + /en/hospitals/ + ${EN_LIST.length} προορισμοί (${Object.keys(EN_AREAS).filter((k) => !enOf.has(k)).join(', ') || 'όλοι'} λείπουν)`);
+console.log(`Αγγλικά: /en/ + /en/hospitals/ + ${EN_LIST.length} προορισμοί (${Object.keys(EN_AREAS).filter((k) => !enOf.has(k)).join(', ') || 'κανένας'} λείπουν)`);
 console.log(`OK: ${list.length} σελίδες περιοχών (${withC.length} με θέση, ${list.reduce((s, a) => s + a.shops.length, 0)} φαρμακεία στις λίστες) + /efimeries/ + sitemap.xml`);
