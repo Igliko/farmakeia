@@ -211,7 +211,7 @@ const head = ({ title, desc, path, jsonld, jsonld2, noindex, lang = 'el', alt, a
 <meta name="description" content="${esc(desc)}">
 <!-- ίδια σελίδα με παράμετρο (π.χ. ?city=, ?c=): να μη μπαίνει χωριστά στη Google -->
 <script>if(/[?&](c|city|t|q)=/.test(location.search)){var m=document.createElement("meta");m.name="robots";m.content="noindex,follow";document.head.appendChild(m);document.addEventListener("DOMContentLoaded",function(){var k=document.querySelector('link[rel="canonical"]');if(k)k.remove()})}</script>
-<meta name="theme-color" content="#0E1513">
+<meta name="theme-color" content="#0A3A2A">
 <link rel="preload" href="/fonts/commissioner-${lang === 'en' ? 'latin' : 'greek'}.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="canonical" href="${SITE}${path}">${noindex ? '\n<meta name="robots" content="noindex,follow">' : ''}${alt ? `\n<link rel="alternate" hreflang="el" href="${SITE}${alt.el}">\n<link rel="alternate" hreflang="en" href="${SITE}${alt.en}">\n<link rel="alternate" hreflang="x-default" href="${SITE}${alt.el}">` : ''}
 <meta property="og:type" content="website">
@@ -253,7 +253,7 @@ const kinitoBox = (en) => `<div class="kinito" id="kinito"><button type="button"
 const appManifest = (path, name, en) => JSON.stringify({
   id: path, name: en ? `Pharmacies ${name}` : `Φαρμακεία ${name}`, short_name: en ? 'Pharmacies' : 'Φαρμακεία',
   description: en ? `Which pharmacies are open now in ${name}.` : `Ποια φαρμακεία είναι ανοιχτά τώρα: ${name}.`,
-  lang: en ? 'en' : 'el', start_url: path, scope: '/', display: 'standalone', background_color: '#0E1513', theme_color: '#0E1513',
+  lang: en ? 'en' : 'el', start_url: path, scope: '/', display: 'standalone', background_color: '#0A3A2A', theme_color: '#0A3A2A',
   icons: [['192', 'icon-192', 'any'], ['512', 'icon-512', 'any'], ['512', 'icon-maskable-512', 'maskable']].map(([z, f, purpose]) => ({ src: `/icons/${f}.png`, sizes: `${z}x${z}`, type: 'image/png', purpose })),
 }) + '\n';
 const mapLink = (a) => a.c ? `/xartis/#c=${a.c[0].toFixed(4)},${a.c[1].toFixed(4)}` : '/xartis/';
@@ -318,7 +318,7 @@ function nearToday(a) {
   }
   if (!rows.length) return '';
   rows.sort((x, y) => x[0] - y[0]);
-  const li = ([d, p, sl, b]) => `<li class="ph"><div class="t"><b>${esc(p.name)}</b> <span class="muted">· ${Math.max(1, Math.round(d))} χλμ</span></div><div class="a">${p.address ? esc(p.address) + ' — ' : ''}<a href="/efimeries/${b.slug}/">${esc(b.name)}</a></div><div class="m">${sl.map((x) => `<span class="kb ${x.type === 'duty' ? 'kd' : 'ke'}">${x.type === 'duty' ? 'Εφημερία' : 'Διευρυμένο'}</span> ${hrs(x)}`).join('<span class="sep"></span>')}${p.phone ? `<span class="sep"></span><a href="tel:${esc(p.phone.replace(/[^\d+]/g, ''))}">${esc(phoneFmt(p.phone))}</a>` : ''}</div></li>`;
+  const li = ([d, p, sl, b]) => `<li class="ph"><div class="t"><b>${esc(p.name)}</b> <span class="muted">${Math.max(1, Math.round(d))} χλμ</span></div><div class="a">${p.address ? esc(p.address) + ', ' : ''}<a href="/efimeries/${b.slug}/">${esc(b.name)}</a></div><div class="m">${sl.map((x) => `<span class="kb ${x.type === 'duty' ? 'kd' : 'ke'}">${x.type === 'duty' ? 'Εφημερία' : 'Διευρυμένο'}</span> ${hrs(x)}`).join('<span class="sep"></span>')}${p.phone ? `<span class="sep"></span><a href="tel:${esc(p.phone.replace(/[^\d+]/g, ''))}">${esc(phoneFmt(p.phone))}</a>` : ''}</div></li>`;
   const read = (updOf([a.slug])[0] || '').slice(0, 10) === TODAY; // διαβάστηκε σήμερα το πρόγραμμά της;
   return `<h2>Πρόγραμμα σήμερα, ${dayTag}</h2><p class="muted">${read ? `Σήμερα δεν βρήκαμε φαρμακείο με εφημερία στην περιοχή ${esc(a.name)}. Τα πιο κοντινά που εφημερεύουν ή έχουν διευρυμένο ωράριο:` : `Το σημερινό πρόγραμμα για την περιοχή ${esc(a.name)} δεν το έχουμε ακόμα. Ως τότε, τα πιο κοντινά που εφημερεύουν ή έχουν διευρυμένο ωράριο:`}</p><ul class="phs">${rows.slice(0, 5).map(li).join('')}</ul>`;
 }
@@ -341,31 +341,29 @@ function areaPage(a) {
   // Σύντομη (~155 χαρακτήρες), για να μη την κόβει η Google: πρώτα αυτό που ψάχνει ο κόσμος
   const desc = `${a.name}: ποιο φαρμακείο εφημερεύει τώρα και ποιο διανυκτερεύει απόψε, ως τι ώρα, με τηλέφωνο και οδηγίες. Ενημερώνεται πολλές φορές τη μέρα.`;
   const kinds = (o) => o.k.includes('d') && o.k.includes('e') ? 'εφημερίες και διευρυμένο ωράριο' : o.k.includes('d') ? 'εφημερίες' : 'διευρυμένο ωράριο';
-  const rost = a.roster.map((o) => `<li><b>${esc(o.n)}</b>${o.a ? ' — ' + esc(o.a) : ''}${o.ar && !o.a.includes(o.ar) ? ', ' + esc(o.ar) : ''}${o.ph ? `<span class="sep"></span><a href="tel:${esc(o.ph.replace(/[^\d+]/g, ''))}">${esc(phoneFmt(o.ph))}</a>` : ''} <span class="kb ${o.k.includes('d') ? 'kd' : 'ke'}">${kinds(o)}</span></li>`).join('\n');
+  const rost = a.roster.map((o) => `<li><b>${esc(o.n)}</b>${o.a ? ', ' + esc(o.a) : ''}${o.ar && !o.a.includes(o.ar) ? ', ' + esc(o.ar) : ''}${o.ph ? `<span class="sep"></span><a href="tel:${esc(o.ph.replace(/[^\d+]/g, ''))}">${esc(phoneFmt(o.ph))}</a>` : ''}<span class="sep"></span><span class="kb ${o.k.includes('d') ? 'kd' : 'ke'}">${kinds(o)}</span></li>`).join('\n');
   const ldList = a.roster.length ? { '@context': 'https://schema.org', '@type': 'ItemList', name: `Φαρμακεία με εφημερίες: ${a.name}`, itemListElement: a.roster.slice(0, 100).map((o, i) => ({ '@type': 'ListItem', position: i + 1, item: { '@type': 'Pharmacy', name: o.n, ...(o.ph ? { telephone: '+30' + o.ph.replace(/\D/g, '') } : {}), address: { '@type': 'PostalAddress', streetAddress: o.a, addressLocality: o.ar || a.name, addressCountry: 'GR' }, ...(o.lat != null ? { geo: { '@type': 'GeoCoordinates', latitude: o.lat, longitude: o.lng } } : {}) } })) } : null;
   const nearHtml = nearToday(a);
   a.thin = !a.roster.length && a.total < 3 && !nearHtml; // τίποτα να δείξει: ούτε δικά της φαρμακεία ούτε κοντινά
-  const shops = a.shops.map((s) => `<li><b>${esc(s.n)}</b>${s.s ? ' — ' + street(s.s) : ''}${s.t && norm(s.t) !== norm(a.name) ? ', ' + esc(s.t) : ''}${s.ph ? `<span class="sep"></span><a href="tel:${esc(s.ph.replace(/[^\d+]/g, ''))}">${esc(phoneFmt(s.ph))}</a>` : ''}</li>`).join('\n');
+  const shops = a.shops.map((s) => `<li><b>${esc(s.n)}</b>${s.s ? ', ' + street(s.s) : ''}${s.t && norm(s.t) !== norm(a.name) ? ', ' + esc(s.t) : ''}${s.ph ? `<span class="sep"></span><a href="tel:${esc(s.ph.replace(/[^\d+]/g, ''))}">${esc(phoneFmt(s.ph))}</a>` : ''}</li>`).join('\n');
   const near = a.near.map((b) => `<a href="/efimeries/${b.slug}/">${esc(b.name)}</a>`).join('');
   return `${head({ title, desc, path, jsonld: crumbs([['Ανοιχτά Φαρμακεία', '/'], ['Εφημερίες ανά περιοχή', '/efimeries/'], [a.name, path]]), jsonld2: ldList, noindex: a.thin, alt: enOf.has(a.slug) ? { el: path, en: `/en/pharmacies/${a.slug}/` } : null, app: 'Φαρμακεία' })}
 <body data-slug="${esc(a.slug)}" data-where="${esc('στην περιοχή ' + a.name)}">
 ${top(mapLink(a))}
 <main>
 <nav class="crumbs">${enOf.has(a.slug) ? `<a class="lng" href="/en/pharmacies/${a.slug}/" hreflang="en" lang="en">English</a>` : ''}<a href="/efimeries/">Εφημερίες ανά περιοχή</a> › <a href="/efimeries/${prefSlug(a.pref)}/">Νομός ${esc(a.pref2)}</a></nav>
-<h1>Εφημερεύοντα φαρμακεία ${esc(a.name)}</h1>
-<p class="lead">Ποια φαρμακεία εφημερεύουν και διανυκτερεύουν σήμερα και ποια είναι ανοιχτά αυτή τη στιγμή — ${esc(a.name)}, <a href="/efimeries/${prefSlug(a.pref)}/">νομός ${esc(a.pref2)}</a>. Με διευθύνσεις, τηλέφωνα και ωράρια.</p>
-<a class="cta" href="${mapLink(a)}">Δες τα στον χάρτη</a>
-${kinitoBox()}
-${areaFacts(a, nAll)}
-
+<div class="ttl"><h1>Εφημερεύοντα φαρμακεία ${esc(a.name)}</h1>
+<a class="cta" href="${mapLink(a)}">Δες τα στον χάρτη</a></div>
 <section id="live" aria-live="polite" data-nosnippet${!pharmsOf([a.slug]).some((p) => daySlots(p).length) && nearHtml ? ` data-near="${TODAY}"` : ''}>
 ${daySum([a.slug], 'στην περιοχή ' + a.name)}${todayList([a.slug]) || nearHtml || `<p class="muted" id="live-msg">Εδώ εμφανίζονται αυτόματα τα φαρμακεία που εφημερεύουν σήμερα στην περιοχή ${esc(a.name)}, με το ωράριό τους και αν είναι ανοιχτά αυτή τη στιγμή.</p>`}${notYet(a)}
 <noscript><p>Για να δεις τις σημερινές εφημερίες άνοιξε τον <a href="${mapLink(a)}">χάρτη</a>.</p></noscript>
 </section>
+${kinitoBox()}
+${areaFacts(a, nAll)}
 
 ${HOL && holLine() ? `<p class="box"><b>Γιορτές:</b> ${esc(holLine())} τα φαρμακεία είναι κλειστά, εκτός από όσα εφημερεύουν. Κάθε μέρα βλέπεις εδώ ποια είναι. Περισσότερα: <a href="/efimeries/argies/">φαρμακεία στις γιορτές</a>.</p>` : ''}
 ${hospBox(a.c)}
-<p class="muted">Το πρόγραμμα το ορίζει ο τοπικός Φαρμακευτικός Σύλλογος και καμιά φορά αλλάζει τελευταία στιγμή: πάρε τηλέφωνο πριν πας. Τι είναι η εφημερία, το διανυκτερεύον και το διευρυμένο ωράριο: <a href="/odigos.html">οδηγός εφημεριών</a>.</p>
+<p class="muted">Εδώ βλέπεις ποια φαρμακεία εφημερεύουν και διανυκτερεύουν σήμερα στην περιοχή ${esc(a.name)}, <a href="/efimeries/${prefSlug(a.pref)}/">νομός ${esc(a.pref2)}</a>, και ποια είναι ανοιχτά αυτή τη στιγμή, με διευθύνσεις, τηλέφωνα και ωράρια. Το πρόγραμμα το ορίζει ο τοπικός Φαρμακευτικός Σύλλογος και καμιά φορά αλλάζει τελευταία στιγμή: πάρε τηλέφωνο πριν πας. Τι είναι η εφημερία, το διανυκτερεύον και το διευρυμένο ωράριο: <a href="/odigos.html">οδηγός εφημεριών</a>.</p>
 ${a.roster.length ? `
 <h2>Όλα τα φαρμακεία του προγράμματος εφημεριών: ${esc(a.name)} (${a.roster.length})</h2>
 <p class="muted">Αυτά τα φαρμακεία κάνουν εναλλάξ <span class="kb kd">εφημερίες</span> ή έχουν <span class="kb ke">διευρυμένο ωράριο</span>, σύμφωνα με τα προγράμματα του Φαρμακευτικού Συλλόγου. <b>Δεν είναι όλα ανοιχτά σήμερα</b>: ποια εφημερεύουν σήμερα το βλέπεις πιο πάνω.</p>
@@ -546,7 +544,7 @@ ${top('/nosokomeia/xartis/', true)}
 ${hospToday(vk) || `<p class="muted">Εδώ εμφανίζονται αυτόματα τα νοσοκομεία που εφημερεύουν σήμερα${vk ? ' ' + esc(inName) : ''}, ανά κλινική και ώρα.</p>`}
 </section>
 ${hs.length ? `<h2>Νοσοκομεία με εφημερίες${vk ? ' ' + esc(name) : ''} (${hs.length})</h2>
-<ul class="shops">${hs.map((h) => `<li><b>${esc(h.name)}</b>${h.address ? ' — ' + esc(h.address) : ''}${[h.phone, h.phone2].filter(Boolean).map((t) => `<span class="sep"></span><a href="tel:${esc(t)}">${esc(phoneFmt(t))}</a>`).join('')}</li>`).join('\n')}</ul>` : ''}
+<ul class="shops">${hs.map((h) => `<li><b>${esc(h.name)}</b>${h.address ? ', ' + esc(h.address) : ''}${[h.phone, h.phone2].filter(Boolean).map((t) => `<span class="sep"></span><a href="tel:${esc(t)}">${esc(phoneFmt(t))}</a>`).join('')}</li>`).join('\n')}</ul>` : ''}
 ${vk && clinicsOf(vk).length ? `<h2>Εφημερίες ανά κλινική</h2><div class="chips">${clinicsOf(vk).map((c) => `<a href="/nosokomeia/${slug}/${clinicSlug(c)}/">${esc(c)}</a>`).join('')}</div>` : clin.length ? `<h2>Κλινικές που εφημερεύουν</h2><p>${esc(clin.join(', '))}.</p>` : ''}
 <h2>Πώς λειτουργούν οι εφημερίες νοσοκομείων</h2>
 <p>Κάθε μέρα ορισμένα νοσοκομεία «εφημερεύουν»: δέχονται έκτακτα περιστατικά για συγκεκριμένες κλινικές, συνήθως από τις 08:00 ως τις 08:00 της επόμενης μέρας. Δεν εφημερεύουν όλα για όλες τις ειδικότητες, γι' αυτό διάλεξε την κλινική που χρειάζεσαι. Το πρόγραμμα αλλάζει καμιά φορά, οπότε καλό είναι να τηλεφωνείς. Για κάτι σοβαρό, κάλεσε το <b>166</b>.</p>
@@ -985,22 +983,21 @@ function areaPageEn(a, en) {
   const title = `Pharmacy open now in ${en} – on-duty pharmacies today`;
   const desc = `Which pharmacies are open now in ${en}, Greece: today's on-duty and late-night pharmacies with address, phone number and directions${a.roster.length > 3 ? `, from the local roster of ${a.roster.length} pharmacies` : ''}. Updated automatically several times a day.`;
   const kinds = (o) => o.k.includes('d') && o.k.includes('e') ? 'on duty and extended hours' : o.k.includes('d') ? 'on duty' : 'extended hours';
-  const rost = a.roster.map((o) => `<li><b>${esc(o.n)}</b>${o.a ? ' — ' + esc(o.a) : ''}${o.ar && !o.a.includes(o.ar) ? ', ' + esc(o.ar) : ''}${o.ph ? `<span class="sep"></span><a href="tel:${esc(o.ph.replace(/[^\d+]/g, ''))}">${esc(phoneFmt(o.ph))}</a>` : ''} <span class="kb ${o.k.includes('d') ? 'kd' : 'ke'}">${kinds(o)}</span></li>`).join('\n');
+  const rost = a.roster.map((o) => `<li><b>${esc(o.n)}</b>${o.a ? ', ' + esc(o.a) : ''}${o.ar && !o.a.includes(o.ar) ? ', ' + esc(o.ar) : ''}${o.ph ? `<span class="sep"></span><a href="tel:${esc(o.ph.replace(/[^\d+]/g, ''))}">${esc(phoneFmt(o.ph))}</a>` : ''}<span class="sep"></span><span class="kb ${o.k.includes('d') ? 'kd' : 'ke'}">${kinds(o)}</span></li>`).join('\n');
   const near = a.near.filter((b) => enOf.has(b.slug)).map((b) => `<a href="/en/pharmacies/${b.slug}/">${esc(enOf.get(b.slug))}</a>`).join('');
   return `${head({ title, desc, path, lang: 'en', alt: { el, en: path }, app: 'Pharmacies', jsonld: crumbs([['Open Pharmacies Greece', '/en/'], [en, path]]) })}
 <body data-slug="${esc(a.slug)}">
 ${topEn(mapLink(a))}
 <main>
 <nav class="crumbs"><a class="lng" href="${el}" hreflang="el" lang="el">Ελληνικά</a><a href="/en/">Pharmacies in Greece</a></nav>
-<h1>Open pharmacies in ${esc(en)}</h1>
+<div class="ttl"><h1>Open pharmacies in ${esc(en)}</h1>
+<a class="cta" href="${mapLink(a)}">Show them on the map</a></div>
 <p class="lead">Which pharmacies are on duty in ${esc(en)} today and which are open right now, with address, phone number and directions. Outside normal shop hours only the on-duty pharmacies are open.</p>
-<a class="cta" href="${mapLink(a)}">Show them on the map</a>
-${kinitoBox(true)}
-
 <section id="live" aria-live="polite" data-nosnippet>
 ${todayList([a.slug], true) || `<p class="muted">Today's on-duty pharmacies in ${esc(en)} appear here automatically, with their hours and whether they are open right now.</p>`}${notYet(a, true)}
 <noscript><p>To see today's on-duty pharmacies, open the <a href="${mapLink(a)}">map</a>.</p></noscript>
 </section>
+${kinitoBox(true)}
 
 ${SOS_EN}
 ${hospBoxEn(a.c)}

@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Εφημερεύοντα φαρμακεία τώρα – βρες το πιο κοντινό ανοιχτό</title>
 <meta name="description" content="Το πιο κοντινό ανοιχτό φαρμακείο σε 2 δευτερόλεπτα, σε όλη την Ελλάδα: ώρες, τηλέφωνο, οδηγίες. Και ποιο νοσοκομείο εφημερεύει σήμερα. Δωρεάν.">
-<meta name="theme-color" content="#0E1513">
+<meta name="theme-color" content="#0A3A2A">
 <meta name="msvalidate.01" content="5F13F85E26C49A63B514B4EA53C05C3D">
 <link rel="preload" href="/fonts/commissioner-greek.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="canonical" href="https://anoixtafarmakeia.gr/">
@@ -33,7 +33,7 @@
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',wait_for_update:500});gtag('js',new Date());gtag('config','G-FSMVCGVBW1');</script>
 <!-- Google AdSense -->
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9034108335136717" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="/pages.css?v=72320083">
+<link rel="stylesheet" href="/pages.css?v=c58d772a">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Ανοιχτά Φαρμακεία","alternateName":["Εφημερεύοντα Φαρμακεία","anoixtafarmakeia.gr"],"url":"https://anoixtafarmakeia.gr/","inLanguage":"el","description":"Εφημερεύοντα και ανοιχτά φαρμακεία σε όλη την Ελλάδα, σε χάρτη."}</script>
 <style>
 /* ---- αρχική ---- */
@@ -41,128 +41,138 @@ main.lp{max-width:none;padding:0}
 .in{max-width:1120px;margin:0 auto;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
-.hero{padding-block:34px 36px}
+.hero{padding-block:34px 44px}
 .hero .in{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"text" "act" "res" "meta";gap:0}
 .h-text{grid-area:text}
-.h-act{grid-area:act;display:grid;gap:10px}
+.h-act{grid-area:act}
 #res{grid-area:res}
 .h-meta{grid-area:meta}
-.hero h1{font-size:clamp(36px,9vw,60px);line-height:1.02;letter-spacing:-.03em;font-weight:820;font-variation-settings:"FLAR" 70;margin:0 0 14px;max-width:13ch}
-.hero .lead{font-size:18px;margin:0 0 24px;max-width:46ch}
-.go{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;padding:14px 18px;border:0;border-radius:12px;background:var(--green);color:var(--green-ink);font:inherit;font-size:18px;font-weight:720;cursor:pointer}
-.go:hover{filter:brightness(1.06)}
+.hero h1{font-size:clamp(38px,10vw,62px);line-height:1.04;letter-spacing:-.016em;margin:0 0 28px}
+
+/* κουμπί και αναζήτηση: ένα κομμάτι, δύο τρόποι για το ίδιο πράγμα */
+.go{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:60px;padding:14px 18px;border:1px solid var(--green);border-radius:3px 3px 0 0;background:var(--green);color:var(--green-ink);font:inherit;font-size:19px;font-weight:650;cursor:pointer}
+.go:hover{background:#fff}
 .search{position:relative}
-.search input{width:100%;min-height:54px;padding:12px 16px 12px 46px;border-radius:12px;border:1.5px solid var(--rule);background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%237A8A83' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4-4'/%3E%3C/svg%3E") no-repeat 16px 50%;color:var(--ink);font:inherit;font-size:17px;outline:none;-webkit-appearance:none;appearance:none}
-.search input:focus{border-color:var(--green)}
-.search input::placeholder{color:var(--ink2)}
-.sugg{position:absolute;z-index:6;left:0;right:0;top:calc(100% + 6px);background:var(--paper);border:1px solid var(--rule);border-radius:12px;overflow:hidden;box-shadow:0 14px 34px rgba(10,30,20,.14)}
-.sugg button{display:flex;justify-content:space-between;gap:10px;width:100%;padding:13px 16px;border:0;border-bottom:1px solid var(--rule);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.search input{width:100%;min-height:58px;padding:12px 18px;border-radius:0 0 3px 3px;border:1px solid var(--hair);border-top:0;background:var(--deep);color:var(--ink);font:inherit;font-size:18px;outline:none;-webkit-appearance:none;appearance:none}
+.search input:focus{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.search input::placeholder{color:var(--ink2);opacity:1}
+.sugg{position:absolute;z-index:6;left:0;right:0;top:100%;background:var(--deep);border:1px solid var(--hair);border-top:0}
+.sugg button{display:flex;justify-content:space-between;gap:10px;width:100%;padding:13px 18px;border:0;border-bottom:1px solid var(--rule);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
 .sugg button:last-child{border-bottom:0}
 .sugg button:hover,.sugg button:focus-visible{background:var(--wash)}
 .sugg span{color:var(--ink2);font-size:15px}
-.sugg p{margin:0;padding:13px 16px;color:var(--ink2)}
-.gohosp{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;border:1.5px solid var(--rule);color:var(--ink);text-decoration:none}
-.gohosp:hover{background:var(--wash)}
-.gohosp .hsign{width:28px;height:28px;font-size:17px;border-radius:5px}
-.gohosp b{display:block;font-weight:680}
-.gohosp small{display:block;color:var(--ink2);font-size:15px;line-height:1.35}
-.gohol{margin-top:8px;border-color:rgba(245,158,11,.45)}
-.gohol[hidden]{display:none}
-.gohol .star{flex:none;width:28px;height:28px;border-radius:5px;display:grid;place-items:center;background:rgba(245,158,11,.16);color:#FBBF24}
+.sugg p{margin:0;padding:13px 18px;color:var(--ink2)}
+.gohosp{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:15px 0;border-bottom:1px solid var(--rule);color:var(--ink);text-decoration:none}
+.search+.gohosp{margin-top:14px}
+.gohosp[hidden]{display:none}
+.gohosp .hsign{order:1;width:30px;height:30px}
+.gohosp b{display:block;font-weight:620;font-size:18px}
+.gohosp:hover b{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.gohosp small{display:block;color:var(--ink2);font-size:15.5px;line-height:1.4}
 
-/* η λίστα «ανοιχτά τώρα»: σαν το χαρτί με τις εφημερίες στην πόρτα του φαρμακείου */
-#res{margin-top:22px}
+/* Το χαρτί με τις εφημερίες που κολλάνε στην πόρτα του κλειστού φαρμακείου: το μόνο φωτεινό πράγμα στη σελίδα */
+#res{margin-top:30px}
 #res:empty{display:none}
-.sheet{background:var(--paper);border:1px solid var(--rule);border-radius:14px;padding:18px 18px 12px}
-#res:not(:has(.card,.pv)){border:0;padding:0}
-.sheet h2{font-size:21px;margin:0}
-.sheet .sub{color:var(--ink2);font-size:15px;margin:2px 0 8px}
+.sheet:has(.card,.pv){--paper:#F2F6F3;--wash:#DFE9E3;--ink:#0B2F23;--ink2:#4A675B;--rule:#C3D3CA;--green:#0A3A2A;--green-ink:#fff;--amber:#8F4B00;--blue:#0B4F8A;--hair:#8FA89B;background:var(--paper);color:var(--ink);padding:26px 24px 18px;box-shadow:0 1px 0 #fff inset,0 18px 40px -18px rgba(0,0,0,.55)}
+.sheet h2{font-size:27px;margin:0}
+.sheet .sub{color:var(--ink2);font-size:15.5px;margin:4px 0 14px}
 .load{color:var(--ink2);margin:6px 0}
-.card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;padding:14px 0;border-top:1px solid var(--rule)}
-.cm b{display:block;font-weight:680;line-height:1.3;overflow-wrap:anywhere}
-.cm .a{display:block;color:var(--ink);font-size:15.5px;line-height:1.4}
-.cm .k{display:block;color:var(--ink2);font-size:14.5px;margin-top:2px}
-.ct{text-align:right;line-height:1.1;color:var(--green)}
-.ct small{display:block;font-size:13px;color:var(--ink2);margin-bottom:3px;white-space:nowrap}
-.ct strong{font-size:26px;font-weight:760;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.ct.soon{color:var(--amber)}
-.ct.later{color:var(--ink2)}
-.btns{grid-column:1/-1;display:flex;gap:8px;margin-top:10px}
-.btns a{flex:1;display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;font-weight:680;text-decoration:none;border:1.5px solid var(--rule);color:var(--ink)}
-.btns a:first-child{background:var(--green);border-color:var(--green);color:var(--green-ink)}
-.btns a.p:first-child{background:none;border-color:var(--rule);color:var(--ink)}
-.tomap{display:block;margin:6px 0 4px;padding:12px;text-align:center;border-radius:10px;background:var(--wash);color:var(--ink);font-weight:650;text-decoration:none}
-.pv{padding:12px 0 6px;border-top:1px solid var(--rule)}
-.pvh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:2px}
-.pvh b{font-size:17px}
-.pvh a{font-size:15px}
-.pvr{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:7px 0;font-size:16px}
-.pvr small{display:block;color:var(--ink2);font-size:14px}
-.pvr .ct strong{font-size:19px}
+.card,.pvr{display:grid;grid-template-columns:5.4rem minmax(0,1fr);column-gap:16px}
+.card{padding:16px 0;border-top:1px solid var(--rule)}
+.card .ct,.pvr .ct{order:-1}
+.cm b{display:block;font-size:18px;font-weight:620;line-height:1.3;overflow-wrap:anywhere}
+.cm .a{display:block;font-size:16px;line-height:1.4}
+.cm .k{display:block;color:var(--ink2);font-size:15px;margin-top:2px}
+.ct{line-height:1.1}
+.ct small{display:block;font-size:13.5px;color:var(--ink2);margin-bottom:2px;white-space:nowrap}
+.ct strong{font-size:29px;font-weight:560;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.ct.soon strong{color:var(--amber)}
+.ct.later strong{color:var(--ink2)}
+.btns{grid-column:2;display:flex;gap:8px;margin-top:12px}
+.btns a{flex:1;display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:3px;font-weight:620;text-decoration:none;border:1px solid var(--ink);color:var(--ink)}
+.btns a:first-child{background:var(--green);color:var(--green-ink)}
+.btns a.p:first-child{background:none;color:var(--ink)}
+.tomap{display:block;padding:14px 0 6px;border-top:1px solid var(--rule);color:var(--ink);font-weight:620}
+.pv{padding:14px 0 10px;border-top:1px solid var(--rule)}
+.pvh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:4px}
+.pvh b{font-size:18px;font-weight:620}
+.pvh a{font-size:15px;color:var(--ink2)}
+.pvr{align-items:baseline;padding:6px 0;font-size:16.5px;line-height:1.35}
+.pvr small{display:block;color:var(--ink2);font-size:14.5px}
+.pvr .ct strong{font-size:23px}
+.pvr .ct:not(.soon) small{position:absolute;clip:rect(0 0 0 0);width:1px;height:1px;overflow:hidden}
 
-.h-meta{margin-top:18px}
-.stat{color:var(--ink2);font-size:15.5px;margin:0 0 14px;max-width:60ch}
-.stat .num{color:var(--ink);font-weight:700}
-.acts{display:flex;flex-wrap:wrap;gap:8px}
-.acts button{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:99px;border:1.5px solid var(--rule);background:none;color:var(--ink);font:inherit;font-size:15px;font-weight:620;cursor:pointer}
-.acts button:hover{background:var(--wash)}
+.h-meta{margin-top:22px}
+.stat{color:var(--ink2);font-size:15.5px;margin:0 0 10px;max-width:56ch}
+.stat .num,.stat b{color:var(--ink);font-weight:620}
+.acts{display:flex;flex-wrap:wrap;gap:4px 24px}
+.acts button{padding:8px 0;border:0;background:none;color:var(--ink);font:inherit;font-size:16px;cursor:pointer;text-decoration:underline;text-decoration-thickness:1px;text-decoration-color:var(--hair);text-underline-offset:4px}
+.acts button:hover{text-decoration-color:currentColor}
 .acts button[hidden]{display:none}
-.tip{margin:12px 0 0;padding:14px 16px;border-radius:12px;background:var(--wash);font-size:16px;line-height:1.5;max-width:60ch}
-.tip .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.tip .row a,.tip .row button{padding:8px 14px;border-radius:99px;border:1.5px solid var(--rule);background:var(--paper);color:var(--ink);font:inherit;font-size:15px;font-weight:620;text-decoration:none;cursor:pointer}
+.tip{margin:12px 0 0;padding:16px 18px;background:var(--deep);font-size:16px;line-height:1.5;max-width:60ch}
+.tip .row{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:10px}
+.tip .row a,.tip .row button{padding:6px 0;border:0;background:none;color:var(--ink);font:inherit;font-size:16px;font-weight:620;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 
 @media (min-width:960px){
-  .hero{padding-block:56px 64px}
-  .hero .in{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);grid-template-rows:auto auto 1fr;grid-template-areas:"text res" "act res" "meta res";column-gap:64px;align-items:start}
+  .hero{padding-block:60px 84px}
+  .hero .in{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto 1fr;grid-template-areas:"text res" "act res" "meta res";column-gap:80px;align-items:start}
   #res{margin-top:0;align-self:start}
-  .hero h1{font-size:64px}
+  .sheet:has(.card,.pv){padding:34px 36px 24px}
 }
 
 /* ---- ζώνες ---- */
-.band{background:var(--wash);padding-block:40px}
-.sec{padding-block:44px 8px}
-.sec h2,.band h2{margin:0 0 8px;font-size:26px}
+.band{background:var(--deep);padding-block:44px}
+.sec{padding-block:64px 0}
+.sec h2,.band h2{margin:0 0 10px}
 .two{display:grid;gap:22px}
-@media (min-width:860px){.two{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:56px}}
-.sos{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
-.sos li{margin:0;border-bottom:1px solid var(--rule)}
-.sos a{display:grid;grid-template-columns:8.2rem 1fr;align-items:baseline;gap:14px;padding:13px 2px;color:var(--ink);text-decoration:none}
-.sos a:hover{background:color-mix(in srgb,var(--paper) 50%,transparent)}
-.sos .n{font-size:24px;font-weight:780;letter-spacing:-.01em;font-variant-numeric:tabular-nums;white-space:nowrap}
-.sos .n.red{color:var(--red)}
-.sos .n.long{font-size:18px}
-.sos span:last-child{color:var(--ink2);font-size:16px}
+@media (min-width:860px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:80px}}
+.emer{display:grid;gap:24px}
+.sos{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:22px 24px}
+.sos li{margin:0}
+.sos a{display:block;color:var(--ink);text-decoration:none}
+.sos a:hover .n{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
+.sos .n{display:block;font-size:44px;line-height:1.1;font-weight:560;letter-spacing:-.015em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sos .n.long{font-size:27px;line-height:48px}
+.sos span:last-child{display:block;color:var(--ink2);font-size:15.5px;line-height:1.4;margin-top:4px}
+@media (min-width:860px){.sos{grid-template-columns:1fr 1fr 1.25fr 1fr;gap:40px}.sos .n{font-size:58px}.sos .n.long{font-size:32px;line-height:64px}}
 
 .hosp-h{display:flex;align-items:center;gap:12px}
-.hosp-h .hsign{width:30px;height:30px;font-size:18px;border-radius:6px}
-#hNow{margin:4px 0 14px}
+.hosp-h .hsign{width:28px;height:28px}
+#hNow{margin:4px 0 18px}
 .cols{columns:2 160px;column-gap:24px;margin:0 0 18px;padding:0;list-style:none}
-.cols a,.cols li{display:block;break-inside:avoid;padding:5px 0;font-size:16.5px}
-.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;margin:6px 0 0}
-.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:10px;font-weight:700;text-decoration:none}
+.cols a,.cols li{display:block;break-inside:avoid;padding:5px 0;font-size:16.5px;text-decoration:none}
+.cols a:hover{text-decoration:underline}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;margin:6px 0 0}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:13px 20px;border-radius:3px;font-weight:650;text-decoration:none}
 .btn.blue{background:#C62828;color:#fff}
 
-.guides{list-style:none;margin:6px 0 0;padding:0;border-top:1px solid var(--rule)}
+.guides{list-style:none;margin:14px 0 0;padding:0;border-top:1px solid var(--rule)}
 .guides li{margin:0;border-bottom:1px solid var(--rule)}
-.guides a{display:block;padding:14px 0;text-decoration:none;color:var(--ink)}
-.guides b{display:block;font-weight:680;color:var(--green)}
-.guides a:hover b{text-decoration:underline}
+.guides a{display:block;padding:16px 0;text-decoration:none;color:var(--ink)}
+.guides b{display:block;font-size:18px;font-weight:620}
+.guides a:hover b{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
 .guides span{color:var(--ink2);font-size:15.5px}
-.steps{margin:6px 0 12px;padding-left:22px}
-.steps li{margin:6px 0;padding-left:4px}
-.steps li::marker{font-weight:700;color:var(--green)}
+@media (min-width:860px){.guides{display:grid;grid-template-columns:1fr 1fr;column-gap:80px}}
+
+/* ευρετήριο πόλεων: αριστερά η ομάδα, δεξιά τα ονόματα */
+#cities h3{margin:26px 0 4px;font-weight:620}
+@media (min-width:860px){
+  #cities{display:grid;grid-template-columns:13rem minmax(0,1fr);column-gap:32px}
+  #cities h2,#cities>p{grid-column:1/-1}
+  #cities h3,#cities .chips{margin:0;padding:18px 0;border-top:1px solid var(--rule);height:100%}
+}
 
 .faq{max-width:760px}
 details{border-bottom:1px solid var(--rule)}
 details:first-of-type{border-top:1px solid var(--rule)}
-summary{cursor:pointer;list-style:none;padding:15px 34px 15px 0;font-weight:650;position:relative}
+summary{cursor:pointer;list-style:none;padding:17px 34px 17px 0;font-size:18px;font-weight:560;position:relative}
 summary::-webkit-details-marker{display:none}
 summary::after{content:"";position:absolute;right:6px;top:50%;width:10px;height:10px;border-right:2px solid var(--ink2);border-bottom:2px solid var(--ink2);transform:translateY(-70%) rotate(45deg);transition:transform .15s}
 details[open] summary::after{transform:translateY(-30%) rotate(225deg)}
 details p{margin:0 0 16px;color:var(--ink)}
 
 /* ---- κάτω μέρος της αρχικής ---- */
-footer.sf{display:block;max-width:none;margin:48px 0 0;padding:0;border-top:1px solid var(--rule);background:var(--wash)}
+footer.sf{display:block;max-width:none;margin:72px 0 0;padding:0;border-top:0;background:var(--deep)}
 .sf .in{display:grid;gap:26px;padding-block:36px calc(34px + env(safe-area-inset-bottom,0px))}
 @media (min-width:860px){.sf .in{grid-template-columns:1.3fr 1fr 1fr 1.3fr}}
 .sf h3{font-size:16px;margin:0 0 8px;color:var(--ink)}
@@ -184,18 +194,17 @@ footer.sf{display:block;max-width:none;margin:48px 0 0;padding:0;border-top:1px 
 <section class="hero"><div class="in">
   <div class="h-text">
     <h1 id="h1">Ποιο φαρμακείο εφημερεύει τώρα κοντά σου;</h1>
-    <p class="lead">Εφημερεύοντα, διανυκτερεύοντα και διευρυμένου ωραρίου σε όλη την Ελλάδα, με απόσταση, τηλέφωνο και οδηγίες. Δωρεάν, χωρίς εγγραφή.</p>
   </div>
   <div class="h-act">
     <button class="go" id="go" type="button"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/></svg>Βρες τα πιο κοντινά μου</button>
     <form class="search" id="sf" role="search" autocomplete="off">
       <label class="sr" for="q">Πόλη ή περιοχή</label>
-      <input id="q" type="search" placeholder="ή γράψε πόλη, π.χ. Πάτρα, Γλυφάδα" enterkeyhint="search">
+      <input id="q" type="search" placeholder="ή γράψε πόλη ή περιοχή" enterkeyhint="search">
       <div class="sugg" id="sugg" hidden></div>
     </form>
     <a class="gohosp" href="/nosokomeia/"><i class="hsign" aria-hidden="true"></i><span><b>Εφημερεύοντα νοσοκομεία</b><small id="hBtn">Ποιο νοσοκομείο εφημερεύει τώρα, ανά κλινική και ώρα</small></span></a>
     <!-- Γιορτές (20/12–7/1): εμφανής σύνδεσμος για τις εφημερίες στις αργίες -->
-    <a class="gohosp gohol" id="hol" href="/efimeries/argies/" hidden><i class="star" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7.1L12 17.3 5.8 21l1.6-7.1L2 9.2l7.1-.6z"/></svg></i><span><b>Φαρμακεία στις γιορτές</b><small>Χριστούγεννα και Πρωτοχρονιά: ποια εφημερεύουν</small></span></a>
+    <a class="gohosp gohol" id="hol" href="/efimeries/argies/" hidden><span><b>Φαρμακεία στις γιορτές</b><small>Χριστούγεννα και Πρωτοχρονιά: ποια εφημερεύουν</small></span></a>
     <script>try{const d=new Date().toLocaleDateString('en-CA',{timeZone:'Europe/Athens'}).slice(5);if(d>='12-20'||d<='01-07')document.getElementById('hol').hidden=false}catch(e){}</script>
   </div>
   <div id="res" class="sheet" aria-live="polite"></div>
@@ -203,14 +212,14 @@ footer.sf{display:block;max-width:none;margin:48px 0 0;padding:0;border-top:1px 
     <p class="stat" id="statS">Σήμερα, Τετάρτη 23/12, εφημερεύουν <b>599</b> φαρμακεία σε όλη την Ελλάδα και άλλα <b>1.930</b> έχουν διευρυμένο ωράριο· εφημερεύουν και <b>92</b> νοσοκομεία.</p>
     <p class="stat" id="statLive" hidden></p>
     <div class="acts">
-      <button type="button" id="inst"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 7v7M9 11l3 3 3-3"/></svg>Βάλ' το στο κινητό</button>
-      <button type="button" id="shr"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Στείλ' το σε κάποιον</button>
+      <button type="button" id="inst">Βάλ' το στο κινητό</button>
+      <button type="button" id="shr">Στείλ' το σε κάποιον</button>
     </div>
     <div class="tip" id="tip" hidden></div>
   </div>
 </div></section>
 
-<section class="band"><div class="in two">
+<section class="band"><div class="in emer">
   <div>
     <h2>Σε επείγον</h2>
     <p class="muted" style="margin:0">Αν κάποιος χρειάζεται γιατρό ή ασθενοφόρο, μην ψάχνεις φαρμακείο: πάρε τηλέφωνο.</p>
@@ -235,25 +244,17 @@ footer.sf{display:block;max-width:none;margin:48px 0 0;padding:0;border-top:1px 
   </div>
 </div></section>
 
-<section class="sec"><div class="in two">
-  <div>
-    <h2>Πώς δουλεύει</h2>
-    <ol class="steps">
-      <li>Πάτα «Βρες τα πιο κοντινά μου» ή γράψε την πόλη σου.</li>
-      <li>Βλέπεις τα πιο κοντινά ανοιχτά φαρμακεία, πόσο μακριά είναι και ως τι ώρα είναι ανοιχτά.</li>
-      <li>Πάρε τηλέφωνο ή πάτα «Οδηγίες» για να πας.</li>
-    </ol>
-    <p class="muted small">Εφημερίες από <span id="nAreas">507</span> περιοχές και πάνω από 8.000 φαρμακεία στον χάρτη. Ενημερώνεται αυτόματα πολλές φορές την ημέρα από τα προγράμματα των Φαρμακευτικών Συλλόγων.</p>
-  </div>
-  <div>
-    <h2>Χρήσιμοι οδηγοί</h2>
+<section class="sec"><div class="in">
+    <h2>Οδηγοί</h2>
     <ul class="guides">
-      <li><a href="/odigoi/farmakeio-spitiou/"><b>Τι να έχεις στο φαρμακείο του σπιτιού</b><span>Τα βασικά για κάθε σπίτι, 3 λεπτά διάβασμα</span></a></li>
-      <li><a href="/odigoi/orario-farmakeion/"><b>Ωράριο φαρμακείων: τι ώρα ανοίγουν και κλείνουν</b><span>Πρωί, απόγευμα, Σάββατο, Κυριακή και αργίες</span></a></li>
-      <li><a href="/odigoi/farmakeio-stis-diakopes/"><b>Φαρμακείο σε διακοπές, νησί ή Κυριακή</b><span>Πώς βρίσκεις ανοιχτό όπου κι αν είσαι, 2 λεπτά</span></a></li>
-      <li><a href="/efimeries/argies/"><b>Φαρμακεία στις γιορτές και τις αργίες</b><span>Χριστούγεννα, Πρωτοχρονιά, Πάσχα: τι ισχύει και ποια εφημερεύουν</span></a></li>
+      <li><a href="/odigoi/orario-farmakeion/"><b>Τι ώρα ανοίγουν και κλείνουν</b><span>Πρωί, απόγευμα, Σάββατο, Κυριακή και αργίες</span></a></li>
+      <li><a href="/odigoi/efimereyon-i-dianyktereyon/"><b>Εφημερεύον ή διανυκτερεύον;</b><span>Ποιο χρειάζεσαι ανάλογα με την ώρα</span></a></li>
+      <li><a href="/efimeries/argies/"><b>Φαρμακεία στις γιορτές</b><span>Χριστούγεννα, Πρωτοχρονιά, Πάσχα</span></a></li>
+      <li><a href="/odigoi/ayli-syntagi/"><b>Άυλη συνταγή</b><span>Πώς την παίρνεις με SMS και πόσο ισχύει</span></a></li>
+      <li><a href="/odigoi/farmakeio-stis-diakopes/"><b>Σε διακοπές ή νησί</b><span>Αν σου τελειώσει το φάρμακο μακριά από το σπίτι</span></a></li>
+      <li><a href="/odigoi/farmakeio-spitiou/"><b>Το φαρμακείο του σπιτιού</b><span>Τα βασικά που αξίζει να έχεις</span></a></li>
     </ul>
-  </div>
+    <p style="margin-top:18px"><a href="/odigoi/">Όλοι οι οδηγοί</a></p>
 </div></section>
 
 <section class="sec"><div class="in" id="cities">
@@ -284,7 +285,7 @@ footer.sf{display:block;max-width:none;margin:48px 0 0;padding:0;border-top:1px 
 <details><summary>Ποιο νοσοκομείο εφημερεύει σήμερα;</summary><p>Σε όλη την Ελλάδα: δες τα <a href="/nosokomeia/">εφημερεύοντα νοσοκομεία</a> ή τον <a href="/nosokomeia/xartis/">χάρτη νοσοκομείων</a>. Για κάθε νοσοκομείο βλέπεις ποιες κλινικές εφημερεύουν και ως τι ώρα. Σε κάτι σοβαρό πάρε το 166.</p></details>
 <details><summary>Ποια φαρμακεία είναι ανοιχτά τα Χριστούγεννα και την Πρωτοχρονιά;</summary><p>Στις αργίες ανοιχτά μένουν μόνο όσα εφημερεύουν. Δες τα στη σελίδα <a href="/efimeries/argies/">εφημερίες στις γιορτές</a> ή πάτα «Βρες τα πιο κοντινά μου».</p></details>
 <details><summary>Τι είναι το διευρυμένο ωράριο;</summary><p>Φαρμακεία που μένουν ανοιχτά συνεχόμενα, συνήθως 08:00–21:00, χωρίς μεσημεριανό διάλειμμα. Δεν είναι εφημερία, αλλά σε βολεύουν όταν τα άλλα είναι κλειστά. Περισσότερα στον <a href="/odigos.html">οδηγό εφημεριών</a>.</p></details>
-<details><summary>Από πού έρχονται τα δεδομένα;</summary><p>Οι εφημερίες από τα προγράμματα των Φαρμακευτικών Συλλόγων (μέσω vrisko.gr) και όλα τα φαρμακεία από το OpenStreetMap και το Overture Maps. Καμιά φορά οι εφημερίες αλλάζουν τελευταία στιγμή, γι' αυτό πάρε τηλέφωνο πριν πας.</p></details>
+<details><summary>Από πού έρχονται τα δεδομένα;</summary><p>Οι εφημερίες από τα προγράμματα των Φαρμακευτικών Συλλόγων (μέσω vrisko.gr) και όλα τα φαρμακεία από το OpenStreetMap και το Overture Maps. Καλύπτουμε <span id="nAreas">507</span> περιοχές και πάνω από 8.000 φαρμακεία, και ενημερωνόμαστε αυτόματα πολλές φορές την ημέρα. Καμιά φορά οι εφημερίες αλλάζουν τελευταία στιγμή, γι' αυτό πάρε τηλέφωνο πριν πας.</p></details>
 <details><summary>Κοστίζει κάτι; Πρέπει να κάνω λογαριασμό;</summary><p>Όχι. Είναι δωρεάν και δεν χρειάζεται εγγραφή. Η τοποθεσία σου μένει μόνο στο κινητό σου και δεν αποθηκεύεται πουθενά.</p></details>
 <details><summary>Μπορώ να το βάλω στο κινητό σαν εφαρμογή;</summary><p>Ναι. Πάτα «Βάλ' το στο κινητό» πιο πάνω. Υπάρχει και Telegram bot που σου στέλνει τα κοντινά ανοιχτά φαρμακεία (δες <a href="/about.html">Σχετικά</a>).</p></details>
   </div>
@@ -438,7 +439,7 @@ footer.sf{display:block;max-width:none;margin:48px 0 0;padding:0;border-top:1px 
     }
     const rows = pool.map((p) => ({ p, d: km(me, [p.lat, p.lng]) * 1.3, s: status(p) })).filter((x) => x.d < 52);
     let open = rows.filter((x) => x.s.k === 'open').sort((a, b) => a.d - b.d).slice(0, 5), title = 'Ανοιχτά τώρα';
-    if (!open.length) { open = rows.filter((x) => x.s.k === 'later').sort((a, b) => a.s.inM - b.s.inM || a.d - b.d).slice(0, 4); title = 'Τώρα δεν βρήκα ανοιχτό κοντά — ανοίγουν σύντομα'; }
+    if (!open.length) { open = rows.filter((x) => x.s.k === 'later').sort((a, b) => a.s.inM - b.s.inM || a.d - b.d).slice(0, 4); title = 'Κανένα ανοιχτό κοντά σου τώρα. Αυτά ανοίγουν πρώτα'; }
     const mapHref = `/xartis/#c=${me[0].toFixed(4)},${me[1].toFixed(4)}`;
     if (!open.length) { box.innerHTML = `<h2>Δεν βρήκα φαρμακείο κοντά</h2><p class="sub">Δεν έχουμε ακόμα εφημερίες σε απόσταση 40 χλμ. Δες τον χάρτη για την ευρύτερη περιοχή.</p><a class="tomap" href="${mapHref}">Άνοιξε τον χάρτη</a>`; return; }
     const dist = (x) => (x.p.ap ? 'περίπου ' : '') + (x.d < 1 ? Math.round(x.d * 100) * 10 + ' μ.' : x.d.toFixed(1).replace('.', ',') + ' χλμ'); // ap: θέση κατά προσέγγιση
@@ -462,7 +463,7 @@ footer.sf{display:block;max-width:none;margin:48px 0 0;padding:0;border-top:1px 
       if (!open.length) return '';
       return `<div class="pv"><div class="pvh"><b>${name}</b><a href="/efimeries/${slug}/">Όλες οι εφημερίες</a></div>${open.map((x) => `<div class="pvr"><span>${esc(x.p.name)}<small>${esc(x.p.address || '')}</small></span><span class="ct ${x.s.soon ? 'soon' : ''}"><small>${esc(x.s.lab)}</small><strong>${esc(x.s.t)}</strong></span></div>`).join('')}</div>`;
     }).join('');
-    if (rows && !$('res').dataset.user) $('res').innerHTML = `<h2>Ανοιχτά αυτή τη στιγμή</h2><p class="sub">Σε τρεις μεγάλες πόλεις. Για τα δικά σου κοντινά πάτα «Βρες τα πιο κοντινά μου».</p>${rows}`;
+    if (rows && !$('res').dataset.user) $('res').innerHTML = `<h2>Ανοιχτά αυτή τη στιγμή</h2><p class="sub">Η ώρα δείχνει ως πότε μένουν ανοιχτά.</p>${rows}`;
   }
 
   // ---- θέση ----
@@ -529,6 +530,6 @@ footer.sf{display:block;max-width:none;margin:48px 0 0;padding:0;border-top:1px 
 })();
 </script>
 <!-- Cloudflare Web Analytics: πόσοι μπαίνουν (χωρίς cookies) --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "8d05bf1d312e4c21b231c05e9d08e3b6"}'></script><!-- End Cloudflare Web Analytics -->
-<script type="application/ld+json" id="faqld">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Ποια φαρμακεία εφημερεύουν και διανυκτερεύουν απόψε;","acceptedAnswer":{"@type":"Answer","text":"Πάτα «Βρες τα πιο κοντινά μου» πιο πάνω ή διάλεξε την περιοχή σου. Βλέπεις ποια εφημερεύουν σήμερα και ως τι ώρα."}},{"@type":"Question","name":"Ποια η διαφορά εφημερεύοντος και διανυκτερεύοντος φαρμακείου;","acceptedAnswer":{"@type":"Answer","text":"Το εφημερεύον φαρμακείο μένει ανοιχτό εκείνη τη μέρα πέρα από το κανονικό ωράριο, συνήθως ως τις 21:00, και τις Κυριακές και αργίες. Το διανυκτερεύον μένει ανοιχτό και τη νύχτα, συνήθως από τις 21:00 ως τις 08:00 το πρωί. Στη σελίδα κάθε περιοχής βλέπεις για κάθε φαρμακείο ως τι ώρα είναι ανοιχτό. Περισσότερα στον οδηγό εφημεριών."}},{"@type":"Question","name":"Ποιο νοσοκομείο εφημερεύει σήμερα;","acceptedAnswer":{"@type":"Answer","text":"Σε όλη την Ελλάδα: δες τα εφημερεύοντα νοσοκομεία ή τον χάρτη νοσοκομείων. Για κάθε νοσοκομείο βλέπεις ποιες κλινικές εφημερεύουν και ως τι ώρα. Σε κάτι σοβαρό πάρε το 166."}},{"@type":"Question","name":"Ποια φαρμακεία είναι ανοιχτά τα Χριστούγεννα και την Πρωτοχρονιά;","acceptedAnswer":{"@type":"Answer","text":"Στις αργίες ανοιχτά μένουν μόνο όσα εφημερεύουν. Δες τα στη σελίδα εφημερίες στις γιορτές ή πάτα «Βρες τα πιο κοντινά μου»."}},{"@type":"Question","name":"Τι είναι το διευρυμένο ωράριο;","acceptedAnswer":{"@type":"Answer","text":"Φαρμακεία που μένουν ανοιχτά συνεχόμενα, συνήθως 08:00–21:00, χωρίς μεσημεριανό διάλειμμα. Δεν είναι εφημερία, αλλά σε βολεύουν όταν τα άλλα είναι κλειστά. Περισσότερα στον οδηγό εφημεριών."}},{"@type":"Question","name":"Από πού έρχονται τα δεδομένα;","acceptedAnswer":{"@type":"Answer","text":"Οι εφημερίες από τα προγράμματα των Φαρμακευτικών Συλλόγων (μέσω vrisko.gr) και όλα τα φαρμακεία από το OpenStreetMap και το Overture Maps. Καμιά φορά οι εφημερίες αλλάζουν τελευταία στιγμή, γι' αυτό πάρε τηλέφωνο πριν πας."}},{"@type":"Question","name":"Κοστίζει κάτι; Πρέπει να κάνω λογαριασμό;","acceptedAnswer":{"@type":"Answer","text":"Όχι. Είναι δωρεάν και δεν χρειάζεται εγγραφή. Η τοποθεσία σου μένει μόνο στο κινητό σου και δεν αποθηκεύεται πουθενά."}},{"@type":"Question","name":"Μπορώ να το βάλω στο κινητό σαν εφαρμογή;","acceptedAnswer":{"@type":"Answer","text":"Ναι. Πάτα «Βάλ' το στο κινητό» πιο πάνω. Υπάρχει και Telegram bot που σου στέλνει τα κοντινά ανοιχτά φαρμακεία (δες Σχετικά)."}}]}</script>
+<script type="application/ld+json" id="faqld">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Ποια φαρμακεία εφημερεύουν και διανυκτερεύουν απόψε;","acceptedAnswer":{"@type":"Answer","text":"Πάτα «Βρες τα πιο κοντινά μου» πιο πάνω ή διάλεξε την περιοχή σου. Βλέπεις ποια εφημερεύουν σήμερα και ως τι ώρα."}},{"@type":"Question","name":"Ποια η διαφορά εφημερεύοντος και διανυκτερεύοντος φαρμακείου;","acceptedAnswer":{"@type":"Answer","text":"Το εφημερεύον φαρμακείο μένει ανοιχτό εκείνη τη μέρα πέρα από το κανονικό ωράριο, συνήθως ως τις 21:00, και τις Κυριακές και αργίες. Το διανυκτερεύον μένει ανοιχτό και τη νύχτα, συνήθως από τις 21:00 ως τις 08:00 το πρωί. Στη σελίδα κάθε περιοχής βλέπεις για κάθε φαρμακείο ως τι ώρα είναι ανοιχτό. Περισσότερα στον οδηγό εφημεριών."}},{"@type":"Question","name":"Ποιο νοσοκομείο εφημερεύει σήμερα;","acceptedAnswer":{"@type":"Answer","text":"Σε όλη την Ελλάδα: δες τα εφημερεύοντα νοσοκομεία ή τον χάρτη νοσοκομείων. Για κάθε νοσοκομείο βλέπεις ποιες κλινικές εφημερεύουν και ως τι ώρα. Σε κάτι σοβαρό πάρε το 166."}},{"@type":"Question","name":"Ποια φαρμακεία είναι ανοιχτά τα Χριστούγεννα και την Πρωτοχρονιά;","acceptedAnswer":{"@type":"Answer","text":"Στις αργίες ανοιχτά μένουν μόνο όσα εφημερεύουν. Δες τα στη σελίδα εφημερίες στις γιορτές ή πάτα «Βρες τα πιο κοντινά μου»."}},{"@type":"Question","name":"Τι είναι το διευρυμένο ωράριο;","acceptedAnswer":{"@type":"Answer","text":"Φαρμακεία που μένουν ανοιχτά συνεχόμενα, συνήθως 08:00–21:00, χωρίς μεσημεριανό διάλειμμα. Δεν είναι εφημερία, αλλά σε βολεύουν όταν τα άλλα είναι κλειστά. Περισσότερα στον οδηγό εφημεριών."}},{"@type":"Question","name":"Από πού έρχονται τα δεδομένα;","acceptedAnswer":{"@type":"Answer","text":"Οι εφημερίες από τα προγράμματα των Φαρμακευτικών Συλλόγων (μέσω vrisko.gr) και όλα τα φαρμακεία από το OpenStreetMap και το Overture Maps. Καλύπτουμε 507 περιοχές και πάνω από 8.000 φαρμακεία, και ενημερωνόμαστε αυτόματα πολλές φορές την ημέρα. Καμιά φορά οι εφημερίες αλλάζουν τελευταία στιγμή, γι' αυτό πάρε τηλέφωνο πριν πας."}},{"@type":"Question","name":"Κοστίζει κάτι; Πρέπει να κάνω λογαριασμό;","acceptedAnswer":{"@type":"Answer","text":"Όχι. Είναι δωρεάν και δεν χρειάζεται εγγραφή. Η τοποθεσία σου μένει μόνο στο κινητό σου και δεν αποθηκεύεται πουθενά."}},{"@type":"Question","name":"Μπορώ να το βάλω στο κινητό σαν εφαρμογή;","acceptedAnswer":{"@type":"Answer","text":"Ναι. Πάτα «Βάλ' το στο κινητό» πιο πάνω. Υπάρχει και Telegram bot που σου στέλνει τα κοντινά ανοιχτά φαρμακεία (δες Σχετικά)."}}]}</script>
 </body>
 </html>

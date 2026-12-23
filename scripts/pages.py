@@ -17,7 +17,7 @@ def page(fn, title, desc, body):
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{title} · Ανοιχτά Φαρμακεία</title>
 <meta name="description" content="{desc}">
-<meta name="theme-color" content="#0E1513">
+<meta name="theme-color" content="#0A3A2A">
 <link rel="preload" href="/fonts/commissioner-greek.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="canonical" href="https://anoixtafarmakeia.gr/{fn}">
 <link rel="icon" href="/favicon.ico" sizes="48x48">

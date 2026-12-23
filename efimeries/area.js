@@ -29,8 +29,8 @@
   function item(p, slots, now) {
     const open = slots.find((s) => s.from <= now && now < s.to);
     const next = slots.filter((s) => s.from > now).sort((a, b) => a.from.localeCompare(b.from))[0];
-    const st = open ? `<span class="st open">${L('Ανοιχτό ως', 'Open until')} ${hm(open.to)}</span>`
-      : next ? `<span class="st">${L('Ανοίγει', 'Opens')} ${next.from.slice(0, 10) > now.slice(0, 10) ? dayName(next.from.slice(0, 10)).split(' ')[0] + ' ' : ''}${hm(next.from)}</span>`
+    const st = open ? `<span class="st open">${L('Ανοιχτό ως', 'Open until')} <strong>${hm(open.to)}</strong></span>`
+      : next ? `<span class="st">${L('Ανοίγει', 'Opens')} ${next.from.slice(0, 10) > now.slice(0, 10) ? dayName(next.from.slice(0, 10)).split(' ')[0] + ' ' : ''}<strong>${hm(next.from)}</strong></span>`
       : `<span class="st">${L('Έκλεισε', 'Closed')}</span>`;
     const addr = [p.address, p.area, many.length ? p.town : ''].filter(Boolean).reduce((a, x) => (a.includes(x) ? a : a ? a + ', ' + x : x), '');
     return `<li class="ph"><div class="t"><b>${esc(p.name)}</b>${st}</div>

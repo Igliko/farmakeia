@@ -23,38 +23,40 @@
   --font:"Commissioner",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
   color-scheme:dark;
 }
-@media all{/* πάντα σκούρο */:root{
-  --paper:#0E1513;--wash:#16201C;--ink:#E7EFEB;--ink2:#9DB0A7;--rule:#26332D;
-  --cross:#2FCB7A;--green:#3CCB83;--green-ink:#06140D;--blue:#7DB3EC;--red:#FF8A7A;--amber:#F2B54A;--tint:#163024;
+/* Το πράσινο της ταμπέλας του φαρμακείου, όχι μαύρο. Φωτεινό πράσινο έχει μόνο ο σταυρός: κουμπιά, ώρες και σύνδεσμοι είναι λευκά. */
+@media all{:root{
+  --paper:#0A3A2A;--wash:#0F4836;--deep:#072B1F;--ink:#F3F9F5;--ink2:#B2D1C2;--rule:#2B6350;
+  --cross:#45F09A;--green:#F3F9F5;--green-ink:#0A3A2A;--blue:#9CC8FF;--red:#FFA698;--amber:#FFCB5C;--tint:transparent;
+  --hair:color-mix(in srgb,var(--ink) 45%,transparent);
   color-scheme:dark;
 }}
 
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 var(--font);-webkit-text-size-adjust:100%;font-feature-settings:"tnum" 0}
-a{color:var(--green);text-underline-offset:3px;text-decoration-thickness:1px}
-a:hover{text-decoration-thickness:2px}
+a{color:var(--ink);text-underline-offset:4px;text-decoration-thickness:1px;text-decoration-color:var(--hair)}
+a:hover{text-decoration-color:currentColor}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:4px}
 .num,time{font-variant-numeric:tabular-nums}
 
 /* ---- πάνω μπάρα ---- */
-header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--rule);padding:calc(10px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px))}
-.bar{max-width:1120px;margin:0 auto;display:flex;align-items:center;gap:8px}
-.home{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-weight:700;font-size:18px;letter-spacing:-.01em;margin-right:auto;min-width:0;white-space:nowrap}
+header{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--rule);padding:calc(8px + env(safe-area-inset-top,0px)) max(18px,env(safe-area-inset-right,0px)) 8px max(18px,env(safe-area-inset-left,0px))}
+.bar{max-width:1084px;margin:0 auto;display:flex;align-items:center;gap:8px}
+.home{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-weight:620;font-size:18px;font-variation-settings:"FLAR" 100;margin-right:auto;min-width:0;white-space:nowrap}
 .home i{flex:none;width:30px;height:30px;display:grid;place-items:center;background:none;box-shadow:none;border-radius:0}
 .home svg{width:26px;height:26px;overflow:visible;filter:none}
 .home svg path{fill:var(--cross);stroke:none}
 .home svg path+path{display:none}
-.hos{flex:none;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;border:0}
-.hos:hover{background:var(--wash)}
-.hos i,.hb,.hsign{font-style:normal;flex:none;width:20px;height:20px;border-radius:5px;background:#C62828 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M9 7.5v13M19 7.5v13M9 14h10' stroke='%23fff' stroke-width='2.8' stroke-linecap='round'/%3E%3C/svg%3E") center/100% no-repeat;color:transparent!important;font-size:0!important;display:inline-flex;align-items:center;justify-content:center;line-height:1;overflow:hidden}
-.map{flex:none;padding:9px 16px;border-radius:8px;background:var(--green);color:var(--green-ink);text-decoration:none;font-weight:700;font-size:15px}
-@media (max-width:430px){.home{font-size:16px;gap:8px}.home i{width:24px}.home svg{width:22px;height:22px}.hos{font-size:0;gap:0;padding:6px}.hos i{width:28px;height:28px;font-size:17px;border-radius:5px}.map{padding:8px 13px}}
+.hos{flex:none;display:flex;align-items:center;gap:8px;padding:10px;color:var(--ink);text-decoration:none;font-weight:560;font-size:16px;border:0}
+.hos:hover,.map:hover{text-decoration:underline}
+.hos i,.hb,.hsign{font-style:normal;flex:none;width:20px;height:20px;border-radius:2px;background:#C62828 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M9 7.5v13M19 7.5v13M9 14h10' stroke='%23fff' stroke-width='2.8' stroke-linecap='round'/%3E%3C/svg%3E") center/100% no-repeat;color:transparent!important;font-size:0!important;display:inline-flex;align-items:center;justify-content:center;line-height:1;overflow:hidden}
+.map{flex:none;padding:10px 0 10px 10px;color:var(--ink);text-decoration:none;font-weight:560;font-size:16px}
+@media (max-width:430px){.home{font-size:16px;gap:8px}.home i{width:24px}.home svg{width:22px;height:22px}.hos{font-size:0;gap:0;padding:6px}.hos i{width:26px;height:26px}.map{padding:10px 0 10px 8px}}
 
 /* ---- κείμενο ---- */
-main{max-width:760px;margin:0 auto;padding:32px max(18px,env(safe-area-inset-right,0px)) 64px max(18px,env(safe-area-inset-left,0px))}
-h1{font-size:clamp(30px,6.4vw,42px);line-height:1.1;margin:0 0 10px;letter-spacing:-.02em;font-weight:780;text-wrap:balance;font-variation-settings:"FLAR" 30}
-.lead{color:var(--ink2);margin:0 0 26px;font-size:18px;max-width:62ch}
-h2{font-size:23px;line-height:1.25;margin:44px 0 10px;letter-spacing:-.01em;font-weight:720;text-wrap:balance}
+main{max-width:820px;margin:0 auto;padding:36px max(18px,env(safe-area-inset-right,0px)) 72px max(18px,env(safe-area-inset-left,0px))}
+h1{font-size:clamp(32px,6.4vw,48px);line-height:1.08;margin:0 0 14px;letter-spacing:-.012em;font-weight:560;text-wrap:balance;font-variation-settings:"FLAR" 100}
+.lead{color:var(--ink2);margin:0 0 26px;font-size:19px;line-height:1.5;max-width:60ch}
+h2{font-size:27px;line-height:1.2;margin:56px 0 12px;letter-spacing:-.005em;font-weight:560;text-wrap:balance;font-variation-settings:"FLAR" 100}
 h3{font-size:18px;margin:24px 0 8px}
 p,li{color:var(--ink)}
 p{max-width:68ch}
@@ -62,15 +64,16 @@ ul,ol{padding-left:20px}
 li{margin:5px 0}
 .muted{color:var(--ink2)}
 .small{font-size:15px}
-.box{background:var(--wash);border:0;border-radius:10px;padding:16px 18px;margin:20px 0}
+.box{background:none;border:0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:16px 0;margin:24px 0}
 .box b{color:var(--ink)}
+.box+.box{margin-top:-25px}
 .mail{font-weight:600;user-select:all;word-break:break-all}
 .crumbs{font-size:15px;color:var(--ink2);margin:0 0 12px}
 .crumbs a{color:var(--ink2)}
-.cta{display:inline-block;margin:0 0 8px;padding:12px 20px;border-radius:10px;background:var(--green);color:var(--green-ink);text-decoration:none;font-weight:700}
+.cta{display:inline-block;margin:0 0 8px;padding:13px 20px;border-radius:3px;background:var(--green);color:var(--green-ink);text-decoration:none;font-weight:650}
 .cta.blue{background:#C62828;color:#fff}
 .cta.hred{background:var(--hred);color:#fff}
-.sep::before{content:"";display:inline-block;width:1px;height:.85em;background:var(--rule);margin:0 9px;vertical-align:-1px}
+.sep{display:inline-block;width:18px}
 
 /* ---- λίστες εφημεριών (σελίδες περιοχών) ---- */
 #live{margin-top:22px}
@@ -78,36 +81,47 @@ li{margin:5px 0}
 #live h3{font-size:16px;margin:22px 0 4px;color:var(--ink);display:flex;align-items:baseline;gap:8px}
 #live h3 .n{font-size:15px;font-weight:600;color:var(--ink2);background:none;border:0;padding:0;font-variant-numeric:tabular-nums}
 .phs{list-style:none;padding:0;margin:0;border-top:1px solid var(--rule)}
-.ph{margin:0;background:none;border:0;border-bottom:1px solid var(--rule);border-radius:0;padding:14px 0;min-width:0}
+.ph{margin:0;background:none;border:0;border-bottom:1px solid var(--rule);padding:16px 0;min-width:0}
+/* Σαν πίνακας δρομολογίων: η ώρα πρώτη και μεγάλη, γιατί αυτή ψάχνεις */
+.ph:has(.st){display:grid;grid-template-columns:7.4rem minmax(0,1fr);column-gap:20px;align-items:start}
+.ph:has(.st) .t{display:contents}
+.ph:has(.st)>*,.ph .t>b{grid-column:2}
+.ph .t>.st{grid-column:1;grid-row:1/span 6}
 .ph .t{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
-.ph .t b{color:var(--ink);font-weight:650;line-height:1.35;min-width:0;overflow-wrap:anywhere}
-.st{flex:none;font-size:15px;font-weight:650;line-height:1.3;padding:0;border-radius:0;background:none;color:var(--ink2);white-space:nowrap;font-variant-numeric:tabular-nums}
-.st.open{background:none;color:var(--green)}
-.st.soon{color:var(--amber);background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.35);padding:1px 7px;border-radius:99px;font-weight:700}
-.ph .a{color:var(--ink);font-size:16px;margin-top:2px}
-.ph .m{color:var(--ink2);font-size:15px;margin-top:4px}
+.ph .t b{color:var(--ink);font-size:18.5px;font-weight:620;line-height:1.3;min-width:0;overflow-wrap:anywhere}
+.st{flex:none;font-size:14.5px;font-weight:450;line-height:1.25;color:var(--ink2);font-variant-numeric:tabular-nums}
+.st strong{display:block;font-size:31px;line-height:1.1;font-weight:560;letter-spacing:-.01em;color:var(--ink2)}
+.st.open strong{color:var(--ink)}
+.st.soon,.st.soon strong{color:var(--amber)}
+.ph .a{color:var(--ink);font-size:16.5px;margin-top:2px}
+.ph .m{color:var(--ink2);font-size:15.5px;margin-top:5px}
+.ph .m a[href^="tel:"]{color:var(--ink);font-weight:620;font-size:17px;font-variant-numeric:tabular-nums}
+.ph .m a.muted{color:var(--ink2);text-decoration:none;font-size:14.5px}
+.ph .m a.muted:hover{text-decoration:underline}
 .ph .m a{white-space:nowrap}
-.kb{display:inline-block;font-size:13px;font-weight:650;line-height:1.2;padding:2px 7px;border-radius:4px;white-space:nowrap;vertical-align:1px}
-.kb.kd{background:var(--tint);color:var(--green)}
-.kb.ke{background:color-mix(in srgb,var(--amber) 14%,transparent);color:var(--amber)}
+.kb{font-size:inherit;font-weight:560;color:var(--ink)}
+
+.kb.ke{color:var(--ink2);font-weight:450}
 .shops{padding-left:0;list-style:none;border-top:1px solid var(--rule)}
-.shops li{font-size:16px;overflow-wrap:anywhere;padding:10px 0;margin:0;border-bottom:1px solid var(--rule)}
-.shops b{color:var(--ink);font-weight:650}
+.shops li{font-size:16px;overflow-wrap:anywhere;padding:11px 0;margin:0;border-bottom:1px solid var(--rule)}
+.shops b{color:var(--ink);font-weight:620}
+.shops a[href^="tel:"]{white-space:nowrap;font-variant-numeric:tabular-nums}
 .chips{display:flex;flex-wrap:wrap;gap:6px 18px;margin:12px 0}
-.chips a{padding:2px 0;border:0;background:none;color:var(--green);text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--green) 35%,transparent);font-size:16px}
-.chips a:hover{text-decoration-color:currentColor}
+.chips a{padding:3px 0;border:0;background:none;color:var(--ink);text-decoration:none;font-size:16.5px}
+.chips a:hover{text-decoration:underline}
 .pref h2{margin-top:30px}
-.more{margin:12px 0 0;width:100%;padding:12px;border-radius:10px;border:1px solid var(--rule);background:var(--paper);color:var(--green);font:inherit;font-weight:650;cursor:pointer}
+.more{margin:14px 0 0;width:100%;padding:13px;border-radius:3px;border:1px solid var(--hair);background:none;color:var(--ink);font:inherit;font-weight:620;cursor:pointer}
+.more:hover{background:var(--wash)}
 .more[hidden]{display:none}
-.chips.clin{gap:8px}
-.chips.clin button{padding:7px 12px;border-radius:99px;background:var(--paper);border:1px solid var(--rule);color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
-.chips.clin button.on{background:var(--ink);border-color:var(--ink);color:var(--paper);font-weight:650}
-.rep{max-width:760px;margin:36px auto 0;padding:0 18px;font-size:15px;color:var(--ink2)}
-.hbox{display:flex;gap:12px;align-items:flex-start;background:var(--wash)}
+
+
+
+.rep{max-width:820px;margin:36px auto 0;padding:0 18px;font-size:15px;color:var(--ink2)}
+.hbox{display:flex;gap:12px;align-items:flex-start}
 .hb{margin-top:2px}
 
 /* ---- κάτω μέρος ---- */
-footer{max-width:1120px;margin:0 auto;padding:22px max(18px,env(safe-area-inset-right,0px)) calc(32px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px));border-top:1px solid var(--rule);color:var(--ink2);font-size:15px;display:flex;flex-wrap:wrap;gap:8px 20px}
+footer{max-width:1120px;margin:0 auto;padding:22px max(18px,env(safe-area-inset-right,0px)) calc(32px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px));border-top:1px solid var(--rule);color:var(--ink2);font-size:15.5px;display:flex;flex-wrap:wrap;gap:8px 20px}
 footer a{color:var(--ink2);text-decoration:none}
 footer a:hover{color:var(--ink);text-decoration:underline}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
@@ -115,13 +129,14 @@ footer a:hover{color:var(--ink);text-decoration:underline}
 .crumbs{display:flow-root}
 .crumbs .lng{float:right;margin-left:14px;font-weight:600}
 button.cta{border:0;font:inherit;font-weight:700;cursor:pointer}
-.pick{display:grid;gap:8px;max-width:26rem;font-weight:700}
-.pick select{width:100%;font:inherit;font-weight:500;padding:10px 12px;border:1px solid var(--rule);border-radius:10px;background:var(--paper);color:var(--ink)}
+.pick{display:grid;gap:6px;max-width:26rem;font-weight:560}
+.pick select{width:100%;font:inherit;font-weight:500;padding:10px 12px;border:1px solid var(--hair);border-radius:3px;background:var(--deep);color:var(--ink)}
 #res:empty{display:none}
 /* πίνακας ωραρίου (οδηγός) */
 table.hours{width:100%;border-collapse:collapse;margin:8px 0 14px;font-variant-numeric:tabular-nums}
 table.hours th,table.hours td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}
 table.hours th{color:var(--ink2);font-weight:600;font-size:14px}
+@media (max-width:560px){.ph:has(.st){grid-template-columns:5.1rem minmax(0,1fr);column-gap:14px}.st{font-size:13.5px}.st strong{font-size:25px}.ph .t b{font-size:17.5px}}
 @media (max-width:430px){table.hours th,table.hours td{padding-left:0;padding-right:8px}}
 /* συχνές ερωτήσεις */
 .faq h3{font-size:16.5px;margin:18px 0 4px}
@@ -133,19 +148,25 @@ header.hosp .home{color:#fff}
 header.hosp .home svg{width:28px;height:28px}
 header.hosp .home svg path{fill:none;stroke:#C62828;display:inline}
 header.hosp .hos{color:#fff}
-header.hosp .hos.pharm i{width:22px;height:22px;border-radius:5px;background:#fff;display:inline-grid;place-items:center;font-size:0}
+header.hosp .hos.pharm i{width:22px;height:22px;border-radius:2px;background:#fff;display:inline-grid;place-items:center;font-size:0}
 header.hosp .hos.pharm svg path{fill:#00733F}
 @media (max-width:430px){header.hosp .lg{display:none}header.hosp .hos.pharm i{width:28px;height:28px}}
-header.hosp .map{background:#fff;color:var(--hred)}
-.box.gen{border-left:4px solid var(--hred)}
-.sum{font-size:18px;font-weight:650;line-height:1.45;margin:0 0 14px;max-width:62ch}
+header.hosp .map{color:#fff}
+.box.gen{background:var(--hred);border:0;color:#fff;padding:16px 18px}
+.box.gen b{color:#fff}
+.sum{font-size:19px;line-height:1.5;margin:0 0 14px;max-width:58ch;color:var(--ink2)}
+/* τίτλος και κουμπί χάρτη δίπλα δίπλα, για να ξεκινάει αμέσως η λίστα */
+.ttl{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:6px 28px;margin-bottom:10px}
+.ttl h1{flex:1 1 22rem;margin:0}
+.ttl .cta{margin:6px 0}
+#live h2:first-of-type{margin-top:26px}
 /* /widget/: το κουτάκι φαίνεται αμέσως (σε κινητό κάτω από την πόλη, σε υπολογιστή δεξιά), μετά τα κουμπιά */
 .wg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);grid-template-areas:"sel view" "act view";grid-template-rows:auto 1fr;gap:18px 28px;align-items:start;margin:18px 0}
 .wsel{grid-area:sel}.wview{grid-area:view;min-height:462px}.wact{grid-area:act}
 .wact p{margin:0 0 12px}
 .wview iframe{display:block}
 #site{scroll-margin-top:80px}
-.wcode textarea{width:100%;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;padding:10px 12px;border:1px solid var(--rule);border-radius:10px;background:var(--paper);color:var(--ink);resize:vertical}
+.wcode textarea{width:100%;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;padding:10px 12px;border:1px solid var(--rule);border-radius:3px;background:var(--paper);color:var(--ink);resize:vertical}
 .wcode .cta{border:0;cursor:pointer;font:inherit;font-weight:700}
 @media (max-width:760px){.wg{grid-template-columns:minmax(0,1fr);grid-template-areas:"sel" "view" "act";grid-template-rows:none;gap:14px;margin:12px 0}}
 /* «Βάλε το στο κινητό σου»: μόνο σε κινητό/τάμπλετ, και όχι όταν άνοιξε ήδη από το εικονίδιο */
@@ -153,7 +174,7 @@ header.hosp .map{background:#fff;color:var(--hred)}
 @media (hover:none) and (pointer:coarse){.kinito{display:block}}
 .kinito.on{display:block}
 @media (display-mode:standalone){.kinito,.kinito.on{display:none}}
-.kinito button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 16px;border:1px solid var(--rule);border-radius:10px;background:var(--wash);color:var(--ink);font:inherit;font-size:16px;font-weight:650;cursor:pointer}
+.kinito button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 16px;border:1px solid var(--rule);border-radius:3px;background:var(--wash);color:var(--ink);font:inherit;font-size:16px;font-weight:650;cursor:pointer}
 .kinito button[hidden]{display:none}
-.kinito .how{margin-top:10px;padding:14px 16px;border-radius:10px;background:var(--wash);font-size:16px;max-width:62ch;overflow-wrap:anywhere}
+.kinito .how{margin-top:10px;padding:14px 16px;border-radius:3px;background:var(--wash);font-size:16px;max-width:62ch;overflow-wrap:anywhere}
 .kinito ol{margin:0;padding-left:22px}

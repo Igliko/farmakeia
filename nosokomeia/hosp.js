@@ -12,7 +12,7 @@
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const hm = (s) => s.slice(11, 16);
   const dayName = (d) => new Date(d + 'T12:00:00Z').toLocaleDateString(EN ? 'en-GB' : 'el-GR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
-  const when = (s, now) => (s.slice(0, 10) === now.slice(0, 10) ? '' : s.slice(0, 10) > now.slice(0, 10) ? L('αύριο ', 'tomorrow ') : '') + hm(s);
+  const when = (s, now) => (s.slice(0, 10) === now.slice(0, 10) ? '' : s.slice(0, 10) > now.slice(0, 10) ? L('αύριο ', 'tomorrow ') : '') + `<strong>${hm(s)}</strong>`;
   const phoneFmt = (t) => { const d = (t || '').replace(/\D/g, ''); return d.length === 10 ? d.slice(0, 4) + ' ' + d.slice(4) : t || ''; };
   const dir = (h) => 'https://www.google.com/maps/dir/?api=1&destination=' + (h.lat != null ? h.lat + ',' + h.lng : encodeURIComponent(h.name + ', ' + h.address + ', ' + h.town));
   const norm = (x) => (x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -64,13 +64,14 @@
       return `<li class="ph"><div class="t"><b>${esc(h.name)}</b>${st}</div><div class="a">${EN && kindEn(h.name) ? `<i>${kindEn(h.name)}</i><span class="sep"></span>` : ''}${esc([h.address, townName(h)].filter(Boolean).join(', '))}${!city && data.cities ? '<span class="sep"></span>' + esc(cityLabel(h.city)) : ''}</div>${rows}
 ${h.daily ? `<div class="m">${esc(EN ? "Takes emergencies every day (the area's hospital). Call ahead for a specific specialty." : h.note || 'Εφημερεύει κάθε μέρα (το νοσοκομείο της περιοχής). Για συγκεκριμένη κλινική πάρε τηλέφωνο.')}</div>` : ''}<div class="m">${h.phone ? `<a href="tel:${esc(h.phone)}">${esc(phoneFmt(h.phone))}</a>${h.phone2 ? `<span class="sep"></span><a href="tel:${esc(h.phone2)}">${esc(phoneFmt(h.phone2))}</a>` : ''}<span class="sep"></span>` : `<span class="muted">${L('Δεν έχουμε τηλέφωνο', 'No phone number')}</span><span class="sep"></span>`}<a href="${esc(dir(h))}" target="_blank" rel="noopener">${L('Οδηγίες', 'Directions')}</a></div></li>`;
     };
-    const chips = !fixed && clinics.length > 1 ? `<div class="chips clin"><button type="button" data-c="" class="${pick ? '' : 'on'}">${L('Όλες οι κλινικές', 'All specialties')}</button>${clinics.map((c) => `<button type="button" data-c="${esc(c)}" class="${c === pick ? 'on' : ''}">${esc(cl(c))}</button>`).join('')}</div>` : '';
+    const chips = !fixed && clinics.length > 1 ? `<p><label class="pick">${L('Κλινική', 'Specialty')} <select id="clin"><option value="">${L('Όλες οι κλινικές', 'All specialties')}</option>${clinics.map((c) => `<option value="${esc(c)}"${c === pick ? ' selected' : ''}>${esc(cl(c))}</option>`).join('')}</select></label></p>` : '';
     box.innerHTML = `<h2>${L('Σήμερα', 'Today')}, ${dayName(now.slice(0, 10))}</h2>${top}${chips}` +
       (open.length ? `<h3>${L('Εφημερεύουν τώρα', 'On duty now')} <span class="n">${open.length}</span></h3><ul class="phs">${open.map(card).join('')}</ul>` : '') +
       (later.length ? `<h3>${L('Αργότερα', 'Later today')} <span class="n">${later.length}</span></h3><ul class="phs">${later.map(card).join('')}</ul>` : '') +
       (!hs.length ? (fixed ? `<p class="muted">Τώρα δεν βρήκαμε νοσοκομείο που να εφημερεύει για ${esc(fixed.toLowerCase())} εδώ. Δες <a href="../">όλες τις εφημερίες της πόλης</a>. Σε επείγον πάρε <b>166</b>.</p>` : L('<p class="muted">Δεν βρήκαμε εφημερία για αυτή την επιλογή. Σε επείγον πάρε <b>166</b>.</p>', '<p class="muted">No on-duty hospital found for this choice. In an emergency call <b>112</b>.</p>')) : '') +
       (EN ? `<p class="muted small">Source: vrisko.gr and Golden Pages (xo.gr). Last updated ${data.updated ? hm(data.updated) : '–'}. Rotas sometimes change: call before you go. Emergency: <b>112</b> or <b>166</b>.</p>` : `<p class="muted small">Πηγή: vrisko.gr και Χρυσός Οδηγός (xo.gr). Τελευταία ενημέρωση ${data.updated ? hm(data.updated) : '–'}. Οι εφημερίες αλλάζουν καμιά φορά: πάρε τηλέφωνο. Σε επείγον: <b>166</b> ή <b>112</b>.</p>`);
-    box.querySelectorAll('.clin button').forEach((b) => (b.onclick = () => { pick = b.dataset.c; render(); }));
+    const cs = box.querySelector('#clin');
+    if (cs) cs.onchange = () => { pick = cs.value; render(); box.querySelector('#clin')?.focus(); };
   }
   async function load() {
     try {
@@ -80,6 +81,6 @@ ${h.daily ? `<div class="m">${esc(EN ? "Takes emergencies every day (the area's 
     } catch (e) { if (!data && !box.querySelector('.ph')) box.innerHTML = L('<p class="muted">Δεν φόρτωσαν οι εφημερίες. Σε επείγον πάρε <b>166</b>.</p>', '<p class="muted">Could not load the hospitals. In an emergency call <b>112</b>.</p>'); }
   }
   load();
-  setInterval(render, 60000);
+  setInterval(() => { if (document.activeElement?.id !== 'clin') render(); }, 60000); // όχι όσο είναι ανοιχτή η λίστα κλινικών
   setInterval(load, 15 * 60000);
 })();

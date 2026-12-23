@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Εφημερεύοντα φαρμακεία τώρα σε χάρτη – όλη η Ελλάδα</title>
 <meta name="description" content="Χάρτης με τα φαρμακεία που εφημερεύουν και είναι ανοιχτά αυτή τη στιγμή σε όλη την Ελλάδα: ποιο είναι πιο κοντά σου, ως τι ώρα, τηλέφωνο και οδηγίες.">
-<meta name="theme-color" content="#0E1513">
+<meta name="theme-color" content="#0A3A2A">
 <link rel="preload" href="/fonts/commissioner-greek.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="canonical" href="https://anoixtafarmakeia.gr/xartis/">
 <!-- Google Analytics (μετά τη συγκατάθεση) -->
@@ -190,7 +190,7 @@ html[data-d] .item{padding:11px 0}
 .item.quick .more{display:flex}
 .item.quick:not(.on) .addr,.item.quick:not(.on) .kfull,.item.quick:not(.on) .phone{display:none}
 
-html[data-d="dark"]{--bg:#0E1513;--card:#121B17;--fg:#E7EFEB;--muted:#9DB0A7;--line:#26332D;--soft:#18231E;--cross:#2FCB7A;--green:#3CCB83;--greenSoft:rgba(60,203,131,.12);--bar:#2F8F57;--amber:#F2B54A;--amberSoft:rgba(242,181,74,.12);--blue:#7DB3EC;--red:#FF8A7A;--onGreen:#06140D;--shadow:rgba(0,0,0,.5);color-scheme:dark}
+html[data-d="dark"]{--bg:#0A3A2A;--card:#0D4231;--fg:#F3F9F5;--muted:#B2D1C2;--line:#2B6350;--soft:#134D3A;--cross:#2FCB7A;--green:#3CCB83;--greenSoft:rgba(60,203,131,.12);--bar:#2F8F57;--amber:#F2B54A;--amberSoft:rgba(242,181,74,.12);--blue:#7DB3EC;--red:#FF8A7A;--onGreen:#06140D;--shadow:rgba(0,0,0,.5);color-scheme:dark}
 html[data-d] h1{font:700 17px/1.2 var(--body);letter-spacing:-.01em}
 
 html[data-d] .logo{width:28px;height:28px;border-radius:0;background:none;box-shadow:none}
@@ -702,7 +702,7 @@ const STYLES = { mera: { url: () => OFM + 'positron' }, nyxta: { url: () => OFM 
 // χρώματα για κάθε χάρτη: ανοιχτό τώρα / κλειστό / περίγραμμα / φωτοστέφανο
 const PAL = {
   mera: { open: '#0A8A4B', off: '#A9B3AE', stroke: '#FFFFFF', halo: '#0A8A4B', haloOp: 0.16, soon: '#E8930C' },
-  nyxta: { open: '#1FA463', off: '#6F7C76', stroke: '#0E1513', halo: '#3CCB83', haloOp: 0.22, soon: '#F59E0B' },
+  nyxta: { open: '#1FA463', off: '#6F7C76', stroke: '#0A3A2A', halo: '#3CCB83', haloOp: 0.22, soon: '#F59E0B' },
   doryforos: { open: '#12A464', off: '#D5D9DE', stroke: '#FFFFFF', halo: '#12A464', haloOp: 0.22, soon: '#F59E0B' }
 };
 const darkUI = () => document.documentElement.dataset.d === 'dark';
