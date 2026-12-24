@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24T21:02",
+ "updated": "2026-12-24T22:42",
  "source": "https://www.vrisko.gr/efimeries-farmakeion/patra/",
  "pharmacies": [
   {
@@ -19,24 +19,6 @@
    ],
    "lat": 38.250525,
    "lng": 21.738408
-  },
-  {
-   "id": "4cdf6i4j_0_j3_2b175f505g_ecbc6bf",
-   "name": "Παυλίδου Αγγελική Θ.",
-   "address": "Πατρών - Πύργου 87",
-   "area": "Πάτρα",
-   "zip": "26333",
-   "phone": "2610527236",
-   "mapUrl": "https://www.vrisko.gr/details/map/4cdf6i4j_0_j3_2b175f505g_ecbc6bf",
-   "slots": [
-    {
-     "from": "2026-12-24T21:00",
-     "to": "2026-12-24T22:30",
-     "type": "duty"
-    }
-   ],
-   "lat": 38.189595,
-   "lng": 21.690184
   },
   {
    "id": "0f5ab_ck_6_a03bh_d0ba4c75acb0c2k",
