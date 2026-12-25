@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-25T00:12",
+ "updated": "2026-12-25T02:11",
  "source": "https://www.vrisko.gr/efimeries-farmakeion/patra/",
  "pharmacies": [
   {
@@ -19,24 +19,6 @@
    ],
    "lat": 38.250525,
    "lng": 21.738408
-  },
-  {
-   "id": "0f5ab_ck_6_a03bh_d0ba4c75acb0c2k",
-   "name": "Συστεγασμένα φαρμακεία Πραπας Χρήστος και Πραπα Ιωάννα ΟΕ",
-   "address": "Γούναρη Δημητρίου 189 & Βότσαρη",
-   "area": "Πάτρα",
-   "zip": "26331",
-   "phone": "2610273271",
-   "mapUrl": "https://www.vrisko.gr/details/map/0f5ab_ck_6_a03bh_d0ba4c75acb0c2k",
-   "slots": [
-    {
-     "from": "2026-12-24T21:00",
-     "to": "2026-12-25T02:00",
-     "type": "duty"
-    }
-   ],
-   "lat": 38.239812,
-   "lng": 21.741811
   },
   {
    "id": "1i4d706405bj0cc6_f4gbg7i5d1aa276",
