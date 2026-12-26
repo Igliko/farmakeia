@@ -1,25 +1,7 @@
 {
- "updated": "2026-12-26T02:14",
+ "updated": "2026-12-26T08:06",
  "source": "https://www.vrisko.gr/efimeries-farmakeion/patra/",
  "pharmacies": [
-  {
-   "id": "a74i3537c3a02hc47c125h33055_113k",
-   "name": "Εσκεΐφ Τζαμάλ Μ.",
-   "address": "Κολοκοτρώνη 36-38",
-   "area": "Πάτρα",
-   "zip": "26221",
-   "phone": "2610273535",
-   "mapUrl": "https://www.vrisko.gr/details/map/a74i3537c3a02hc47c125h33055_113k",
-   "slots": [
-    {
-     "from": "2026-12-25T21:00",
-     "to": "2026-12-26T08:00",
-     "type": "duty"
-    }
-   ],
-   "lat": 38.248115,
-   "lng": 21.737719
-  },
   {
    "id": "7f_b5j6f55c60_44c4cd62326_2b6225",
    "name": "Γκουλιότα - Ζαφειροπούλου Λένα Κ.",
