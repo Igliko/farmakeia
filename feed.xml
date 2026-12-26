@@ -5,8 +5,9 @@
 <link rel="self" type="application/atom+xml" href="https://anoixtafarmakeia.gr/feed.xml"/>
 <link rel="hub" href="https://pubsubhubbub.appspot.com/"/>
 <id>https://anoixtafarmakeia.gr/</id>
-<updated>2026-12-26T20:40:00+02:00</updated>
+<updated>2026-12-26T21:11:00+02:00</updated>
 <author><name>Ανοιχτά Φαρμακεία</name></author>
+<entry><title>Εφημερεύοντα φαρμακεία Πάτρα, Σάββατο 26/12</title><link href="https://anoixtafarmakeia.gr/efimeries/patra/"/><id>https://anoixtafarmakeia.gr/efimeries/patra/</id><updated>2026-12-26T21:11:00+02:00</updated><summary>Κομνηνού Ελένη Κ. (21:00–08:00), Χύμας Ευάγγελος (21:00–02:00)</summary></entry>
 <entry><title>Εφημερεύοντα φαρμακεία Μολάοι, Σάββατο 26/12</title><link href="https://anoixtafarmakeia.gr/efimeries/molaoi/"/><id>https://anoixtafarmakeia.gr/efimeries/molaoi/</id><updated>2026-12-26T20:40:00+02:00</updated><summary>Πανουτσόπουλος Γρηγόριος Θ. (20:30–20:30)</summary></entry>
 <entry><title>Εφημερεύοντα φαρμακεία Παπαδιάνικα, Σάββατο 26/12</title><link href="https://anoixtafarmakeia.gr/efimeries/papadianika/"/><id>https://anoixtafarmakeia.gr/efimeries/papadianika/</id><updated>2026-12-26T20:40:00+02:00</updated><summary>Ευαγγελάκος Αλέξανδρος Δ. (20:30–20:30)</summary></entry>
 <entry><title>Εφημερεύοντα φαρμακεία Δράμα, Σάββατο 26/12</title><link href="https://anoixtafarmakeia.gr/efimeries/drama/"/><id>https://anoixtafarmakeia.gr/efimeries/drama/</id><updated>2026-12-26T19:53:00+02:00</updated><summary>Συστεγασμένα φαρμακεία Λαμπριανίδης Αναστάσιος - Λαμπριανίδης Θεόδωρος ΟΕ (08:00–21:00), Καχριμανίδου Μαρία (21:00–08:00)</summary></entry>
@@ -156,5 +157,4 @@
 <entry><title>Εφημερεύοντα φαρμακεία Πλατύ, Σάββατο 26/12</title><link href="https://anoixtafarmakeia.gr/efimeries/platy/"/><id>https://anoixtafarmakeia.gr/efimeries/platy/</id><updated>2026-12-26T12:09:00+02:00</updated><summary>Γκιωνακη Αλκμήνη και Σία ΟΕ (08:00–08:00)</summary></entry>
 <entry><title>Εφημερεύοντα φαρμακεία Ζευγολατειό, Σάββατο 26/12</title><link href="https://anoixtafarmakeia.gr/efimeries/zeygolateio/"/><id>https://anoixtafarmakeia.gr/efimeries/zeygolateio/</id><updated>2026-12-26T12:09:00+02:00</updated><summary>Συστεγασμένα φαρμακεία Σιαπκαρας Άγγελος και Σιαπκαρά Μαρίνα ΟΕ (08:00–08:00)</summary></entry>
 <entry><title>Εφημερεύοντα φαρμακεία Αρεόπολη, Σάββατο 26/12</title><link href="https://anoixtafarmakeia.gr/efimeries/areopoli/"/><id>https://anoixtafarmakeia.gr/efimeries/areopoli/</id><updated>2026-12-26T12:09:00+02:00</updated><summary>Συστεγασμένα φαρμακεία Ευάγγελος Λυκουσας Πασχαλιά Λυκουσα ΟΕ (08:00–08:00)</summary></entry>
-<entry><title>Εφημερεύοντα φαρμακεία Ξηροκάμπι, Σάββατο 26/12</title><link href="https://anoixtafarmakeia.gr/efimeries/ksirokampi/"/><id>https://anoixtafarmakeia.gr/efimeries/ksirokampi/</id><updated>2026-12-26T12:09:00+02:00</updated><summary>Μπουτεράκου Γεωργία Κ. (08:00–08:00)</summary></entry>
 </feed>
