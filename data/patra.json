@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-27T00:05",
+ "updated": "2026-12-27T02:01",
  "source": "https://www.vrisko.gr/efimeries-farmakeion/patra/",
  "pharmacies": [
   {
@@ -19,24 +19,6 @@
    ],
    "lat": 38.238119,
    "lng": 21.739627
-  },
-  {
-   "id": "3ica4d0fak47db15c247a273bka5b1_4",
-   "name": "Χύμας Ευάγγελος",
-   "address": "Στρατηγού Κωνσταντινόπουλου 74",
-   "area": "Αρόη - Κεντρική Πλατεία",
-   "zip": "26331",
-   "phone": "2610226121",
-   "mapUrl": "https://www.vrisko.gr/details/map/3ica4d0fak47db15c247a273bka5b1_4",
-   "slots": [
-    {
-     "from": "2026-12-26T21:00",
-     "to": "2026-12-27T02:00",
-     "type": "duty"
-    }
-   ],
-   "lat": 38.242424,
-   "lng": 21.753836
   },
   {
    "id": "5g36c3cba0364kai0fai72bj4d_1bj6c",
