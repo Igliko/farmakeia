@@ -1,25 +1,7 @@
 {
- "updated": "2026-12-28T02:01",
+ "updated": "2026-12-28T08:31",
  "source": "https://www.vrisko.gr/efimeries-farmakeion/patra/",
  "pharmacies": [
-  {
-   "id": "aiafag2d6551bc2g56b71ib56gd13iah",
-   "name": "Φαρμακείο Θ Σκλιας Σ Τατσιοπουλου ΟΕ",
-   "address": "Κορίνθου 127, Πλησίον Πλατείας Πυροσβεστίου",
-   "area": "Πάτρα",
-   "zip": "26223",
-   "phone": "2616019783",
-   "mapUrl": "https://www.vrisko.gr/details/map/aiafag2d6551bc2g56b71ib56gd13iah",
-   "slots": [
-    {
-     "from": "2026-12-27T21:00",
-     "to": "2026-12-28T08:30",
-     "type": "duty"
-    }
-   ],
-   "lat": 38.252064,
-   "lng": 21.743145
-  },
   {
    "id": "a_cb_1660b14c3deaebb4h6ad7_f73be",
    "name": "Νικόλαος Παπανικολάου και Σία ΟΕ",
