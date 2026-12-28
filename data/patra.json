@@ -1,25 +1,7 @@
 {
- "updated": "2026-12-28T00:03",
+ "updated": "2026-12-28T02:01",
  "source": "https://www.vrisko.gr/efimeries-farmakeion/patra/",
  "pharmacies": [
-  {
-   "id": "bk336k715cc567c2a6bf_i2dc70gaib3",
-   "name": "Μαλαμής Βασίλειος Γ.",
-   "address": "Παπαναστασίου Α. 118 & Γοργοποτάμου",
-   "area": "Πάτρα",
-   "zip": "26332",
-   "phone": "2610327093",
-   "mapUrl": "https://www.vrisko.gr/details/map/bk336k715cc567c2a6bf_i2dc70gaib3",
-   "slots": [
-    {
-     "from": "2026-12-27T21:00",
-     "to": "2026-12-28T02:00",
-     "type": "duty"
-    }
-   ],
-   "lat": 38.22854,
-   "lng": 21.738326
-  },
   {
    "id": "aiafag2d6551bc2g56b71ib56gd13iah",
    "name": "Φαρμακείο Θ Σκλιας Σ Τατσιοπουλου ΟΕ",
