@@ -1,25 +1,7 @@
 {
- "updated": "2026-12-29T02:02",
+ "updated": "2026-12-29T08:35",
  "source": "https://www.vrisko.gr/efimeries-farmakeion/patra/",
  "pharmacies": [
-  {
-   "id": "c4bbad_aa65j231kc553bf61571k012_",
-   "name": "Χαραλαμπόπουλος Νικόλαος Β.",
-   "address": "Δεινοκράτους 7 & Θερμοπυλών",
-   "area": "Πάτρα",
-   "zip": "26442",
-   "phone": "2610420092",
-   "mapUrl": "https://www.vrisko.gr/details/map/c4bbad_aa65j231kc553bf61571k012_",
-   "slots": [
-    {
-     "from": "2026-12-28T21:00",
-     "to": "2026-12-29T08:30",
-     "type": "duty"
-    }
-   ],
-   "lat": 38.265453,
-   "lng": 21.751027
-  },
   {
    "id": "a_cb_1660b14c3deaebb4h6ad7_f73be",
    "name": "Νικόλαος Παπανικολάου και Σία ΟΕ",
