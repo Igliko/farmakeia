@@ -1,25 +1,7 @@
 {
- "updated": "2026-12-31T02:02",
+ "updated": "2026-12-31T08:32",
  "source": "https://www.vrisko.gr/efimeries-farmakeion/patra/",
  "pharmacies": [
-  {
-   "id": "7g110_13acac1ca4026f4da0af0b2j2d",
-   "name": "Μιχαλοπούλου Γεωργία Π.",
-   "address": "Ρήγα Φεραίου 105",
-   "area": "Πάτρα",
-   "zip": "26221",
-   "phone": "2610272827",
-   "mapUrl": "https://www.vrisko.gr/details/map/7g110_13acac1ca4026f4da0af0b2j2d",
-   "slots": [
-    {
-     "from": "2026-12-30T21:00",
-     "to": "2026-12-31T08:30",
-     "type": "duty"
-    }
-   ],
-   "lat": 38.246881,
-   "lng": 21.733918
-  },
   {
    "id": "a_cb_1660b14c3deaebb4h6ad7_f73be",
    "name": "Νικόλαος Παπανικολάου και Σία ΟΕ",
