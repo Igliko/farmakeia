@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31T00:04",
+ "updated": "2026-12-31T02:02",
  "source": "https://www.vrisko.gr/efimeries-farmakeion/patra/",
  "pharmacies": [
   {
@@ -19,24 +19,6 @@
    ],
    "lat": 38.246881,
    "lng": 21.733918
-  },
-  {
-   "id": "3bd3db20105j52_c5a73_a2kb_250312",
-   "name": "Συστεγασμένα φαρμακεία Σοφιανοπουλος Α Βουτυρακη Μ ΟΕ",
-   "address": "Πλατεία Υψηλών Αλωνίων 16",
-   "area": "Πάτρα",
-   "zip": "26224",
-   "phone": "2610315825",
-   "mapUrl": "https://www.vrisko.gr/details/map/3bd3db20105j52_c5a73_a2kb_250312",
-   "slots": [
-    {
-     "from": "2026-12-30T21:00",
-     "to": "2026-12-31T02:00",
-     "type": "duty"
-    }
-   ],
-   "lat": 38.240719,
-   "lng": 21.735723
   },
   {
    "id": "a_cb_1660b14c3deaebb4h6ad7_f73be",
