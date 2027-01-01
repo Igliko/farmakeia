@@ -5,8 +5,10 @@
 <link rel="self" type="application/atom+xml" href="https://anoixtafarmakeia.gr/feed.xml"/>
 <link rel="hub" href="https://pubsubhubbub.appspot.com/"/>
 <id>https://anoixtafarmakeia.gr/</id>
-<updated>2027-01-01T20:26:00+02:00</updated>
+<updated>2027-01-01T20:44:00+02:00</updated>
 <author><name>Ανοιχτά Φαρμακεία</name></author>
+<entry><title>Εφημερεύοντα φαρμακεία Μολάοι, Παρασκευή 1/1</title><link href="https://anoixtafarmakeia.gr/efimeries/molaoi/"/><id>https://anoixtafarmakeia.gr/efimeries/molaoi/</id><updated>2027-01-01T20:44:00+02:00</updated><summary>Μοσχοβάκος Σωτήριος Ι. (20:30–20:30)</summary></entry>
+<entry><title>Εφημερεύοντα φαρμακεία Παπαδιάνικα, Παρασκευή 1/1</title><link href="https://anoixtafarmakeia.gr/efimeries/papadianika/"/><id>https://anoixtafarmakeia.gr/efimeries/papadianika/</id><updated>2027-01-01T20:44:00+02:00</updated><summary>Κυριακάκης Αναστάσιος Π. (20:30–20:30)</summary></entry>
 <entry><title>Εφημερεύοντα φαρμακεία Πειραιάς, Παρασκευή 1/1</title><link href="https://anoixtafarmakeia.gr/efimeries/peiraias/"/><id>https://anoixtafarmakeia.gr/efimeries/peiraias/</id><updated>2027-01-01T20:26:00+02:00</updated><summary>Ι Βελτρας Ι Γαϊτάνος και Σία ΟΕ (17:00–08:00), Καμπόλη Ελένη - Καρολίνα Χ. (17:00–23:00), Παναγουλέας Κωνσταντίνος Γ. (17:00–23:00), Συστεγασμένα φαρμακεία Χριστινας Άννας Τσαγκάρη και Μαρίας Μαριετας Τσαγκάρη ΟΕ (17:00–23:00)</summary></entry>
 <entry><title>Εφημερεύοντα φαρμακεία Νίκαια, Παρασκευή 1/1</title><link href="https://anoixtafarmakeia.gr/efimeries/nikaia/"/><id>https://anoixtafarmakeia.gr/efimeries/nikaia/</id><updated>2027-01-01T20:26:00+02:00</updated><summary>Συστεγασμένα φαρμακεία Ζέρβας Ιωάννης Ζέρβα Χρυσούλα και Σία ΟΕ (17:00–23:00), Φαρμακείο Γ Δ Νταής και Κ Ρηγάκης Θεοφανάκης ΟΕ (17:00–23:00)</summary></entry>
 <entry><title>Εφημερεύοντα φαρμακεία Κερατσίνι, Παρασκευή 1/1</title><link href="https://anoixtafarmakeia.gr/efimeries/keratsini/"/><id>https://anoixtafarmakeia.gr/efimeries/keratsini/</id><updated>2027-01-01T20:26:00+02:00</updated><summary>Καμπούρη Χριστίνα Ε.Ε. (17:00–08:00), Κατσίβελας Σόλων - Κύριλλος Σ. (17:00–23:00)</summary></entry>
@@ -155,6 +157,4 @@
 <entry><title>Εφημερεύοντα φαρμακεία Ναύπλιο, Παρασκευή 1/1</title><link href="https://anoixtafarmakeia.gr/efimeries/nayplio/"/><id>https://anoixtafarmakeia.gr/efimeries/nayplio/</id><updated>2027-01-01T08:36:00+02:00</updated><summary>Κωστακης Γεώργιος και Σία ΕΕ (08:00–08:00)</summary></entry>
 <entry><title>Εφημερεύοντα φαρμακεία Σπάρτη, Παρασκευή 1/1</title><link href="https://anoixtafarmakeia.gr/efimeries/sparti/"/><id>https://anoixtafarmakeia.gr/efimeries/sparti/</id><updated>2027-01-01T08:36:00+02:00</updated><summary>Σαχλα Ευγενία Κυριακουλιας Γεώργιος ΟΕ (08:00–08:00)</summary></entry>
 <entry><title>Εφημερεύοντα φαρμακεία Καλαμπάκα, Παρασκευή 1/1</title><link href="https://anoixtafarmakeia.gr/efimeries/kalampaka/"/><id>https://anoixtafarmakeia.gr/efimeries/kalampaka/</id><updated>2027-01-01T08:36:00+02:00</updated><summary>Παπαπουλιος Ιωάννης Παπαπουλιος Γεώργιος ΟΕ (08:00–08:00)</summary></entry>
-<entry><title>Εφημερεύοντα φαρμακεία Άργος, Παρασκευή 1/1</title><link href="https://anoixtafarmakeia.gr/efimeries/argos/"/><id>https://anoixtafarmakeia.gr/efimeries/argos/</id><updated>2027-01-01T08:36:00+02:00</updated><summary>Μπαντανά Κωνσταντίνα Π. (08:00–08:00)</summary></entry>
-<entry><title>Εφημερεύοντα φαρμακεία Θήβα, Παρασκευή 1/1</title><link href="https://anoixtafarmakeia.gr/efimeries/thiba/"/><id>https://anoixtafarmakeia.gr/efimeries/thiba/</id><updated>2027-01-01T08:36:00+02:00</updated><summary>Συστεγασμένα φαρμακεία Χρυσούλα Λουκιδου και Σοφία Ζηκα Λουκιδου ΟΕ (08:00–08:00)</summary></entry>
 </feed>
