@@ -1,25 +1,7 @@
 {
- "updated": "2027-01-01T02:01",
+ "updated": "2027-01-01T08:01",
  "source": "https://www.vrisko.gr/efimeries-farmakeion/patra/",
  "pharmacies": [
-  {
-   "id": "05d43e1e5_2h3fa03a7iah54446k03ak",
-   "name": "Τζιαφέτα Σταματία Γ.",
-   "address": "Επιδαύρου 64Α & Νοταρά",
-   "area": "Πάτρα",
-   "zip": "26442",
-   "phone": "2610422860",
-   "mapUrl": "https://www.vrisko.gr/details/map/05d43e1e5_2h3fa03a7iah54446k03ak",
-   "slots": [
-    {
-     "from": "2026-12-31T21:00",
-     "to": "2027-01-01T08:00",
-     "type": "duty"
-    }
-   ],
-   "lat": 38.266639,
-   "lng": 21.745505
-  },
   {
    "id": "1ida17370f0_bdb_3j34a44h0f_ba_6e",
    "name": "Μπουκουβάλα Γεωργία Β.",
